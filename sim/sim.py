@@ -12,6 +12,7 @@ from __future__ import annotations
 import random
 
 from . import config as C
+from . import report
 from . import world
 from .orders import OrderSource
 from .stats import Stats
@@ -48,6 +49,15 @@ class Simulation:
         self.rebalance_on = C.DEFAULT_REBALANCE
         self.skip_idle = C.DEFAULT_SKIP_IDLE
         self.baseline: dict | None = None  # 再平衡开关切换时的指标快照（对比用）
+        # 数据历史（导出与分析）
+        self.orders_log: list[dict] = []    # 每条订单全生命周期一行
+        self.metrics_log: list[dict] = []   # 每 60 仿真秒一行指标
+        self.last_metric_t = -1e9
+        # 再平衡开/关分段累计（结论对比：开 vs 关的效果）
+        self.seg = {
+            "on":  dict(wait_sum=0.0, wait_n=0, resp_sum=0.0, resp_n=0),
+            "off": dict(wait_sum=0.0, wait_n=0, resp_sum=0.0, resp_n=0),
+        }
 
     def world_path(self, a: str, b: str) -> list[str]:
         return world.path(a, b)
@@ -133,13 +143,66 @@ class Simulation:
         # 5) 热度学习（窗口计数 + 先验）
         self.forecaster.update(self.t, self.stats.building_counts(self.t))
 
+        # 6) 指标时序采样（导出与分析用）
+        if self.t - self.last_metric_t >= C.REBALANCE_INTERVAL:
+            self.last_metric_t = self.t
+            self._record_metrics()
+
     def _complete(self, r: Robot):
         o = r.order
         o["delivered"] = self.t
-        self.stats.on_delivered(o)
+        o["resolved_by"] = "dispatch"
+        self._record_delivery(o)
         if o in self.active:
             self.active.remove(o)
         r.idle_at(r.node)
+
+    def _record_delivery(self, o: dict):
+        """送达/结算统一入口：统计 + 订单明细 + 开/关分段累计。"""
+        self.stats.on_delivered(o)
+        wait = (o["assigned"] - o["created"]) if o["assigned"] is not None else 0.0
+        resp = o["delivered"] - o["created"]
+        self.orders_log.append(dict(
+            id=o["id"], building=o["building"], gate=o["gate"], robot_id=o["robot_id"],
+            created=round(o["created"], 1),
+            assigned=round(o["assigned"], 1) if o["assigned"] is not None else "",
+            delivered=round(o["delivered"], 1),
+            wait_s=round(wait, 1), response_s=round(resp, 1),
+            resolved_by=o.get("resolved_by", "dispatch"),
+        ))
+        seg = self.seg["on" if self.rebalance_on else "off"]
+        seg["wait_sum"] += wait
+        seg["wait_n"] += 1
+        seg["resp_sum"] += resp
+        seg["resp_n"] += 1
+
+    def _record_metrics(self):
+        m = self.stats.windowed_metrics(self.t)
+        bc = self.stats.building_counts(self.t)
+        learned = [str(b) for b, _ in sorted(bc.items(), key=lambda kv: kv[1], reverse=True)[:4]]
+        supply, target = self._zone_supply_target()
+        self.metrics_log.append(dict(
+            t=round(self.t, 1), day=self.day, hour=hms(self.t),
+            rebalance_on=int(self.rebalance_on),
+            created=self.stats.created, completed=self.stats.completed,
+            queue=len(self.queue),
+            avg_wait_s=(round(m["avg_wait"], 1) if m["avg_wait"] is not None else ""),
+            avg_resp_s=(round(m["avg_resp"], 1) if m["avg_resp"] is not None else ""),
+            z1_supply=supply[1], z1_target=target[1],
+            z2_supply=supply[2], z2_target=target[2],
+            z3_supply=supply[3], z3_target=target[3],
+            top4_learned=",".join(learned),
+        ))
+
+    def _zone_supply_target(self):
+        """展示口径：全队机器人按当前位置（再平衡按目的地）计供给，目标按热度份额分配。"""
+        shares = self.forecaster.zone_shares()
+        supply = {z: 0 for z in (1, 2, 3)}
+        for r in self.robots:
+            z = r.dest_zone if (r.state == "REBALANCE" and r.dest_zone) else world.zone_of(r.x, r.y)
+            supply[z] += 1
+        target = allocate(shares, self.robot_count)
+        return supply, target
 
     # ---------- 闲时跳转 ----------
     def _maybe_jump(self):
@@ -168,7 +231,8 @@ class Simulation:
             if r.carrying():
                 o = r.order
                 o["delivered"] = self.t
-                self.stats.on_delivered(o)
+                o["resolved_by"] = "timejump"
+                self._record_delivery(o)
                 if o in self.active:
                     self.active.remove(o)
                 r.idle_at(o["door"])
@@ -178,7 +242,8 @@ class Simulation:
             o = self.queue.pop(0)
             o["assigned"] = o["assigned"] or self.t
             o["delivered"] = self.t
-            self.stats.on_delivered(o)
+            o["resolved_by"] = "timejump"
+            self._record_delivery(o)
             if o in self.active:
                 self.active.remove(o)
         self.t += delta
@@ -207,6 +272,57 @@ class Simulation:
     def reset(self):
         self._reset(self.seed)
 
+    def export_zip(self) -> bytes:
+        """导出 zip：订单明细 CSV + 指标时序 CSV + 自动结论分析（json/md）。"""
+        return report.export_zip(self)
+
+    # ---------- 实时结论（洞察） ----------
+    def _kendall_tau(self, bc: dict[int, int]) -> float:
+        """学习到的楼栋热度排序 vs 真实热度排序 的 Kendall τ 相关度（-1~1）。"""
+        pairs = conc = 0
+        ids = list(C.BUILDING_RATES)
+        for i in range(len(ids)):
+            for j in range(i + 1, len(ids)):
+                a, b = ids[i], ids[j]
+                x = bc[a] - bc[b]
+                y = C.BUILDING_RATES[a] - C.BUILDING_RATES[b]
+                if x == 0 or y == 0:
+                    continue
+                pairs += 1
+                if (x > 0) == (y > 0):
+                    conc += 1
+        return (conc - (pairs - conc)) / pairs if pairs else 0.0
+
+    def insight(self) -> dict:
+        """实时结论：识别命中、排序相关、供需偏差、再平衡开/关对比。"""
+        bc = self.stats.building_counts(self.t)
+        learned = [b for b, _ in sorted(bc.items(), key=lambda kv: kv[1], reverse=True)]
+        truth = sorted(C.BUILDING_RATES, key=C.BUILDING_RATES.get, reverse=True)
+        k = 4
+        supply, target = self._zone_supply_target()
+        mae = round(sum(abs(supply[z] - target[z]) for z in supply) / 3, 2)
+        on, off = self.seg["on"], self.seg["off"]
+        cmp = None
+        if on["resp_n"] >= 5 and off["resp_n"] >= 5:
+            on_resp, off_resp = on["resp_sum"] / on["resp_n"], off["resp_sum"] / off["resp_n"]
+            on_wait, off_wait = on["wait_sum"] / on["wait_n"], off["wait_sum"] / off["wait_n"]
+            cmp = dict(
+                on_wait=round(on_wait, 1), off_wait=round(off_wait, 1),
+                on_resp=round(on_resp, 1), off_resp=round(off_resp, 1),
+                resp_gain=round((off_resp - on_resp) / off_resp * 100, 1) if off_resp else 0.0,
+                wait_gain=round((off_wait - on_wait) / off_wait * 100, 1) if off_wait else 0.0,
+                on_n=on["resp_n"], off_n=off["resp_n"],
+            )
+        return dict(
+            learned_top=learned[:k],
+            true_top=truth[:k],
+            match=len(set(learned[:k]) & set(truth[:k])),
+            tau=round(self._kendall_tau(bc), 2),
+            supply_mae=mae,
+            rebalance_cmp=cmp,
+            samples=self.stats.created,
+        )
+
     # ---------- 快照 ----------
     def snapshot(self) -> dict:
         t = self.t
@@ -221,11 +337,7 @@ class Simulation:
 
         # 区域供需（展示口径：全队机器人；再平衡控制仍按空闲池分配）
         shares = self.forecaster.zone_shares()
-        supply = {z: 0 for z in (1, 2, 3)}
-        for r in self.robots:
-            z = r.dest_zone if (r.state == "REBALANCE" and r.dest_zone) else world.zone_of(r.x, r.y)
-            supply[z] += 1
-        target = allocate(shares, self.robot_count)
+        supply, target = self._zone_supply_target()
 
         # 榜单
         top_b = sorted(bc.items(), key=lambda kv: kv[1], reverse=True)[:3]
@@ -254,10 +366,11 @@ class Simulation:
             created=self.stats.created,
             completed=self.stats.completed,
             queue_len=len(self.queue),
-            avg_wait=metrics["avg_wait"],
-            avg_resp=metrics["avg_resp"],
+            avg_wait=(round(metrics["avg_wait"], 1) if metrics["avg_wait"] is not None else None),
+            avg_resp=(round(metrics["avg_resp"], 1) if metrics["avg_resp"] is not None else None),
             window_n=metrics["n"],
             delta=delta,
+            insight=self.insight(),
             robots=[dict(id=r.id, x=round(r.x, 1), y=round(r.y, 1), state=r.state,
                          dest_zone=r.dest_zone,
                          order=(dict(building=r.order["building"], gate=r.order["gate"])
@@ -300,3 +413,13 @@ if __name__ == "__main__":
     for r in sim.robots:
         states[r.state] = states.get(r.state, 0) + 1
     print("机器人状态分布:", states)
+    ins = s["insight"]
+    print("实时结论：识别命中", f"{ins['match']}/4", "| 排序相关 τ =", ins["tau"],
+          "| 供需偏差", ins["supply_mae"], "台")
+    if ins["rebalance_cmp"]:
+        c = ins["rebalance_cmp"]
+        print(f"再平衡对比：响应 开{c['on_resp']}s / 关{c['off_resp']}s ({c['resp_gain']:+}%)")
+    else:
+        print("再平衡对比：样本不足（需分别开启/关闭运行一段时间）")
+    z = sim.export_zip()
+    print(f"导出 zip：{len(z)} 字节 | 订单明细 {len(sim.orders_log)} 行 | 指标时序 {len(sim.metrics_log)} 行")

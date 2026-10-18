@@ -15,8 +15,9 @@ from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 
+from . import report
 from . import world
 from .sim import Simulation
 
@@ -57,6 +58,19 @@ def run_loop():
 @app.get("/")
 async def index():
     return FileResponse(WEB_INDEX)
+
+
+@app.get("/export")
+async def export():
+    """导出 zip：orders.csv + metrics.csv + analysis.json + 结论分析.md。"""
+    with _lock:
+        data = sim.export_zip()
+    ts = time.strftime("%Y%m%d-%H%M%S")
+    return Response(
+        content=data,
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="sandbox_export_{ts}.zip"'},
+    )
 
 
 @app.websocket("/ws")

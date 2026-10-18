@@ -6,159 +6,195 @@
 <title>小区配送机器人调度沙盘 · Demo</title>
 <style>
   :root {
-    --bg: #101418; --panel: #171c22; --line: #262e37; --txt: #d8dee6;
-    --dim: #8b97a3; --accent: #4c9aff;
+    --bg0: #0a0d12; --card: rgba(16, 22, 30, 0.82);
+    --border: rgba(255, 255, 255, 0.09); --txt: #dbe4ee; --dim: #8494a5;
+    --accent: #5aa9ff; --good: #3fd97a; --warn: #ffb454; --bad: #ff6b6b;
+    --mono: Consolas, "Cascadia Mono", monospace;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body {
-    background: var(--bg); color: var(--txt);
-    font: 13px/1.5 "Microsoft YaHei", "PingFang SC", sans-serif;
-    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg0); color: var(--txt); overflow: hidden;
+    font: 13px/1.5 "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    display: flex; flex-direction: column;
   }
+  /* ---------- 顶栏 ---------- */
   header {
-    display: flex; align-items: center; gap: 12px; padding: 8px 14px;
-    background: var(--panel); border-bottom: 1px solid var(--line);
+    height: 52px; flex: none; display: flex; align-items: center; gap: 14px;
+    padding: 0 18px; background: rgba(13, 18, 26, 0.9);
+    border-bottom: 1px solid var(--border); backdrop-filter: blur(10px); z-index: 10;
   }
-  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
-  header .sub { color: var(--dim); font-size: 12px; }
-  .spacer { flex: 1; }
-  .badge {
-    padding: 2px 10px; border-radius: 20px; font-size: 12px;
-    background: #1e2833; border: 1px solid var(--line); color: var(--dim);
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+  .brand .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #8ec5ff, #2f7fe0 70%);
+    box-shadow: 0 0 10px rgba(95, 169, 255, 0.8); animation: pulse 2.4s infinite;
   }
-  .badge.on { color: #7ee2a0; border-color: #2e6b4a; background: #14301f; }
-  .badge.off { color: #ff9d9d; border-color: #6b3a2e; background: #301a14; }
-  main { flex: 1; display: flex; min-height: 0; }
-  #stage { flex: 1; position: relative; min-width: 0; }
-  #stage canvas { position: absolute; inset: 0; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 6px rgba(95,169,255,.5);} 50% { box-shadow: 0 0 16px rgba(95,169,255,.95);} }
+  .tag {
+    font-size: 10px; letter-spacing: 2px; padding: 2px 8px; border-radius: 4px;
+    background: rgba(95, 169, 255, 0.12); color: var(--accent); border: 1px solid rgba(95,169,255,.3);
+  }
+  .hud { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .chip {
+    font-size: 12px; padding: 4px 12px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--dim);
+  }
+  .chip b { color: var(--txt); font-weight: 600; }
+  .chip.on { color: #9be8b4; border-color: rgba(63, 217, 122, 0.35); background: rgba(63, 217, 122, 0.08); }
+  .chip.off { color: #ffb0a8; border-color: rgba(255, 107, 107, 0.35); background: rgba(255, 107, 107, 0.08); }
+  .clock { font-family: var(--mono); font-size: 14px; color: var(--txt); }
+  button, select, .btn {
+    font: inherit; color: var(--txt); background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border); border-radius: 8px; padding: 5px 12px; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  button:hover, select:hover, .btn:hover { border-color: var(--accent); }
+  button.primary, .btn.primary {
+    background: linear-gradient(135deg, #2f7fe0, #4f9cf7); border: none; color: #fff; font-weight: 600;
+    box-shadow: 0 2px 10px rgba(79, 156, 247, 0.35);
+  }
+  select { appearance: none; padding-right: 22px; }
+  /* ---------- 主区 ---------- */
+  main { flex: 1; position: relative; min-height: 0; }
+  #cv { position: absolute; inset: 0; }
   #hint {
-    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-    color: var(--dim); font-size: 12px; pointer-events: none;
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    color: var(--dim); font-size: 13px; pointer-events: none; letter-spacing: 1px;
   }
-  aside {
-    width: 320px; overflow-y: auto; background: var(--panel);
-    border-left: 1px solid var(--line); padding: 10px 12px;
+  /* ---------- 悬浮卡片 ---------- */
+  .col {
+    position: absolute; top: 14px; display: flex; flex-direction: column; gap: 10px;
+    width: 264px; z-index: 5;
   }
-  section { margin-bottom: 14px; }
-  section h2 {
-    font-size: 12px; margin: 0 0 8px; color: var(--dim);
-    font-weight: 600; letter-spacing: 1px;
+  .col.left { left: 14px; }
+  .col.right { right: 14px; width: 276px; }
+  .card {
+    background: var(--card); backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 12px 14px; box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
   }
-  .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  button, select {
-    font: inherit; color: var(--txt); background: #1e2833;
-    border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer;
+  .card h2 {
+    margin: 0 0 10px; font-size: 11px; font-weight: 600; color: var(--dim);
+    letter-spacing: 2px; display: flex; align-items: center; gap: 8px;
   }
-  button:hover, select:hover { border-color: var(--accent); }
-  button.primary { background: #173a63; border-color: #2b5c94; }
-  label.tgl { display: flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
-  input[type=checkbox] { accent-color: var(--accent); }
-  input[type=range] { width: 100%; }
-  .kv { display: flex; justify-content: space-between; padding: 2px 0; }
-  .kv b { font-variant-numeric: tabular-nums; }
-  .big { font-size: 15px; }
-  .delta { font-size: 11px; padding-left: 4px; }
-  .delta.good { color: #7ee2a0; } .delta.bad { color: #ff9d9d; }
-  .zbar { margin: 5px 0; }
-  .zbar .head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 2px; }
-  .zbar .track { height: 8px; background: #10161c; border-radius: 4px; overflow: hidden; }
-  .zbar .fill { height: 100%; border-radius: 4px; transition: width .2s; }
-  .zbar .tick { position: relative; }
-  .zbar .target-mark {
-    position: absolute; top: -2px; bottom: -2px; width: 2px; background: #e8eaed;
+  .card h2::before { content: ""; width: 3px; height: 12px; border-radius: 2px; background: var(--accent); }
+  .kv { display: flex; justify-content: space-between; align-items: baseline; padding: 2.5px 0; }
+  .kv .l { color: var(--dim); }
+  .kv .v { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+  .kv .v.good { color: var(--good); } .kv .v.bad { color: var(--bad); } .kv .v.warn { color: var(--warn); }
+  .insight-row { display: flex; gap: 8px; padding: 4px 0; font-size: 12.5px; align-items: baseline; }
+  .insight-row .ic { width: 18px; flex: none; }
+  .insight-row .tx { color: var(--dim); } .insight-row .tx b { color: var(--txt); font-weight: 600; }
+  .ctl-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  label.tgl { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; font-size: 12.5px; color: var(--dim); }
+  label.tgl input { accent-color: var(--accent); }
+  .zbar { margin: 6px 0; }
+  .zbar .head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+  .zbar .head .cnt { font-family: var(--mono); }
+  .zbar .track { position: relative; height: 7px; background: rgba(255, 255, 255, 0.06); border-radius: 4px; }
+  .zbar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; transition: width .25s; }
+  .zbar .mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--txt); border-radius: 1px; }
+  .rank-row { display: flex; align-items: center; gap: 8px; padding: 2.5px 0; font-size: 12.5px; }
+  .rank-row .nm { width: 66px; flex: none; }
+  .rank-row .bar { flex: 1; height: 6px; background: rgba(255, 255, 255, 0.06); border-radius: 3px; overflow: hidden; }
+  .rank-row .bar i { display: block; height: 100%; background: linear-gradient(90deg, #3d6fae, #5aa9ff); }
+  .rank-row .n { width: 48px; text-align: right; color: var(--dim); font-family: var(--mono); font-size: 11.5px; }
+  /* ---------- 底部回放条 ---------- */
+  .bottom {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    width: min(720px, calc(100% - 620px)); min-width: 340px; z-index: 5;
   }
-  ol { margin: 0; padding-left: 18px; }
-  li { padding: 1px 0; }
-  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
-  .legend span i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
-  .muted { color: var(--dim); }
+  .bottom .row { display: flex; align-items: center; gap: 10px; }
+  input[type=range] { flex: 1; accent-color: var(--accent); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 11.5px; color: var(--dim); }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  @media (max-width: 1200px) {
+    .col { width: 230px; } .col.right { width: 240px; }
+    .bottom { width: min(600px, calc(100% - 540px)); }
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>小区配送机器人调度沙盘</h1>
-  <span class="sub">Demo · 闭环仿真</span>
-  <div class="spacer"></div>
-  <span id="clock" class="badge">连接中…</span>
-  <span id="speedBadge" class="badge">速度 20x</span>
-  <span id="rebBadge" class="badge on">再平衡 开</span>
-  <span id="skipBadge" class="badge on">跳过闲时 开</span>
+  <div class="brand"><span class="dot"></span>小区配送机器人调度沙盘<span class="tag">CLOSED-LOOP DEMO</span></div>
+  <div class="hud">
+    <span id="chipClock" class="chip clock">连接中…</span>
+    <span id="chipSpeed" class="chip">20x</span>
+    <span id="chipReb" class="chip on">再平衡 开</span>
+    <span id="chipSkip" class="chip on">跳过闲时</span>
+    <a class="btn primary" href="/export" id="btnExport" title="下载 zip：订单明细 / 指标时序 / 结论分析">⤓ 导出数据</a>
+  </div>
 </header>
 <main>
-  <div id="stage">
-    <canvas id="cv"></canvas>
-    <div id="hint">正在连接仿真服务…</div>
+  <canvas id="cv"></canvas>
+  <div id="hint">正在连接仿真服务…</div>
+
+  <div class="col left">
+    <section class="card">
+      <h2>实时指标 <span style="letter-spacing:0;text-transform:none">近2小时窗口</span></h2>
+      <div class="kv"><span class="l">总订单</span><span class="v" id="mCreated">-</span></div>
+      <div class="kv"><span class="l">已完成</span><span class="v" id="mCompleted">-</span></div>
+      <div class="kv"><span class="l">排队中</span><span class="v" id="mQueue">-</span></div>
+      <div class="kv"><span class="l">平均等待</span><span class="v" id="mWait">-</span></div>
+      <div class="kv"><span class="l">平均响应</span><span class="v" id="mResp">-</span></div>
+      <div class="kv"><span class="l">窗口样本</span><span class="v" id="mWinN">-</span></div>
+    </section>
+    <section class="card">
+      <h2>实时结论</h2>
+      <div id="insight"></div>
+    </section>
   </div>
-  <aside>
-    <section>
+
+  <div class="col right">
+    <section class="card">
       <h2>控制</h2>
-      <div class="row">
-        <button id="btnPause">⏸ 暂停</button>
+      <div class="ctl-grid">
+        <button id="btnPause" class="primary">⏸ 暂停</button>
         <select id="selSpeed">
-          <option value="1">1x</option>
-          <option value="5">5x</option>
-          <option value="20" selected>20x</option>
-          <option value="60">60x</option>
+          <option value="1">1x</option><option value="5">5x</option>
+          <option value="20" selected>20x</option><option value="60">60x</option>
         </select>
         <button id="btnReset" title="固定种子 42，可复现">↺ 重置</button>
       </div>
-      <div class="row" style="margin-top:6px">
+      <div class="ctl-grid" style="margin-top:8px">
         <label class="tgl"><input type="checkbox" id="chkReb" checked> 再平衡</label>
         <label class="tgl"><input type="checkbox" id="chkSkip" checked> 跳过闲时</label>
-        <label class="tgl"><input type="checkbox" id="chkHeat"> 热力图·实际</label>
+        <label class="tgl"><input type="checkbox" id="chkHeat"> 热力·实际</label>
       </div>
     </section>
-    <section>
-      <h2>回放（最近 60 秒）</h2>
-      <input type="range" id="scrub" min="0" max="0" value="0" step="1">
-      <div class="row" style="margin-top:4px">
-        <span id="scrubLabel" class="muted">直播中</span>
-        <div class="spacer"></div>
-        <button id="btnLive" class="primary">● 直播</button>
-      </div>
-    </section>
-    <section>
-      <h2>实时指标</h2>
-      <div class="kv"><span>总订单</span><b id="mCreated">-</b></div>
-      <div class="kv"><span>已完成</span><b id="mCompleted">-</b></div>
-      <div class="kv"><span>排队中</span><b id="mQueue">-</b></div>
-      <div class="kv"><span>平均等待 <span class="muted">(近2h)</span></span><b id="mWait">-</b></div>
-      <div class="kv"><span>平均响应 <span class="muted">(近2h)</span></span><b id="mResp">-</b></div>
-      <div class="kv" id="deltaRow" style="display:none">
-        <span>自切换再平衡</span><b id="mDelta">-</b>
-      </div>
-    </section>
-    <section>
-      <h2>区域供需 <span class="muted">(当前/期望)</span></h2>
+    <section class="card">
+      <h2>区域供需 <span style="letter-spacing:0;text-transform:none">当前 / 期望</span></h2>
       <div id="zones"></div>
     </section>
-    <section>
-      <h2>热门楼宇 / 常用大门 <span class="muted">(近2h)</span></h2>
-      <ol id="topB"></ol>
-      <ol id="topG" style="margin-top:4px"></ol>
+    <section class="card">
+      <h2>榜单 <span style="letter-spacing:0;text-transform:none">近2小时</span></h2>
+      <div style="color:var(--dim);margin-bottom:4px">热门楼宇</div>
+      <div id="topB"></div>
+      <div style="color:var(--dim);margin:8px 0 4px">常用大门</div>
+      <div id="topG"></div>
     </section>
-    <section>
-      <h2>图例</h2>
-      <div class="legend">
-        <span><i style="background:#9aa0a6"></i>空闲</span>
-        <span><i style="background:#4285f4"></i>去取餐</span>
-        <span><i style="background:#fbbc04"></i>取餐中</span>
-        <span><i style="background:#ea4335"></i>送餐中</span>
-        <span><i style="background:#ff8a3d"></i>卸货中</span>
-        <span><i style="background:#34a853"></i>再平衡移动</span>
+  </div>
+
+  <div class="bottom">
+    <section class="card">
+      <div class="row">
+        <span id="scrubLabel" style="font-size:12px;color:var(--dim);width:150px;flex:none">● 直播中</span>
+        <input type="range" id="scrub" min="0" max="0" value="0" step="1">
+        <button id="btnLive">直播</button>
       </div>
+      <div class="legend" id="legend"></div>
     </section>
-  </aside>
+  </div>
 </main>
 
 <script>
 "use strict";
-/* ---------------- 常量 ---------------- */
-const W = 1000, H = 700, PAD = 30;
+/* ================= 常量 ================= */
+const W = 1000, H = 700, PAD_Y = 46;
 const STATE_COLOR = {
-  IDLE: "#9aa0a6", TO_GATE: "#4285f4", PICKUP: "#fbbc04",
-  DELIVERING: "#ea4335", UNLOAD: "#ff8a3d", REBALANCE: "#34a853",
+  IDLE: "#8f9aa6", TO_GATE: "#4d9fff", PICKUP: "#ffc53d",
+  DELIVERING: "#ff6b57", UNLOAD: "#ff9a3d", REBALANCE: "#3fd97a",
 };
 const STATE_CN = {
   IDLE: "空闲", TO_GATE: "去取餐", PICKUP: "取餐中",
@@ -166,21 +202,16 @@ const STATE_CN = {
 };
 const RING_CAP = 1200;   // 20fps × 60s
 
-/* ---------------- 状态 ---------------- */
-let WORLD = null;
-let ring = [];            // 快照环形缓冲
-let mode = "live";        // live | replay
-let replayIdx = 0;
-let heatMode = "forecast";
+/* ================= 状态 ================= */
+let WORLD = null, ring = [], mode = "live", replayIdx = 0, heatMode = "forecast";
+let topHot = new Set();
 
-/* ---------------- DOM ---------------- */
-const cv = document.getElementById("cv");
-const ctx = cv.getContext("2d");
-const stage = document.getElementById("stage");
-const hint = document.getElementById("hint");
+/* ================= DOM ================= */
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const stage = document.querySelector("main"), hint = document.getElementById("hint");
 const $ = (id) => document.getElementById(id);
 
-/* ---------------- 世界坐标 <-> 画布 ---------------- */
+/* ================= 坐标变换 ================= */
 let scale = 1, ox = 0, oy = 0, cw = 0, ch = 0, dpr = 1;
 
 function resize() {
@@ -189,308 +220,321 @@ function resize() {
   cw = r.width; ch = r.height;
   cv.width = cw * dpr; cv.height = ch * dpr;
   cv.style.width = cw + "px"; cv.style.height = ch + "px";
-  scale = Math.min((cw - PAD * 2) / W, (ch - PAD * 2) / H);
+  const padX = Math.max(60, Math.min(330, cw * 0.17));   // 两侧留白给悬浮面板
+  scale = Math.min((cw - padX * 2) / W, (ch - PAD_Y * 2) / H);
   ox = (cw - W * scale) / 2; oy = (ch - H * scale) / 2;
-  if (mode === "live") render();
+  render();
 }
 window.addEventListener("resize", resize);
-
 const X = (x) => ox + x * scale;
 const Y = (y) => oy + y * scale;
 
-/* ---------------- 绘制 ---------------- */
+/* ================= 绘图 ================= */
 function heatColor(v) {
-  if (!(v > 0.02)) return "rgba(255,255,255,0.06)";
-  const hue = (1 - v) * 30;              // 0(红) ~ 30(橙)
-  return `hsl(${hue}, 85%, ${46 + 8 * v}%)`;
+  if (!(v > 0.02)) return "rgba(255,255,255,0.05)";
+  const hue = (1 - v) * 28;
+  return `hsla(${hue}, 82%, ${52 + 10 * v}%, 0.92)`;
 }
 
 function drawStatic() {
   ctx.clearRect(0, 0, cw, ch);
-  ctx.fillStyle = "#0c1116";
-  ctx.fillRect(0, 0, cw, ch);
-  // 区域底色
-  for (const z of WORLD.zones) {
-    const [rx, ry, rw, rh] = z.rect;
-    ctx.fillStyle = `rgba(${z.color[0]},${z.color[1]},${z.color[2]},0.07)`;
-    ctx.fillRect(X(rx), Y(ry), rw * scale, rh * scale);
-    ctx.strokeStyle = `rgba(${z.color[0]},${z.color[1]},${z.color[2]},0.35)`;
-    ctx.setLineDash([6, 4]);
-    ctx.strokeRect(X(rx), Y(ry), rw * scale, rh * scale);
-    ctx.setLineDash([]);
-    ctx.fillStyle = `rgba(${z.color[0]},${z.color[1]},${z.color[2]},0.9)`;
-    ctx.font = "600 13px 'Microsoft YaHei', sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText(z.name, X(rx + 8), Y(ry + 18));
+  // 背景渐变 + 点阵
+  const g = ctx.createRadialGradient(cw / 2, ch / 2, 100, cw / 2, ch / 2, Math.max(cw, ch) * 0.75);
+  g.addColorStop(0, "#10161f"); g.addColorStop(1, "#0a0d12");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
+  ctx.fillStyle = "rgba(255,255,255,0.03)";
+  for (let gx = 0; gx <= W; gx += 50) for (let gy = 0; gy <= H; gy += 50) {
+    ctx.fillRect(X(gx) - 1, Y(gy) - 1, 2, 2);
   }
-  // 道路
-  ctx.strokeStyle = "#3a4654";
-  ctx.lineWidth = 5;
-  ctx.lineCap = "round";
+  // 小区边界
+  ctx.strokeStyle = "rgba(255,255,255,0.07)"; ctx.lineWidth = 1.5;
+  roundRectPath(X(0), Y(0), W * scale, H * scale, 18); ctx.stroke();
+  // 区域底色 + 标签
+  for (const z of WORLD.zones) {
+    const [rx, ry, rw, rh] = z.rect, [cx, cy, cg, cb] = z.color;
+    ctx.fillStyle = `rgba(${cx},${cy},${cg},0.055)`;
+    ctx.fillRect(X(rx), Y(ry), rw * scale, rh * scale);
+    ctx.strokeStyle = `rgba(${cx},${cy},${cg},0.30)`;
+    ctx.setLineDash([7, 5]); ctx.lineWidth = 1;
+    ctx.strokeRect(X(rx) + 0.5, Y(ry) + 0.5, rw * scale - 1, rh * scale - 1);
+    ctx.setLineDash([]);
+    // 区域名 chip
+    const lp = z.label_pos || [rx + 40, ry + 20];
+    ctx.font = "600 12px 'Segoe UI','Microsoft YaHei',sans-serif";
+    const tw = ctx.measureText(z.name).width;
+    ctx.fillStyle = `rgba(${cx},${cy},${cg},0.16)`;
+    roundRectPath(X(lp[0]) - tw / 2 - 8, Y(lp[1]) - 9, tw + 16, 20, 10); ctx.fill();
+    ctx.fillStyle = `rgba(${cx},${cy},${cg},1)`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(z.name, X(lp[0]), Y(lp[1]) + 1);
+  }
+  // 道路（双描边）
   for (const [a, b] of WORLD.edges) {
     const pa = WORLD.nodes[a], pb = WORLD.nodes[b];
-    ctx.beginPath();
-    ctx.moveTo(X(pa[0]), Y(pa[1]));
-    ctx.lineTo(X(pb[0]), Y(pb[1]));
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(pa[0]), Y(pa[1])); ctx.lineTo(X(pb[0]), Y(pb[1]));
+    ctx.strokeStyle = "rgba(0,0,0,0.30)"; ctx.lineWidth = 7.5; ctx.lineCap = "round"; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(pa[0]), Y(pa[1])); ctx.lineTo(X(pb[0]), Y(pb[1]));
+    ctx.strokeStyle = "#33404f"; ctx.lineWidth = 4.5; ctx.stroke();
   }
-  // 待命点（再平衡目的地）
+  // 待命点
   for (const z of WORLD.zones) {
-    const p = WORLD.nodes[z.staging];
-    ctx.fillStyle = `rgb(${z.color[0]},${z.color[1]},${z.color[2]})`;
+    const p = WORLD.nodes[z.staging], [cx, cy, cg] = z.color;
+    const s = 7;
+    ctx.fillStyle = `rgb(${cx},${cy},${cg})`;
     ctx.beginPath();
-    const s = 8 * scale * 0.6 + 4;
-    ctx.moveTo(X(p[0]), Y(p[1]) - s);
-    ctx.lineTo(X(p[0]) + s, Y(p[1]) + s * 0.6);
-    ctx.lineTo(X(p[0]) - s, Y(p[1]) + s * 0.6);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = "#0c1116";
-    ctx.lineWidth = 1;
-    ctx.stroke();
+    ctx.moveTo(X(p[0]), Y(p[1]) - s); ctx.lineTo(X(p[0]) + s, Y(p[1]));
+    ctx.lineTo(X(p[0]), Y(p[1]) + s); ctx.lineTo(X(p[0]) - s, Y(p[1]));
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,0.5)"; ctx.lineWidth = 1; ctx.stroke();
   }
   // 大门
   for (const g of WORLD.gates) {
     const [gx, gy] = g.pos;
-    ctx.fillStyle = "#ffe082";
-    ctx.beginPath();
-    ctx.arc(X(gx), Y(gy), 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#0c1116";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = "#d9c06a";
-    ctx.font = "600 12px 'Microsoft YaHei', sans-serif";
-    ctx.textAlign = "center";
-    const lx = gx < 50 ? 14 : gx > W - 50 ? -14 : 0;
-    const ly = gy < 30 ? 20 : gy > H - 30 ? -10 : 0;
-    ctx.fillText(g.name, X(gx + lx * 4), Y(gy + ly + 4));
+    ctx.fillStyle = "#ffd97a";
+    ctx.shadowColor = "#ffd97a"; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.arc(X(gx), Y(gy), 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#0c1116"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = "600 11.5px 'Segoe UI','Microsoft YaHei',sans-serif";
+    ctx.fillStyle = "#e6c877"; ctx.textAlign = "center";
+    const lx = gx < 40 ? 18 : gx > W - 40 ? -18 : 0;
+    const ly = gy < 30 ? 22 : gy > H - 30 ? -12 : 0;
+    ctx.fillText(g.name, X(gx + lx), Y(gy + ly));
   }
+  ctx.textBaseline = "alphabetic";
+}
+
+function roundRectPath(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
 }
 
 function drawBuilding(b, heat) {
   const [rx, ry, rw, rh] = b.rect;
   ctx.fillStyle = heatColor(heat);
-  ctx.fillRect(X(rx), Y(ry), rw * scale, rh * scale);
-  ctx.strokeStyle = "#57636f";
-  ctx.lineWidth = 1.2;
-  ctx.strokeRect(X(rx), Y(ry), rw * scale, rh * scale);
-  ctx.fillStyle = "#c6cfd8";
-  ctx.font = "11px 'Microsoft YaHei', sans-serif";
+  roundRectPath(X(rx), Y(ry), rw * scale, rh * scale, 8);
+  ctx.fill();
+  if (topHot.has(b.id)) {
+    ctx.strokeStyle = "#ff5252"; ctx.lineWidth = 2;
+    ctx.shadowColor = "#ff5252"; ctx.shadowBlur = 12;
+  } else {
+    ctx.strokeStyle = "#5a6672"; ctx.lineWidth = 1.2;
+    ctx.shadowBlur = 0;
+  }
+  ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.fillStyle = heat > 0.45 ? "#0c1116" : "#c9d3de";
+  ctx.font = "600 11px 'Segoe UI','Microsoft YaHei',sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(b.name, X(rx + rw / 2), Y(ry + rh / 2 + 4));
-  // 热门楼标注
-  const hot = topHot.has(b.id);
-  if (hot) {
-    ctx.strokeStyle = "#ff5252";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(X(rx - 3), Y(ry - 3), (rw + 6) * scale, (rh + 6) * scale);
-  }
 }
 
-let topHot = new Set();
-
 function drawDynamic(s) {
-  ctx.clearRect(0, 0, cw, ch);
   drawStatic();
   const heat = heatMode === "forecast" ? s.heat_forecast : s.heat_actual;
-  // 楼栋 + 热力
   for (const b of WORLD.buildings) drawBuilding(b, heat[b.id] ?? 0);
-  // 活动订单连线（门 → 楼）
-  ctx.setLineDash([4, 4]);
-  ctx.lineWidth = 1;
+  // 活动订单：门 → 楼 动画虚线
+  const dashOff = -(Date.now() / 40) % 12;
+  ctx.setLineDash([5, 5]); ctx.lineDashOffset = dashOff; ctx.lineWidth = 1;
   for (const o of s.orders) {
     const b = WORLD.buildings.find((x) => x.id === o.building);
     const g = WORLD.gates.find((x) => x.id === o.gate);
     if (!b || !g) continue;
     const dp = WORLD.nodes[b.door];
-    ctx.strokeStyle = o.queued ? "rgba(251,188,4,0.55)" : "rgba(66,133,244,0.30)";
+    ctx.strokeStyle = o.queued ? "rgba(255,196,61,0.5)" : "rgba(77,159,255,0.25)";
     ctx.beginPath();
     ctx.moveTo(X(g.pos[0]), Y(g.pos[1]));
     ctx.lineTo(X(dp[0]), Y(dp[1]));
     ctx.stroke();
   }
   ctx.setLineDash([]);
-  // 排队订单：门上方脉冲点
-  const pulse = 1 + 0.25 * Math.sin(Date.now() / 300);
+  // 排队订单：门上方脉冲环
+  const pulse = 1 + 0.3 * Math.sin(Date.now() / 260);
   for (const o of s.orders) {
     if (!o.queued) continue;
     const g = WORLD.gates.find((x) => x.id === o.gate);
     if (!g) continue;
-    ctx.fillStyle = "rgba(251,188,4,0.9)";
-    ctx.beginPath();
-    ctx.arc(X(g.pos[0]), Y(g.pos[1]), 9 * pulse, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.strokeStyle = "rgba(255,196,61,0.85)"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(X(g.pos[0]), Y(g.pos[1]), 8 * pulse, 0, Math.PI * 2); ctx.stroke();
   }
   // 机器人
   for (const r of s.robots) {
     const col = STATE_COLOR[r.state] || "#fff";
-    // 携带订单的虚线：机器人 → 目标（取餐去门 / 送餐去楼）
     if (r.order) {
       const b = WORLD.buildings.find((x) => x.id === r.order.building);
       const g = WORLD.gates.find((x) => x.id === r.order.gate);
       let tx, ty;
-      if (r.state === "TO_GATE" && g) { tx = g.pos[0]; ty = g.pos[1]; }
+      if ((r.state === "TO_GATE" || r.state === "PICKUP") && g) { tx = g.pos[0]; ty = g.pos[1]; }
       else if (b) { const dp = WORLD.nodes[b.door]; tx = dp[0]; ty = dp[1]; }
       if (tx !== undefined) {
-        ctx.strokeStyle = col;
-        ctx.setLineDash([3, 3]);
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(X(r.x), Y(r.y));
-        ctx.lineTo(X(tx), Y(ty));
-        ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.strokeStyle = col; ctx.globalAlpha = 0.55;
+        ctx.setLineDash([4, 4]); ctx.lineDashOffset = dashOff; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(X(r.x), Y(r.y)); ctx.lineTo(X(tx), Y(ty)); ctx.stroke();
+        ctx.setLineDash([]); ctx.globalAlpha = 1;
       }
     }
     ctx.fillStyle = col;
-    ctx.strokeStyle = "#0c1116";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(X(r.x), Y(r.y), 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    ctx.shadowColor = col; ctx.shadowBlur = 9;
+    ctx.beginPath(); ctx.arc(X(r.x), Y(r.y), 6.2, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(12,17,22,0.85)"; ctx.lineWidth = 1.4; ctx.stroke();
   }
-  // 标题角标：排队/订单数
-  ctx.fillStyle = "rgba(216,222,230,0.75)";
-  ctx.font = "12px 'Microsoft YaHei', sans-serif";
+  // 画布角标
+  ctx.fillStyle = "rgba(132,148,165,0.8)";
+  ctx.font = "12px 'Segoe UI','Microsoft YaHei',sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText(`机器人 ${s.robots.length} 台`, X(8), Y(14));
+  ctx.fillText(`${s.robots.length} 台机器人 · 闭环运行中`, X(10), Y(H + 24));
 }
 
-/* ---------------- 面板 ---------------- */
-function fmtSec(v) {
-  if (v === null || v === undefined) return "-";
-  return v >= 60 ? (v / 60).toFixed(1) + "分" : v.toFixed(0) + "秒";
+/* ================= 面板 ================= */
+function fmtSec(v, blank = "-") {
+  if (v === null || v === undefined) return blank;
+  return v < 60 ? v.toFixed(0) + "秒" : (v / 60).toFixed(1) + "分";
 }
-function fmtDelta(v) {
-  if (v === null || v === undefined) return "";
-  const s = v >= 0 ? "+" + fmtSec(v) : "-" + fmtSec(-v);
-  return `<span class="delta ${v <= 0 ? "good" : "bad"}">${s}</span>`;
-}
+function cls(v) { return v === null || v === undefined ? "" : v; }
 
 function updatePanels(s) {
-  $("clock").textContent = `第${s.day}天 ${s.hour}`;
-  $("speedBadge").textContent = `速度 ${s.speed}x`;
-  $("rebBadge").textContent = "再平衡 " + (s.rebalance_on ? "开" : "关");
-  $("rebBadge").className = "badge " + (s.rebalance_on ? "on" : "off");
-  $("skipBadge").textContent = "跳过闲时 " + (s.skip_idle ? "开" : "关");
-  $("skipBadge").className = "badge " + (s.skip_idle ? "on" : "off");
+  // 顶栏
+  $("chipClock").textContent = `第${s.day}天 ${s.hour}`;
+  $("chipSpeed").textContent = `${s.speed}x` + (s.paused ? " · 已暂停" : "");
+  $("chipSpeed").className = "chip" + (s.paused ? " off" : "");
+  $("chipReb").textContent = "再平衡 " + (s.rebalance_on ? "开" : "关");
+  $("chipReb").className = "chip " + (s.rebalance_on ? "on" : "off");
+  $("chipSkip").textContent = "跳过闲时 " + (s.skip_idle ? "开" : "关");
+  $("chipSkip").className = "chip " + (s.skip_idle ? "on" : "off");
   $("btnPause").textContent = s.paused ? "▶ 继续" : "⏸ 暂停";
+  $("btnPause").className = s.paused ? "primary" : "";
 
+  // 指标
   $("mCreated").textContent = s.created;
   $("mCompleted").textContent = s.completed;
   $("mQueue").textContent = s.queue_len;
-  $("mWait").innerHTML = fmtSec(s.avg_wait);
-  $("mResp").innerHTML = fmtSec(s.avg_resp);
+  $("mQueue").className = "v" + (s.queue_len > 0 ? " warn" : "");
+  $("mWait").textContent = fmtSec(s.avg_wait);
+  $("mResp").textContent = fmtSec(s.avg_resp);
+  $("mWinN").textContent = s.window_n + " 单";
 
-  if (s.delta) {
-    $("deltaRow").style.display = "flex";
-    let html = `+${s.delta.created}单`;
-    if (s.delta.avg_wait !== null) html += " · 等待" + fmtDelta(s.delta.avg_wait);
-    if (s.delta.avg_resp !== null) html += " · 响应" + fmtDelta(s.delta.avg_resp);
-    $("mDelta").innerHTML = html;
+  // 实时结论
+  const ins = s.insight || {};
+  const rows = [];
+  const match = ins.match ?? 0;
+  rows.push(["🎯", `热门楼识别 <b>${match}/4</b> 命中`,
+    `<span style="color:${match >= 3 ? "var(--good)" : "var(--warn)"}">${match >= 3 ? "准确" : "学习中"}</span>`]);
+  const tau = ins.tau ?? 0;
+  rows.push(["📈", `热度排序相关 τ = <b>${tau}</b>`,
+    `<span style="color:${tau >= 0.7 ? "var(--good)" : tau >= 0.4 ? "var(--warn)" : "var(--bad)"}">${tau >= 0.7 ? "已收敛" : tau >= 0.4 ? "趋势中" : "冷启动"}</span>`]);
+  const mae = ins.supply_mae ?? 0;
+  rows.push(["⚖️", `区域供需偏差 <b>${mae}</b> 台`,
+    `<span style="color:${mae <= 1 ? "var(--good)" : "var(--warn)"}">${mae <= 1 ? "平衡" : "偏离"}</span>`]);
+  const cmp = ins.rebalance_cmp;
+  if (cmp) {
+    const rp = cmp.resp_gain;
+    rows.push(["🔁", `再平衡对比：响应 <b>${fmtSec(cmp.on_resp)}</b> vs <b>${fmtSec(cmp.off_resp)}</b>`,
+      `<span style="color:${rp >= 0 ? "var(--good)" : "var(--bad)"}">${rp >= 0 ? "缩短 " : "变慢 "}${Math.abs(rp)}%</span>`]);
   } else {
-    $("deltaRow").style.display = "none";
+    rows.push(["🔁", "再平衡对比：<b>样本不足</b>", `<span style="color:var(--dim)">开关各跑一段后出现</span>`]);
   }
+  rows.push(["📊", `累计样本 <b>${ins.samples ?? s.created}</b> 单`, ""]);
+  $("insight").innerHTML = rows.map(([ic, tx, tag]) =>
+    `<div class="insight-row"><span class="ic">${ic}</span><span class="tx">${tx}</span><span style="margin-left:auto;font-size:11px">${tag}</span></div>`
+  ).join("");
 
-  // 区域供需条
+  // 区域供需
   const zonesEl = $("zones");
   zonesEl.innerHTML = "";
   const mx = Math.max(1, ...Object.values(s.zone_supply), ...Object.values(s.zone_target));
   for (const z of WORLD.zones) {
-    const sup = s.zone_supply[z.id] ?? 0;
-    const tgt = s.zone_target[z.id] ?? 0;
+    const sup = s.zone_supply[z.id] ?? 0, tgt = s.zone_target[z.id] ?? 0;
     const ok = sup >= tgt;
     const div = document.createElement("div");
     div.className = "zbar";
-    const tgtPct = (tgt / mx) * 100;
     div.innerHTML = `
-      <div class="head"><span>${z.name}</span><span>${sup} / ${tgt} 台</span></div>
-      <div class="track" style="position:relative">
-        <div class="fill" style="width:${(sup / mx) * 100}%;background:${ok ? "rgba(126,226,160,0.75)" : "rgba(255,157,157,0.75)"}"></div>
-        <div class="target-mark" style="left:${tgtPct}%"></div>
+      <div class="head"><span style="color:rgb(${z.color[0]},${z.color[1]},${z.color[2]})">${z.name}</span>
+        <span class="cnt">${sup} / ${tgt} 台</span></div>
+      <div class="track">
+        <div class="fill" style="width:${(sup / mx) * 100}%;background:${ok ? "rgba(63,217,122,0.7)" : "rgba(255,107,107,0.7)"}"></div>
+        <div class="mark" style="left:${(tgt / mx) * 100}%"></div>
       </div>`;
     zonesEl.appendChild(div);
   }
 
   // 榜单
-  $("topB").innerHTML = s.top_buildings
-    .map(([id, n]) => `<li>${id}号楼 <span class="muted">${n} 单</span></li>`).join("");
-  $("topG").innerHTML = s.top_gates
-    .map(([id, n]) => {
-      const g = WORLD.gates.find((x) => x.id === id);
-      return `<li>${g ? g.name : id + "门"} <span class="muted">${n} 单</span></li>`;
-    }).join("");
+  const maxB = Math.max(1, ...s.top_buildings.map(([, n]) => n));
+  $("topB").innerHTML = s.top_buildings.map(([id, n]) =>
+    `<div class="rank-row"><span class="nm">${id}号楼</span><span class="bar"><i style="width:${(n / maxB) * 100}%"></i></span><span class="n">${n} 单</span></div>`).join("");
+  const maxG = Math.max(1, ...s.top_gates.map(([, n]) => n));
+  $("topG").innerHTML = s.top_gates.map(([id, n]) => {
+    const g = WORLD.gates.find((x) => x.id === id);
+    return `<div class="rank-row"><span class="nm">${g ? g.name : id + "门"}</span><span class="bar"><i style="width:${(n / maxG) * 100}%;background:linear-gradient(90deg,#a8813d,#ffc53d)"></i></span><span class="n">${n} 单</span></div>`;
+  }).join("");
 }
 
-/* ---------------- 渲染入口 ---------------- */
+/* ================= 渲染 ================= */
 function currentSnapshot() {
   if (mode === "replay") return ring[replayIdx] || null;
   return ring.length ? ring[ring.length - 1] : null;
 }
-
 function render() {
-  const s = currentSnapshot();
   if (!WORLD) return;
+  const s = currentSnapshot();
   if (!s) { drawStatic(); return; }
   topHot = new Set((s.top_buildings || []).map(([id]) => id));
   drawDynamic(s);
-  if (mode === "live") updatePanels(s);
+  if (mode === "live") {
+    updatePanels(s);
+  } else {
+    $("chipClock").textContent = `第${s.day}天 ${s.hour}`;
+  }
 }
 
-/* ---------------- 回放 ---------------- */
+/* ================= 回放 ================= */
 const scrub = $("scrub");
 scrub.addEventListener("input", () => {
   mode = "replay";
   replayIdx = Math.min(ring.length - 1, parseInt(scrub.value));
   $("scrubLabel").textContent = ring[replayIdx]
-    ? `回放 · 第${ring[replayIdx].day}天 ${ring[replayIdx].hour}` : "";
+    ? `⏪ 回放 · 第${ring[replayIdx].day}天 ${ring[replayIdx].hour}` : "";
   render();
 });
 $("btnLive").addEventListener("click", () => {
   mode = "live";
-  $("scrubLabel").textContent = "直播中";
+  $("scrubLabel").textContent = "● 直播中";
   render();
 });
 
-/* ---------------- 控制 ---------------- */
+/* ================= 控制 ================= */
 function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 $("btnPause").addEventListener("click", () => send({ type: "pause" }));
 $("selSpeed").addEventListener("change", (e) => send({ type: "set_speed", value: parseInt(e.target.value) }));
-$("btnReset").addEventListener("click", () => {
-  ring = []; mode = "live"; replayIdx = 0;
-  send({ type: "reset" });
-});
-$("chkReb").addEventListener("change", (e) => send({ type: "rebalance" }));
-$("chkSkip").addEventListener("change", (e) => send({ type: "skip_idle" }));
+$("btnReset").addEventListener("click", () => { ring = []; mode = "live"; replayIdx = 0; send({ type: "reset" }); });
+$("chkReb").addEventListener("change", () => send({ type: "rebalance" }));
+$("chkSkip").addEventListener("change", () => send({ type: "skip_idle" }));
 $("chkHeat").addEventListener("change", (e) => { heatMode = e.target.checked ? "actual" : "forecast"; render(); });
 
-/* ---------------- WebSocket ---------------- */
+/* ================= 图例 ================= */
+$("legend").innerHTML = Object.entries(STATE_CN)
+  .map(([st, cn]) => `<span><i style="background:${STATE_COLOR[st]}"></i>${cn}</span>`).join("");
+
+/* ================= WebSocket ================= */
 let ws = null;
 function connect() {
   ws = new WebSocket(`ws://${location.host}/ws`);
   ws.onopen = () => { hint.style.display = "none"; };
   ws.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
-    if (msg.kind === "world") {
-      WORLD = msg.data;
-      resize();
-    } else if (msg.kind === "state") {
+    if (msg.kind === "world") { WORLD = msg.data; resize(); }
+    else if (msg.kind === "state") {
       ring.push(msg.data);
       if (ring.length > RING_CAP) ring.shift();
       scrub.max = Math.max(0, ring.length - 1);
-      if (mode === "live") {
-        scrub.value = ring.length - 1;
-        render();
-      }
+      if (mode === "live") { scrub.value = ring.length - 1; render(); }
     }
   };
-  ws.onclose = () => {
-    hint.style.display = "block";
-    hint.textContent = "连接断开，2 秒后重连…";
-    setTimeout(connect, 2000);
-  };
+  ws.onclose = () => { hint.style.display = "block"; hint.textContent = "连接断开，2 秒后重连…"; setTimeout(connect, 2000); };
 }
 
 resize();

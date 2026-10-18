@@ -1,5 +1,10 @@
 """WS 冒烟测试：收 world/state，验证控制指令在下一条快照生效。"""
+import sys
 import time
+import pathlib
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+
 from fastapi.testclient import TestClient
 
 from sim.server import app
@@ -45,4 +50,18 @@ with TestClient(app) as client:
         ws.send_json({"type": "reset"})
         s = wait_state(ws, lambda s: s["created"] == 0)
         print("reset 生效: created =", s["created"])
+        assert "insight" in s
+        print("快照含实时结论 insight:", s["insight"]["match"], "命中 | τ =", s["insight"]["tau"])
 print("WS 冒烟测试全部通过")
+
+# ---- 导出端点测试 ----
+with TestClient(app) as client:
+    r = client.get("/export")
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "application/zip"
+    assert r.content[:2] == b"PK", "zip 魔数校验失败"
+    import io as _io, zipfile as _zf
+    names = _zf.ZipFile(_io.BytesIO(r.content)).namelist()
+    print("导出 zip 内容:", names, f"({len(r.content)} bytes)")
+    assert names == ["orders.csv", "metrics.csv", "analysis.json", "结论分析.md"]
+print("导出端点测试通过")
