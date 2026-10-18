@@ -1,2 +1,3 @@
 fastapi
 uvicorn
+httpx  # 仅测试用（tests/ws_smoke.py）
