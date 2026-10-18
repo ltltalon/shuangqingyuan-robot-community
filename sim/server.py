@@ -16,14 +16,18 @@ from pathlib import Path
 import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 
 from . import report
 from . import world
 from .sim import Simulation
 
-WEB_INDEX = Path(__file__).resolve().parent.parent / "web" / "index.html"
+WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+WEB_INDEX = WEB_DIR / "index.html"
+VENDOR_DIR = WEB_DIR / "vendor"
 
 app = FastAPI()
+app.mount("/vendor", StaticFiles(directory=VENDOR_DIR), name="vendor")
 sim = Simulation()
 _lock = threading.Lock()
 
