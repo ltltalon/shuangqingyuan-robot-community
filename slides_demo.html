@@ -16,6 +16,7 @@
     --orange: #d97757; --orange-soft: #f7e9e2;
     --blue: #6a9bcc; --blue-soft: #e9eff6;
     --green: #788c5d; --green-soft: #eef2e7;
+    --sand: #e2c6b8;
   }
   * { box-sizing: border-box; }
   body {
@@ -25,204 +26,213 @@
   .deck { display: flex; flex-direction: column; align-items: center; gap: 34px; }
   .slide {
     width: 1280px; height: 720px; background: var(--bg); position: relative;
-    padding: 54px 68px 64px; overflow: hidden;
+    padding: 50px 66px 62px; overflow: hidden;
     box-shadow: 0 18px 50px rgba(20, 20, 19, .20); border-radius: 6px;
     display: flex; flex-direction: column;
   }
   .kicker {
     font-family: "Poppins", Arial, "Microsoft YaHei", sans-serif;
     font-size: 11px; letter-spacing: 2.4px; color: var(--muted);
-    text-transform: uppercase; margin-bottom: 14px;
+    text-transform: uppercase; margin-bottom: 12px;
     display: flex; justify-content: space-between; align-items: center;
   }
-  .kicker .page { letter-spacing: 1px; }
   h1 {
     font-family: "Poppins", Arial, "Microsoft YaHei", sans-serif;
-    font-size: 44px; line-height: 1.12; font-weight: 600; margin: 0;
-    letter-spacing: -.8px;
+    font-size: 42px; line-height: 1.12; font-weight: 600; margin: 0; letter-spacing: -.8px;
   }
   .subtitle {
     font-family: "Lora", Georgia, "Microsoft YaHei", serif;
-    font-size: 20px; font-style: italic; color: var(--ink2);
-    margin: 12px 0 0; display: flex; align-items: center; gap: 12px;
+    font-size: 19px; font-style: italic; color: var(--ink2);
+    margin: 10px 0 0; display: flex; align-items: center; gap: 12px;
   }
-  .subtitle::before {
-    content: ""; width: 26px; height: 3px; background: var(--orange);
-    border-radius: 2px; flex: none;
-  }
-  .rule { height: 1px; background: var(--line); margin: 24px 0 26px; flex: none; }
+  .subtitle::before { content: ""; width: 26px; height: 3px; background: var(--orange); border-radius: 2px; flex: none; }
+  .rule { height: 1px; background: var(--line); margin: 20px 0 18px; flex: none; }
   .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
-  p { margin: 0 0 10px; font-size: 17px; line-height: 1.72; }
-  .lead { font-size: 18px; line-height: 1.75; }
-  ul { margin: 6px 0 0; padding-left: 20px; }
-  li { margin: 7px 0; font-size: 17px; line-height: 1.65; }
-  b, strong { font-weight: 600; color: var(--ink); }
   .muted { color: var(--muted); }
   .num { font-family: "Poppins", Arial, sans-serif; font-variant-numeric: tabular-nums; }
-  .grid2 { display: grid; grid-template-columns: 1.08fr .92fr; gap: 44px; align-content: center; }
-  .card {
-    background: #fff; border: 1px solid var(--line); border-radius: 12px;
-    padding: 18px 20px;
-  }
-  .card h3 {
-    font-family: "Poppins", Arial, "Microsoft YaHei", sans-serif;
-    font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase;
-    color: var(--muted); margin: 0 0 8px; font-weight: 600;
-  }
-  .card p, .card li { font-size: 14.5px; line-height: 1.6; margin: 0; }
-  .card li { margin: 4px 0; }
-  .callout {
-    background: var(--orange-soft); border-left: 3px solid var(--orange);
-    border-radius: 2px 10px 10px 2px; padding: 12px 16px;
-    font-size: 15px; line-height: 1.65;
-  }
   .footer {
-    position: absolute; left: 68px; right: 68px; bottom: 24px;
+    position: absolute; left: 66px; right: 66px; bottom: 22px;
     display: flex; justify-content: space-between; align-items: center;
     font-family: "Poppins", Arial, "Microsoft YaHei", sans-serif;
     font-size: 11px; color: #b0aea5; letter-spacing: .3px;
   }
-  .tag {
-    display: inline-block; font-family: "Poppins", Arial, sans-serif;
-    font-size: 10.5px; padding: 2px 8px; border-radius: 999px;
-    background: var(--soft); color: var(--muted); border: 1px solid var(--line);
-    vertical-align: 2px;
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    padding: 4px 11px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 12px; color: var(--ink2); white-space: nowrap;
   }
-  .tag.orange { background: var(--orange-soft); color: #9c4a30; border-color: #ecc9bb; }
-  .tag.blue { background: var(--blue-soft); color: #41678c; border-color: #cddbeb; }
+  .chip b { font-weight: 600; color: var(--ink); }
+  .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+  .section-label {
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 10.5px;
+    letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+  }
 
   /* ---------- Slide 1 ---------- */
-  .flow { display: flex; align-items: center; gap: 10px; margin: 8px 0 22px; }
-  .flow .node {
-    flex: 1; text-align: center; background: #fff; border: 1px solid var(--line);
-    border-radius: 10px; padding: 13px 6px;
-    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 14px;
+  .s1-grid { display: grid; grid-template-columns: 1.18fr .82fr; gap: 34px; align-items: center; }
+  .map-panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .map-panel svg { display: block; width: 100%; height: auto; }
+  .map-note {
+    display: flex; justify-content: space-between; margin-top: 8px;
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 10.5px; color: var(--muted);
   }
-  .flow .node.accent { background: var(--orange-soft); border-color: #ecc9bb; color: #9c4a30; }
-  .flow .arrow { color: #c9c4b6; font-size: 18px; flex: none; }
-  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .choice {
-    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .opt {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
   }
-  .choice.hl { border-color: #e3b9a7; background: #fffaf7; }
-  .choice b { font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 15px; }
-  .choice span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 4px; }
-  .bigq {
-    margin-top: 22px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
-    font-size: 25px; font-weight: 600; letter-spacing: -.4px; line-height: 1.5;
+  .opt.hl { border-color: #e4b7a4; background: #fffaf7; }
+  .opt h3 {
+    margin: 0 0 3px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 15px; font-weight: 600;
   }
-  .bigq em { font-style: normal; color: var(--orange); }
+  .opt p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .hypo {
+    margin-top: 14px; background: var(--orange-soft); border-radius: 12px;
+    padding: 13px 16px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 15px; line-height: 1.55; border-left: 3px solid var(--orange);
+  }
+  .questions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .tradeoff { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .tradeoff div {
+    border: 1px solid var(--line); background: #fff; border-radius: 10px;
+    padding: 8px 12px; font-size: 11.5px; color: var(--muted);
+  }
+  .tradeoff b {
+    display: block; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 12px; color: var(--ink); margin-bottom: 1px;
+  }
 
   /* ---------- Slide 2 ---------- */
-  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .facts .card { min-height: 128px; }
-  .policy-list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-top: 2px; }
-  .policy-list div { font-size: 13.5px; line-height: 1.5; }
-  .policy-list b { font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 13px; }
-  .design-note {
-    margin-top: 18px; display: flex; gap: 16px; align-items: flex-start;
-    background: var(--soft); border-radius: 10px; padding: 14px 18px;
-    font-size: 14px; line-height: 1.65;
+  .s2-grid { display: grid; grid-template-columns: 1.32fr .68fr; gap: 30px; align-items: start; }
+  .policy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pcard {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    display: flex; gap: 10px; align-items: center;
   }
-  .design-note b { font-family: "Poppins", "Microsoft YaHei", sans-serif; }
+  .pcard.best { border-color: #e4b7a4; background: #fffaf7; }
+  .pcard svg { flex: none; width: 128px; height: 74px; }
+  .pcard .nm {
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 600;
+  }
+  .pcard .ds { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+  .side-block { margin-bottom: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .metric-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 12px; color: var(--ink2); }
+  .metric-row .tag {
+    flex: none; width: 52px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 10px; letter-spacing: .6px; color: var(--orange); text-transform: uppercase;
+  }
+  .paired {
+    margin-top: 16px; display: flex; align-items: center; gap: 14px;
+    background: var(--soft); border-radius: 12px; padding: 12px 16px;
+  }
+  .paired .stream { display: flex; gap: 4px; flex-wrap: wrap; width: 96px; }
+  .paired .stream i { width: 12px; height: 12px; border-radius: 3px; background: #d9d3c4; display: block; }
+  .paired .box {
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 11.5px;
+    background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px;
+  }
+  .paired .arrow { color: #b9b3a3; font-size: 16px; }
+  .paired .delta {
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 12px;
+    color: #9c4a30; background: var(--orange-soft); border-radius: 8px; padding: 7px 10px;
+  }
+  .paired .cap { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
 
   /* ---------- Slide 3 ---------- */
-  .steps { display: flex; flex-direction: column; gap: 14px; }
-  .step { display: flex; gap: 15px; align-items: flex-start; }
-  .step .n {
-    flex: none; width: 27px; height: 27px; border-radius: 50%;
-    background: var(--ink); color: var(--bg); text-align: center;
-    font-family: "Poppins", Arial, sans-serif; font-size: 12px; line-height: 27px;
-  }
-  .step .t { flex: none; width: 156px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
-             font-size: 15px; font-weight: 600; padding-top: 3px; }
-  .step .d { font-size: 15.5px; line-height: 1.6; color: var(--ink2); padding-top: 3px; }
-  .timeline { margin-top: 22px; }
+  .loop-wrap { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px 2px; }
+  .loop-wrap svg { display: block; width: 100%; height: auto; }
+  .timeline { margin-top: 14px; }
   .timeline .track {
-    position: relative; height: 30px; border-radius: 6px; background: var(--soft);
+    position: relative; height: 26px; border-radius: 6px; background: var(--soft);
     border: 1px solid var(--line); overflow: hidden;
   }
   .timeline .warm {
     position: absolute; left: 0; top: 0; bottom: 0; width: 4.95%;
     background: repeating-linear-gradient(45deg, #efece2, #efece2 5px, #f7f4ec 5px, #f7f4ec 10px);
   }
-  .timeline .shift {
-    position: absolute; left: 48.5%; top: 0; bottom: 0; width: 2px; background: var(--orange);
-  }
-  .timeline .mk {
-    position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink);
-  }
+  .timeline .mk { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); }
+  .timeline .shift { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--orange); }
   .timeline .labels {
-    position: relative; height: 36px; margin-top: 6px;
-    font-family: "Poppins", Arial, "Microsoft YaHei", sans-serif;
-    font-size: 11px; color: var(--muted);
+    position: relative; height: 34px; margin-top: 5px;
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 10.5px; color: var(--muted);
   }
   .timeline .labels span { position: absolute; white-space: nowrap; }
-  .timeline .labels .second { top: 17px; color: #b0aea5; }
-  .why {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px;
-  }
+  .timeline .labels .second { top: 15px; color: #b0aea5; }
+  .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
   .why div {
-    background: #fff; border: 1px solid var(--line); border-radius: 10px;
-    padding: 10px 14px; font-size: 12.5px; line-height: 1.55; color: var(--ink2);
+    display: flex; gap: 9px; align-items: center; background: #fff;
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px;
+    font-size: 12px; line-height: 1.45; color: var(--ink2);
   }
-  .why b {
-    display: block; font-family: "Poppins", "Microsoft YaHei", sans-serif;
-    font-size: 12px; color: var(--ink); margin-bottom: 2px;
-  }
+  .why svg { flex: none; }
+  .why b { display: block; font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 11.5px; color: var(--ink); }
 
   /* ---------- Slide 4 ---------- */
-  .result-grid { display: grid; grid-template-columns: 1.02fr .98fr; gap: 34px; align-content: center; }
-  table { width: 100%; border-collapse: collapse; }
-  th {
-    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 10.5px;
-    letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
-    text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line);
+  .s4-grid { display: grid; grid-template-columns: 1.35fr .65fr; gap: 30px; align-items: center; }
+  .chart-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 6px; }
+  .chart-card svg { display: block; width: 100%; height: auto; }
+  .chart-note {
+    display: flex; justify-content: space-between; margin-top: 4px;
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 10.5px; color: var(--muted);
   }
-  td { padding: 8px 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
-  td.num, th.num { text-align: right; }
-  tr.best td { background: #fffaf7; }
-  tr.best td:first-child { box-shadow: inset 3px 0 0 var(--orange); }
-  .delta-bad { color: #b3402c; } .delta-good { color: #3f7d4e; }
-  .legend { display: flex; gap: 16px; margin: 2px 0 8px;
-            font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 11px; color: var(--muted); }
-  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
-  .readings { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
-  .reading { display: flex; gap: 10px; font-size: 13.5px; line-height: 1.55; }
-  .reading .k {
-    flex: none; font-family: "Poppins", "Microsoft YaHei", sans-serif;
-    font-size: 10.5px; letter-spacing: .6px; color: var(--orange);
-    background: var(--orange-soft); border-radius: 4px; padding: 1px 6px; height: 19px;
+  .stats { display: flex; flex-direction: column; gap: 10px; }
+  .stat {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+    display: flex; align-items: baseline; gap: 10px;
   }
-  .learn-strip {
-    margin-top: 10px; background: var(--blue-soft); border-radius: 10px;
-    padding: 9px 14px; font-size: 13px; line-height: 1.55; color: #33506c;
+  .stat .v {
+    font-family: "Poppins", Arial, sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -.6px;
   }
+  .stat .l { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .stat .d { margin-left: auto; font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 11.5px; }
+  .good { color: #3f7d4e; }
+  .bad { color: #b3402c; }
+  .annotations { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .annotation { display: flex; gap: 8px; font-size: 12.5px; line-height: 1.5; color: var(--ink2); }
+  .annotation .k {
+    flex: none; font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 10px;
+    letter-spacing: .5px; color: var(--orange); background: var(--orange-soft);
+    border-radius: 4px; padding: 1px 6px; height: 18px; margin-top: 1px;
+  }
+  .learning-chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 
   /* ---------- Slide 5 ---------- */
-  .findings { display: flex; flex-direction: column; gap: 13px; }
-  .finding { display: flex; gap: 12px; }
-  .finding .n {
-    flex: none; font-family: "Poppins", Arial, sans-serif; font-size: 13px;
-    color: var(--orange); font-weight: 600; width: 20px; padding-top: 2px;
+  .s5-grid { display: grid; grid-template-columns: 1.42fr .58fr; gap: 26px; align-items: start; }
+  .concl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .concl {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+    border-top: 3px solid var(--orange); position: relative;
   }
-  .finding .tx { font-size: 15.5px; line-height: 1.62; }
-  .limits { background: var(--soft); border-radius: 12px; padding: 16px 18px; }
-  .limits h3 {
-    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 12px;
-    letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted);
-    margin: 0 0 8px; font-weight: 600;
+  .concl .ico { position: absolute; right: 12px; top: 12px; opacity: .95; }
+  .concl.sand { border-top-color: var(--sand); }
+  .concl.blue { border-top-color: var(--blue); }
+  .concl.green { border-top-color: var(--green); }
+  .concl h3 {
+    margin: 0 0 2px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); font-weight: 600;
   }
-  .limits ul { margin: 0; padding-left: 18px; }
-  .limits li { font-size: 14px; line-height: 1.62; margin: 6px 0; }
+  .concl .big {
+    font-family: "Poppins", Arial, sans-serif; font-size: 26px; font-weight: 600; letter-spacing: -.5px;
+  }
+  .concl .big small { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .concl p { font-size: 12.5px; color: var(--ink2); line-height: 1.5; margin-top: 3px; }
+  .side-panel { display: flex; flex-direction: column; gap: 12px; }
+  .side-panel .box { background: var(--soft); border-radius: 12px; padding: 12px 14px; }
+  .side-panel .box h3 {
+    margin: 0 0 7px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 10.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); font-weight: 600;
+  }
+  .side-panel ul { margin: 0; padding-left: 16px; }
+  .side-panel li { font-size: 12px; line-height: 1.55; margin: 4px 0; color: var(--ink2); }
   .one-line {
-    margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px;
-    font-family: "Poppins", "Microsoft YaHei", sans-serif;
-    font-size: 21px; letter-spacing: -.2px; line-height: 1.55;
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 20px; letter-spacing: -.2px;
   }
   .one-line em { font-style: normal; color: var(--orange); }
 
-  /* ---------- 单页预览 / 打印 ---------- */
+  /* ---------- 预览 / 打印 ---------- */
   body.single .slide { display: none; }
   body.single .slide.on { display: flex; }
   body.single { padding: 0; background: #000; }
@@ -241,401 +251,551 @@
 <body>
 <div class="deck">
 
-  <!-- ================= 1 ================= -->
+  <!-- ================= 1 · 研究问题 ================= -->
   <section class="slide" id="s1">
     <div class="kicker">
-      <span>实验汇报 · 双清苑社区配送机器人</span>
-      <span class="page">01 / 05</span>
+      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">01 / 05</span>
     </div>
     <h1>研究问题</h1>
-    <p class="subtitle">机器人空闲时，应该停在哪里等单？</p>
+    <p class="subtitle">空闲机器人停在哪，决定下一单多久有人到门口</p>
     <div class="rule"></div>
 
-    <div class="body grid2">
-      <div>
-        <p class="lead">
-          小区有 <b>3 个大门、12 栋楼、100 台配送机器人</b>。外卖从大门进入，
-          机器人必须先到大门取餐，再送到楼栋。两次订单之间，它去哪里等待，
-          决定了下一单“多久有人到门口”。
-        </p>
-        <ul>
-          <li><b>停在楼旁</b>：离下一次送达近，但离取餐点远；</li>
-          <li><b>停在大门</b>：离取餐点近，但可能停在“没单的门”。</li>
-        </ul>
-        <div class="callout" style="margin-top:18px">
-          <b>假设 H1：</b>在“取餐优先”的流程中，按需求份额把空闲机器人布置在
-          <b>大门</b>，能显著缩短到门时长；代价是回场空驶增加。
+    <div class="body">
+      <div class="s1-grid">
+        <div class="map-panel">
+          <svg viewBox="0 0 560 360">
+            <defs>
+              <marker id="ar1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#6a9bcc"/>
+              </marker>
+            </defs>
+            <rect x="16" y="16" width="528" height="332" rx="14" fill="#faf9f5" stroke="#e3ded2"/>
+            <!-- 道路：暖灰描边 + 白色路面 -->
+            <g stroke="#ddd7c8" stroke-width="15" stroke-linecap="round">
+              <line x1="30" y1="75" x2="520" y2="75"/>
+              <line x1="30" y1="185" x2="531" y2="185"/>
+              <line x1="30" y1="295" x2="531" y2="295"/>
+              <line x1="136" y1="24" x2="136" y2="340"/>
+              <line x1="270" y1="24" x2="270" y2="340"/>
+              <line x1="404" y1="24" x2="404" y2="340"/>
+              <line x1="281" y1="28" x2="281" y2="75"/>
+            </g>
+            <g stroke="#fbf9f2" stroke-width="9" stroke-linecap="round">
+              <line x1="30" y1="75" x2="520" y2="75"/>
+              <line x1="30" y1="185" x2="531" y2="185"/>
+              <line x1="30" y1="295" x2="531" y2="295"/>
+              <line x1="136" y1="24" x2="136" y2="340"/>
+              <line x1="270" y1="24" x2="270" y2="340"/>
+              <line x1="404" y1="24" x2="404" y2="340"/>
+              <line x1="281" y1="28" x2="281" y2="75"/>
+            </g>
+            <!-- 楼栋 4×3 -->
+            <g fill="#f2efe6" stroke="#d9d3c5" stroke-width="1">
+              <rect x="46" y="92" width="46" height="30" rx="4"/>
+              <rect x="180" y="92" width="46" height="30" rx="4"/>
+              <rect x="314" y="92" width="46" height="30" rx="4"/>
+              <rect x="448" y="92" width="46" height="30" rx="4"/>
+              <rect x="46" y="202" width="46" height="30" rx="4"/>
+              <rect x="180" y="202" width="46" height="30" rx="4"/>
+              <rect x="314" y="202" width="46" height="30" rx="4"/>
+              <rect x="448" y="202" width="46" height="30" rx="4"/>
+              <rect x="46" y="312" width="46" height="22" rx="4"/>
+              <rect x="314" y="312" width="46" height="22" rx="4"/>
+              <rect x="448" y="312" width="46" height="22" rx="4"/>
+            </g>
+            <!-- 热门楼（7 号楼） -->
+            <rect x="180" y="312" width="46" height="22" rx="4" fill="#d97757"/>
+            <text x="203" y="327" text-anchor="middle" font-family="Poppins, 'Microsoft YaHei', sans-serif"
+                  font-size="8.5" fill="#fff">7 号楼</text>
+            <!-- 大门 -->
+            <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="9.5">
+              <rect x="252" y="8" width="58" height="20" rx="10" fill="#141413"/>
+              <text x="281" y="22" text-anchor="middle" fill="#faf9f5">A 门 · 北</text>
+              <rect x="498" y="175" width="54" height="20" rx="10" fill="#141413"/>
+              <text x="525" y="189" text-anchor="middle" fill="#faf9f5">B 门 · 东</text>
+              <rect x="14" y="285" width="58" height="20" rx="10" fill="#141413"/>
+              <text x="43" y="299" text-anchor="middle" fill="#faf9f5">C 门 · 西</text>
+            </g>
+            <g fill="#d97757">
+              <circle cx="281" cy="28" r="3"/>
+              <circle cx="500" cy="185" r="3"/>
+              <circle cx="43" cy="295" r="3"/>
+            </g>
+            <!-- 空闲机器人的两条去向 -->
+            <path d="M203 295 H404 V185 H494" fill="none" stroke="#6a9bcc" stroke-width="2.2"
+                  stroke-dasharray="6 5" marker-end="url(#ar1)"/>
+            <circle cx="203" cy="295" r="7" fill="#141413" stroke="#fff" stroke-width="2"/>
+            <circle cx="203" cy="295" r="15" fill="none" stroke="#b0aea5" stroke-dasharray="3 4"/>
+            <text x="122" y="332" text-anchor="middle" font-family="Poppins, 'Microsoft YaHei', sans-serif"
+                  font-size="9" fill="#8a877d">停在楼旁？</text>
+            <text x="330" y="289" font-family="Poppins, 'Microsoft YaHei', sans-serif"
+                  font-size="9" fill="#41678c">回大门？</text>
+          </svg>
+          <div class="map-note">
+            <span>示意图：外卖在门 · 送达在楼</span>
+            <span>虚线 = 空闲时的两条去向</span>
+          </div>
         </div>
-      </div>
 
-      <div>
-        <div class="flow">
-          <div class="node">订单到达</div>
-          <div class="arrow">→</div>
-          <div class="node accent">大门取餐</div>
-          <div class="arrow">→</div>
-          <div class="node">楼栋送达</div>
-        </div>
-        <div class="choices">
-          <div class="choice">
-            <b>停在楼旁</b>
-            <span>离送达近 · 离取餐远</span>
+        <div>
+          <div class="section-label">两种直觉</div>
+          <div class="options">
+            <div class="opt">
+              <h3>停在楼旁</h3>
+              <p>离送达近<br>离取餐远</p>
+            </div>
+            <div class="opt hl">
+              <h3>停在大门</h3>
+              <p>离取餐近<br>可能停错门</p>
+            </div>
           </div>
-          <div class="choice hl">
-            <b>停在大门</b>
-            <span>离取餐近 · 可能停错门</span>
+          <div class="hypo">
+            <b>H1</b>　按需求份额把空闲机器人布置在<b>大门</b><br>
+            → 到门更快，空驶更多
+          </div>
+          <div class="questions">
+            <span class="chip"><span class="dot"></span>收益多大？</span>
+            <span class="chip"><span class="dot"></span>代价多少？</span>
+            <span class="chip"><span class="dot"></span>突变还成立吗？</span>
+          </div>
+          <div class="tradeoff">
+            <div><b>收益 · 到门 ↓</b>P50 / P90</div>
+            <div><b>代价 · 空驶 ↑</b>米 / 单</div>
           </div>
         </div>
-        <div class="bigq">本实验回答：<em>收益多大？代价多少？<br>需求变化后还成立吗？</em></div>
       </div>
     </div>
 
-    <div class="footer">
-      <span>双清苑社区配送机器人 · 实验汇报</span>
-      <span>1 / 5</span>
-    </div>
+    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>1 / 5</span></div>
   </section>
 
-  <!-- ================= 2 ================= -->
+  <!-- ================= 2 · 实验设计（变量） ================= -->
   <section class="slide" id="s2">
     <div class="kicker">
-      <span>实验汇报 · 双清苑社区配送机器人</span>
-      <span class="page">02 / 05</span>
+      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">02 / 05</span>
     </div>
     <h1>实验设计</h1>
-    <p class="subtitle">把“待命策略”变成一个可对照的实验变量</p>
+    <p class="subtitle">一个变量：机器人空闲时停在哪</p>
     <div class="rule"></div>
 
     <div class="body">
-      <div class="facts">
-        <div class="card">
-          <h3>实验因子 · 待命策略（4 个水平）</h3>
-          <div class="policy-list">
-            <div><b>off</b>　不调度：送完停在楼下</div>
-            <div><b>gate</b>　按需求份额回大门（新方案）</div>
-            <div><b>nearest</b>　回最近的大门</div>
-            <div><b>zone</b>　回区域中心（旧方案）</div>
+      <div class="s2-grid">
+        <div>
+          <div class="section-label">实验因子 · 4 种待命位置</div>
+          <div class="policy-grid">
+            <div class="pcard">
+              <svg viewBox="0 0 120 70">
+                <line x1="6" y1="56" x2="114" y2="56" stroke="#e7e2d6" stroke-width="10" stroke-linecap="round"/>
+                <line x1="6" y1="56" x2="114" y2="56" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+                <rect x="12" y="16" width="30" height="24" rx="4" fill="#f2efe6" stroke="#d9d3c5"/>
+                <circle cx="52" cy="56" r="5.5" fill="#141413" stroke="#fff" stroke-width="1.5"/>
+                <circle cx="52" cy="56" r="12" fill="none" stroke="#b0aea5" stroke-dasharray="3 4"/>
+              </svg>
+              <div><div class="nm">off · 不调度</div><div class="ds">送完停楼下</div></div>
+            </div>
+            <div class="pcard">
+              <svg viewBox="0 0 120 70">
+                <defs><marker id="m-near" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"><path d="M0,0 L10,5 L0,10 z" fill="#6a9bcc"/></marker></defs>
+                <line x1="6" y1="56" x2="114" y2="56" stroke="#e7e2d6" stroke-width="10" stroke-linecap="round"/>
+                <line x1="6" y1="56" x2="114" y2="56" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+                <rect x="12" y="16" width="30" height="24" rx="4" fill="#f2efe6" stroke="#d9d3c5"/>
+                <rect x="98" y="10" width="16" height="30" rx="5" fill="#141413"/>
+                <circle cx="106" cy="56" r="3" fill="#d97757"/>
+                <circle cx="52" cy="56" r="5.5" fill="#141413" stroke="#fff" stroke-width="1.5"/>
+                <path d="M60 56 H90" stroke="#6a9bcc" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#m-near)"/>
+              </svg>
+              <div><div class="nm">nearest · 最近门</div><div class="ds">只看距离</div></div>
+            </div>
+            <div class="pcard">
+              <svg viewBox="0 0 120 70">
+                <line x1="6" y1="56" x2="114" y2="56" stroke="#e7e2d6" stroke-width="10" stroke-linecap="round"/>
+                <line x1="6" y1="56" x2="114" y2="56" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+                <rect x="12" y="16" width="30" height="24" rx="4" fill="#f2efe6" stroke="#d9d3c5"/>
+                <rect x="98" y="10" width="16" height="30" rx="5" fill="#141413"/>
+                <circle cx="106" cy="56" r="3" fill="#d97757"/>
+                <circle cx="52" cy="56" r="5.5" fill="#141413" stroke="#fff" stroke-width="1.5"/>
+                <path d="M60 56 H70" stroke="#8a877d" stroke-width="2"/>
+                <rect x="70" y="40" width="14" height="14" transform="rotate(45 77 47)" fill="#fff" stroke="#8a877d"/>
+                <path d="M85 47 H106 V52" fill="none" stroke="#b0aea5" stroke-width="1.6" stroke-dasharray="3 3"/>
+              </svg>
+              <div><div class="nm">zone · 区域中心</div><div class="ds">旧方案，远离取餐</div></div>
+            </div>
+            <div class="pcard best">
+              <svg viewBox="0 0 120 70">
+                <defs><marker id="m-gate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"><path d="M0,0 L10,5 L0,10 z" fill="#d97757"/></marker></defs>
+                <line x1="6" y1="56" x2="114" y2="56" stroke="#e7e2d6" stroke-width="10" stroke-linecap="round"/>
+                <line x1="6" y1="56" x2="114" y2="56" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+                <rect x="12" y="16" width="30" height="24" rx="4" fill="#f2efe6" stroke="#d9d3c5"/>
+                <rect x="98" y="10" width="16" height="32" rx="5" fill="#141413"/>
+                <g fill="#d97757">
+                  <rect x="101" y="32" width="2.6" height="6"/>
+                  <rect x="105.5" y="28" width="2.6" height="10"/>
+                  <rect x="110" y="24" width="2.6" height="14"/>
+                </g>
+                <circle cx="106" cy="56" r="3" fill="#d97757"/>
+                <circle cx="52" cy="56" r="5.5" fill="#141413" stroke="#fff" stroke-width="1.5"/>
+                <path d="M60 56 H90" stroke="#d97757" stroke-width="2.4" stroke-dasharray="4 3" marker-end="url(#m-gate)"/>
+              </svg>
+              <div><div class="nm">gate · 按需求回大门</div><div class="ds">看份额，不只看距离</div></div>
+            </div>
           </div>
         </div>
-        <div class="card">
-          <h3>控制变量 · 保持一致</h3>
-          <ul>
-            <li>机器人 <b>N = 100</b>；目标负载率 <b>ρ = 0.8</b>（晚高峰）</li>
-            <li>同一地图、车速、取餐 30s / 交付 60s</li>
-            <li>同一随机种子 → 完全相同的订单流</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>需求场景</h3>
-          <ul>
-            <li><b>平稳</b>：每天热度模式不变</li>
-            <li><b>热门楼突变（默认）</b>：第 2 天热门楼换一批</li>
-            <li><b>晚高峰激增</b>：第 2 天晚高峰需求 ×1.5</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>评价指标</h3>
-          <ul>
-            <li><b>主指标</b>：到门时长 P50 / P90（下单→抵达取餐大门）</li>
-            <li><b>次指标</b>：排队等待、占用率、空驶里程/单</li>
-            <li><b>学习指标</b>：排序相关 τ、Top4 命中、突变适应时间</li>
-          </ul>
-        </div>
-      </div>
 
-      <div class="design-note">
-        <div style="flex:none;font-size:20px;line-height:1.3">⟂</div>
         <div>
-          <b>配对设计：</b>同一种子下，四套策略看到的是<b>同一串订单</b>——到达时间、楼栋、大门完全一致。
-          因此指标差异只能归因于待命策略。每个策略重复 <b>3 个种子</b>，结果取均值与 <b>95% 置信区间</b>；
-          每次运行约 <b>50.5 仿真小时</b>，第 1 天午高峰（冷启动）不计入统计。
+          <div class="side-block">
+            <div class="section-label">控制变量</div>
+            <div class="chips">
+              <span class="chip">N = <b>100</b></span>
+              <span class="chip">ρ = <b>0.8</b></span>
+              <span class="chip">同地图 / 车速</span>
+              <span class="chip">取餐 30s · 交付 60s</span>
+              <span class="chip">同一随机种子</span>
+            </div>
+          </div>
+          <div class="side-block">
+            <div class="section-label">需求场景</div>
+            <div class="chips">
+              <span class="chip">平稳</span>
+              <span class="chip"><span class="dot"></span>第 2 天热门楼突变</span>
+              <span class="chip">晚高峰 ×1.5</span>
+            </div>
+          </div>
+          <div class="side-block">
+            <div class="section-label">评价指标</div>
+            <div class="metric-row"><span class="tag">主</span>到门 P50 / P90（下单→到门）</div>
+            <div class="metric-row"><span class="tag">次</span>等待 · 占用率 · 空驶/单</div>
+            <div class="metric-row"><span class="tag">学习</span>τ · Top4 命中 · 适应时间</div>
+          </div>
         </div>
+      </div>
+
+      <div class="paired">
+        <div class="stream">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="cap">同一串订单<br><span class="muted">同种子 = 同一到达序列</span></div>
+        <span class="arrow">→</span>
+        <div class="box">策略 A 仿真</div>
+        <div class="box">策略 B 仿真</div>
+        <span class="arrow">→</span>
+        <div class="delta">Δ 到门 · 空驶 · P90</div>
+        <div class="cap" style="margin-left:auto;text-align:right">差异只来自策略<br><span class="muted">每策略 3 种子 · 95% CI</span></div>
       </div>
     </div>
 
-    <div class="footer">
-      <span>双清苑社区配送机器人 · 实验汇报</span>
-      <span>2 / 5</span>
-    </div>
+    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>2 / 5</span></div>
   </section>
 
-  <!-- ================= 3 ================= -->
+  <!-- ================= 3 · 实验设计（流程） ================= -->
   <section class="slide" id="s3">
     <div class="kicker">
-      <span>实验汇报 · 双清苑社区配送机器人</span>
-      <span class="page">03 / 05</span>
+      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">03 / 05</span>
     </div>
     <h1>实验设计</h1>
-    <p class="subtitle">从订单流到指标：一次实验的五个步骤</p>
+    <p class="subtitle">一次运行，就是让这条闭环转 50 小时</p>
     <div class="rule"></div>
 
     <div class="body">
-      <div class="steps">
-        <div class="step">
-          <div class="n">1</div>
-          <div class="t">生成需求</div>
-          <div class="d">按楼栋热度权重 × 午/晚双高峰 × 大门偏好，生成<b>泊松订单流</b>；总量由负载率与车队规模自动定标（ρ×N）。</div>
-        </div>
-        <div class="step">
-          <div class="n">2</div>
-          <div class="t">闭环运行</div>
-          <div class="d">需求预测（近期观测 + 历史时段）→ 待命分布 → 派单（空驶最小）→ 取餐 / 送达 → 指标回流，持续循环。</div>
-        </div>
-        <div class="step">
-          <div class="n">3</div>
-          <div class="t">配对执行</div>
-          <div class="d">同一种子下同时运行 <b>off / nearest / zone / gate</b> 四套策略，订单到达序列完全相同。</div>
-        </div>
-        <div class="step">
-          <div class="n">4</div>
-          <div class="t">重复与统计</div>
-          <div class="d">每个策略跑 <b>3 个随机种子</b>（每次约 50.5 仿真小时），指标取均值 ± 95% 置信区间。</div>
-        </div>
-        <div class="step">
-          <div class="n">5</div>
-          <div class="t">形成结论</div>
-          <div class="d">比较到门 P50/P90、空驶与占用率；回放订单流重建<b>学习曲线</b>，测量需求突变后的适应时间。</div>
-        </div>
+      <div class="loop-wrap">
+        <svg viewBox="0 0 1080 250">
+          <defs>
+            <marker id="af" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#8a877d"/>
+            </marker>
+            <marker id="afo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#d97757"/>
+            </marker>
+          </defs>
+          <!-- 节点 -->
+          <g font-family="Poppins, 'Microsoft YaHei', sans-serif">
+            <g>
+              <rect x="10" y="42" width="150" height="54" rx="10" fill="#fff" stroke="#e3ded2"/>
+              <text x="85" y="66" text-anchor="middle" font-size="13" font-weight="600">订单流</text>
+              <text x="85" y="83" text-anchor="middle" font-size="10" fill="#8a877d">泊松 × 热度 × 高峰</text>
+            </g>
+            <g>
+              <rect x="190" y="42" width="150" height="54" rx="10" fill="#fff" stroke="#e3ded2"/>
+              <text x="265" y="66" text-anchor="middle" font-size="13" font-weight="600">需求预测</text>
+              <text x="265" y="83" text-anchor="middle" font-size="10" fill="#8a877d">近期 + 历史时段</text>
+            </g>
+            <g>
+              <rect x="370" y="42" width="150" height="54" rx="10" fill="#f7e9e2" stroke="#e4b7a4"/>
+              <text x="445" y="66" text-anchor="middle" font-size="13" font-weight="600">待命分布</text>
+              <text x="445" y="83" text-anchor="middle" font-size="10" fill="#9c4a30">份额 × 车队规模</text>
+            </g>
+            <g>
+              <rect x="550" y="42" width="150" height="54" rx="10" fill="#fff" stroke="#e3ded2"/>
+              <text x="625" y="66" text-anchor="middle" font-size="13" font-weight="600">派单</text>
+              <text x="625" y="83" text-anchor="middle" font-size="10" fill="#8a877d">空驶最小</text>
+            </g>
+            <g>
+              <rect x="730" y="42" width="150" height="54" rx="10" fill="#fff" stroke="#e3ded2"/>
+              <text x="805" y="66" text-anchor="middle" font-size="13" font-weight="600">取餐 · 送达</text>
+              <text x="805" y="83" text-anchor="middle" font-size="10" fill="#8a877d">五段时间戳</text>
+            </g>
+            <g>
+              <rect x="910" y="42" width="150" height="54" rx="10" fill="#e9eff6" stroke="#cddbeb"/>
+              <text x="985" y="66" text-anchor="middle" font-size="13" font-weight="600">KPI 回流</text>
+              <text x="985" y="83" text-anchor="middle" font-size="10" fill="#41678c">到门 · 等待 · 空驶</text>
+            </g>
+          </g>
+          <!-- 正向箭头 -->
+          <g stroke="#8a877d" stroke-width="1.8" marker-end="url(#af)">
+            <line x1="162" y1="69" x2="186" y2="69"/>
+            <line x1="342" y1="69" x2="366" y2="69"/>
+            <line x1="522" y1="69" x2="546" y2="69"/>
+            <line x1="702" y1="69" x2="726" y2="69"/>
+            <line x1="882" y1="69" x2="906" y2="69"/>
+          </g>
+          <!-- 回流 -->
+          <path d="M985 98 V180 H265 V100" fill="none" stroke="#d97757" stroke-width="1.8"
+                stroke-dasharray="7 5" marker-end="url(#afo)"/>
+          <text x="620" y="200" text-anchor="middle" font-family="Poppins, 'Microsoft YaHei', sans-serif"
+                font-size="10.5" fill="#9c4a30">持续回流：更新热度 → 重排待命</text>
+          <!-- 起止 -->
+          <text x="85" y="28" text-anchor="middle" font-family="Poppins, 'Microsoft YaHei', sans-serif"
+                font-size="9.5" fill="#b0aea5">10:30 开始</text>
+          <text x="985" y="28" text-anchor="middle" font-family="Poppins, 'Microsoft YaHei', sans-serif"
+                font-size="9.5" fill="#b0aea5">第 3 天 13:00 结束</text>
+        </svg>
       </div>
 
       <div class="timeline">
         <div class="track">
-          <div class="warm" title="冷启动，不计入统计"></div>
-          <div class="mk" style="left:4.95%" title="第 1 天 13:00 起计入"></div>
-          <div class="shift" style="left:56.25%" title="第 2 天热门楼突变"></div>
+          <div class="warm"></div>
+          <div class="mk" style="left:4.95%"></div>
+          <div class="shift" style="left:48.5%"></div>
         </div>
         <div class="labels">
           <span style="left:0">第 1 天 10:30 · 开始</span>
           <span style="left:48.5%;transform:translateX(-50%)">第 2 天 11:00 · 需求突变</span>
           <span style="right:0">第 3 天 13:00 · 结束</span>
-          <span class="second" style="left:4.95%">↳ 第 1 天 13:00 起计入统计（冷启动期剔除）</span>
+          <span class="second" style="left:4.95%">↳ 冷启动期不计入统计</span>
         </div>
       </div>
 
       <div class="why">
-        <div><b>可重复</b>固定种子下订单流完全一致，任何策略差异都可归因。</div>
-        <div><b>可控</b>负载率、需求突变、车队规模可以单独调整，真实小区做不到。</div>
-        <div><b>可观测</b>每一单的五段时间戳、空驶里程与待命分布都被完整记录。</div>
+        <div>
+          <svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 10a6 6 0 1 1 2 4.5" fill="none" stroke="#d97757" stroke-width="2" stroke-linecap="round"/><path d="M4 6v4h4" fill="none" stroke="#d97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div><b>可重复</b>同种子 → 同一串订单</div>
+        </div>
+        <div>
+          <svg width="20" height="20" viewBox="0 0 20 20"><g stroke="#6a9bcc" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="17" y2="6"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14" x2="17" y2="14"/><circle cx="7" cy="6" r="2" fill="#fff"/><circle cx="13" cy="10" r="2" fill="#fff"/><circle cx="9" cy="14" r="2" fill="#fff"/></g></svg>
+          <div><b>可控</b>负载 / 突变 / 规模单独调</div>
+        </div>
+        <div>
+          <svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="#788c5d" stroke-width="2"/><circle cx="10" cy="10" r="2.5" fill="#788c5d"/></svg>
+          <div><b>可观测</b>每单五段时间戳全记录</div>
+        </div>
       </div>
     </div>
 
-    <div class="footer">
-      <span>双清苑社区配送机器人 · 实验汇报</span>
-      <span>3 / 5</span>
-    </div>
+    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>3 / 5</span></div>
   </section>
 
-  <!-- ================= 4 ================= -->
+  <!-- ================= 4 · 实验结果 ================= -->
   <section class="slide" id="s4">
     <div class="kicker">
-      <span>实验汇报 · 双清苑社区配送机器人</span>
-      <span class="page">04 / 05</span>
+      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">04 / 05</span>
     </div>
     <h1>实验结果</h1>
-    <p class="subtitle">收益是量级上的，代价是可量化的</p>
+    <p class="subtitle">收益是量级上的，代价是一行数字</p>
     <div class="rule"></div>
 
     <div class="body">
-      <div class="result-grid">
-        <div>
-          <table>
-            <tr>
-              <th>待命策略</th>
-              <th class="num">到门 P50</th>
-              <th class="num">到门 P90</th>
-              <th class="num">空驶/单</th>
-              <th class="num">较基线</th>
-            </tr>
-            <tr class="best">
-              <td><b>gate</b>　按需求回大门</td>
-              <td class="num"><b>3.4s</b></td>
-              <td class="num"><b>62.3s</b></td>
-              <td class="num">376m</td>
-              <td class="num delta-good"><b>↓98.2%</b></td>
-            </tr>
-            <tr>
-              <td>nearest　回最近大门</td>
-              <td class="num">16.3s</td>
-              <td class="num delta-bad">309.0s</td>
-              <td class="num">282m</td>
-              <td class="num delta-good">↓91.1%</td>
-            </tr>
-            <tr>
-              <td>zone　回区域中心（旧）</td>
-              <td class="num">173.4s</td>
-              <td class="num">239.4s</td>
-              <td class="num">262m</td>
-              <td class="num">↓5.3%</td>
-            </tr>
-            <tr>
-              <td>off　不调度（基线）</td>
-              <td class="num">183.1s</td>
-              <td class="num">246.3s</td>
-              <td class="num">240m</td>
-              <td class="num">—</td>
-            </tr>
-          </table>
-          <div class="muted" style="font-size:11.5px;margin-top:7px;font-family:Poppins,'Microsoft YaHei',sans-serif">
-            N=100 · ρ=0.8 · 3 个种子均值 · 需求突变场景 · 95% CI 见报告
-          </div>
-
-          <div class="readings">
-            <div class="reading">
-              <span class="k">读数 1</span>
-              <span><b>zone ≈ off（仅 ↓5.3%）</b>：把待命点放在区域中心、远离取餐点，几乎等于不调度——旧方案被否定。</span>
-            </div>
-            <div class="reading">
-              <span class="k">读数 2</span>
-              <span><b>nearest 的 P50 好，但 P90 更差（309s &gt; 246s）</b>：只看距离不看需求，热门门会缺人，最差体验反而恶化。</span>
-            </div>
-            <div class="reading">
-              <span class="k">读数 3</span>
-              <span><b>gate 用 +136m 空驶换来 180s 到门改善</b>：是否值得取决于空驶成本权重，这是运营决策。</span>
-            </div>
-          </div>
-
-          <div class="learn-strip">
-            <b>学习结论</b>：仅从订单流学习，τ = 0.79、Top4 命中 3/4；需求突变后约 <b>30 分钟</b>重新识别热门楼
-            （3 个种子，突变场景）。
-          </div>
-        </div>
-
-        <div>
-          <div class="legend">
-            <span><i style="background:#d97757"></i>到门 P50</span>
-            <span><i style="background:#e2c6b8"></i>到门 P90</span>
-          </div>
-          <svg viewBox="0 0 470 330" width="100%" height="330" role="img" aria-label="到门时长对比">
-            <!-- 网格 -->
-            <g stroke="#ece9df" stroke-width="1">
-              <line x1="86" y1="20" x2="86" y2="292"/>
-              <line x1="156" y1="20" x2="156" y2="292"/>
-              <line x1="226" y1="20" x2="226" y2="292"/>
-              <line x1="296" y1="20" x2="296" y2="292"/>
-              <line x1="366" y1="20" x2="366" y2="292"/>
-            </g>
+      <div class="s4-grid">
+        <div class="chart-card">
+          <svg viewBox="0 0 600 320">
+            <!-- 对数刻度：x = 140 + log10(v)/log10(400) * 400 -->
             <g font-family="Poppins, Arial, sans-serif" font-size="9" fill="#b0aea5">
-              <text x="86" y="305" text-anchor="middle">0</text>
-              <text x="156" y="305" text-anchor="middle">80</text>
-              <text x="226" y="305" text-anchor="middle">160</text>
-              <text x="296" y="305" text-anchor="middle">240</text>
-              <text x="366" y="305" text-anchor="middle">320s</text>
+              <g stroke="#ece9df" stroke-width="1">
+                <line x1="140" y1="24" x2="140" y2="262"/>
+                <line x1="248" y1="24" x2="248" y2="262"/>
+                <line x1="367" y1="24" x2="367" y2="262"/>
+                <line x1="460" y1="24" x2="460" y2="262"/>
+                <line x1="521" y1="24" x2="521" y2="262"/>
+              </g>
+              <text x="140" y="278" text-anchor="middle">1s</text>
+              <text x="248" y="278" text-anchor="middle">5s</text>
+              <text x="367" y="278" text-anchor="middle">30s</text>
+              <text x="460" y="278" text-anchor="middle">2min</text>
+              <text x="521" y="278" text-anchor="middle">5min</text>
+              <text x="18" y="18" font-size="9" fill="#8a877d">到门时长（对数刻度）</text>
             </g>
 
             <!-- gate -->
-            <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="12" fill="#141413">
-              <text x="80" y="45" text-anchor="end">gate</text>
-              <rect x="86" y="30" width="3.4" height="13" rx="2" fill="#d97757"/>
-              <text x="98" y="41" font-size="11" fill="#9c4a30">3.4</text>
-              <rect x="86" y="47" width="62" height="13" rx="2" fill="#e2c6b8"/>
-              <text x="154" y="58" font-size="11" fill="#8a877d">62</text>
+            <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="12">
+              <text x="128" y="47" text-anchor="end" fill="#141413" font-weight="600">gate</text>
+              <line x1="222" y1="42" x2="416" y2="42" stroke="#e2c6b8" stroke-width="2"/>
+              <circle cx="222" cy="42" r="5" fill="#d97757"/>
+              <circle cx="416" cy="42" r="4" fill="#e2c6b8"/>
+              <text x="232" y="46" font-size="10.5" fill="#9c4a30">3.4s</text>
+              <text x="426" y="46" font-size="10" fill="#8a877d">62s</text>
             </g>
+
             <!-- nearest -->
-            <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="12" fill="#141413">
-              <text x="80" y="112" text-anchor="end">nearest</text>
-              <rect x="86" y="97" width="16" height="13" rx="2" fill="#d97757"/>
-              <text x="108" y="108" font-size="11" fill="#9c4a30">16</text>
-              <rect x="86" y="114" width="290" height="13" rx="2" fill="#e2c6b8"/>
-              <text x="382" y="125" font-size="11" fill="#8a877d">309</text>
+            <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="12">
+              <text x="128" y="107" text-anchor="end" fill="#141413">nearest</text>
+              <line x1="326" y1="102" x2="523" y2="102" stroke="#e2c6b8" stroke-width="2"/>
+              <circle cx="326" cy="102" r="5" fill="#d97757"/>
+              <circle cx="523" cy="102" r="4" fill="#b3402c"/>
+              <text x="336" y="106" font-size="10.5" fill="#9c4a30">16s</text>
+              <text x="533" y="106" font-size="10" fill="#b3402c">309s</text>
             </g>
+
             <!-- zone -->
-            <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="12" fill="#141413">
-              <text x="80" y="179" text-anchor="end">zone</text>
-              <rect x="86" y="164" width="163" height="13" rx="2" fill="#d97757"/>
-              <text x="255" y="175" font-size="11" fill="#9c4a30">173</text>
-              <rect x="86" y="181" width="225" height="13" rx="2" fill="#e2c6b8"/>
-              <text x="317" y="192" font-size="11" fill="#8a877d">239</text>
+            <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="12">
+              <text x="128" y="167" text-anchor="end" fill="#141413">zone</text>
+              <line x1="484" y1="162" x2="506" y2="162" stroke="#d9d3c4" stroke-width="2"/>
+              <circle cx="484" cy="162" r="5" fill="#c9a48f"/>
+              <circle cx="506" cy="162" r="4" fill="#d9d3c4"/>
+              <text x="478" y="166" text-anchor="end" font-size="10" fill="#8a877d">173s</text>
+              <text x="516" y="166" font-size="10" fill="#8a877d">239s</text>
             </g>
+
             <!-- off -->
-            <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="12" fill="#141413">
-              <text x="80" y="246" text-anchor="end">off</text>
-              <rect x="86" y="231" width="172" height="13" rx="2" fill="#d97757"/>
-              <text x="264" y="242" font-size="11" fill="#9c4a30">183</text>
-              <rect x="86" y="248" width="231" height="13" rx="2" fill="#e2c6b8"/>
-              <text x="323" y="259" font-size="11" fill="#8a877d">246</text>
+            <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="12">
+              <text x="128" y="227" text-anchor="end" fill="#141413">off</text>
+              <line x1="488" y1="222" x2="508" y2="222" stroke="#d9d3c4" stroke-width="2"/>
+              <circle cx="488" cy="222" r="5" fill="#b0aea5"/>
+              <circle cx="508" cy="222" r="4" fill="#d9d3c4"/>
+              <text x="482" y="226" text-anchor="end" font-size="10" fill="#8a877d">183s</text>
+              <text x="518" y="226" font-size="10" fill="#8a877d">246s</text>
+            </g>
+
+            <!-- 图例 -->
+            <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="10">
+              <circle cx="330" cy="300" r="4.5" fill="#d97757"/>
+              <text x="340" y="303" fill="#8a877d">到门 P50</text>
+              <circle cx="420" cy="300" r="4" fill="#e2c6b8"/>
+              <text x="430" y="303" fill="#8a877d">到门 P90</text>
             </g>
           </svg>
-          <div class="muted" style="font-size:11.5px;text-align:center;font-family:Poppins,'Microsoft YaHei',sans-serif">
-            同一订单流 · 三种策略与基线对比（秒）
+          <div class="chart-note">
+            <span>同一订单流 · 3 个种子 · 需求突变场景</span>
+            <span>zone ≈ off：位置比算法更关键</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="stats">
+            <div class="stat">
+              <div><div class="v" style="color:#d97757">3.4<span style="font-size:14px">s</span></div>
+                <div class="l">到门 P50<br><span class="muted">基线 183s</span></div></div>
+              <div class="d good">↓98.2%</div>
+            </div>
+            <div class="stat">
+              <div><div class="v">62<span style="font-size:14px">s</span></div>
+                <div class="l">到门 P90<br><span class="muted">基线 246s</span></div></div>
+              <div class="d good">↓75%</div>
+            </div>
+            <div class="stat">
+              <div><div class="v" style="color:#8a877d">+136<span style="font-size:14px">m</span></div>
+                <div class="l">每单空驶<br><span class="muted">376 vs 240m</span></div></div>
+              <div class="d bad">代价</div>
+            </div>
+          </div>
+
+          <div class="annotations">
+            <div class="annotation"><span class="k">读数 1</span><span><b>nearest 的 P90 更差</b><br>只看距离 → 热门门缺人</span></div>
+            <div class="annotation"><span class="k">读数 2</span><span><b>zone 仅 ↓5.3%</b><br>区域中心离取餐太远</span></div>
+          </div>
+
+          <div class="learning-chips">
+            <span class="chip">τ <b>0.79</b></span>
+            <span class="chip">Top4 命中 <b>3/4</b></span>
+            <span class="chip">突变后 <b>~30 分钟</b>重识别</span>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="footer">
-      <span>双清苑社区配送机器人 · 实验汇报</span>
-      <span>4 / 5</span>
-    </div>
+    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>4 / 5</span></div>
   </section>
 
-  <!-- ================= 5 ================= -->
+  <!-- ================= 5 · 结论与讨论 ================= -->
   <section class="slide" id="s5">
     <div class="kicker">
-      <span>实验汇报 · 双清苑社区配送机器人</span>
-      <span class="page">05 / 05</span>
+      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">05 / 05</span>
     </div>
     <h1>结论与讨论</h1>
-    <p class="subtitle">我们回答了什么，还没有回答什么</p>
+    <p class="subtitle">回答了什么，还没回答什么</p>
     <div class="rule"></div>
 
-    <div class="body grid2">
-      <div>
-        <div class="findings">
-          <div class="finding">
-            <div class="n">01</div>
-            <div class="tx"><b>待命点应放在取餐发生处（大门），而不是送达端（楼栋）。</b>
-              到门 P50 从 183s 降到 3.4s，P90 从 246s 降到 62s。</div>
+    <div class="body">
+      <div class="s5-grid">
+        <div>
+          <div class="concl-grid">
+            <div class="concl">
+              <h3>结论 1 · 位置</h3>
+              <svg class="ico" width="36" height="36" viewBox="0 0 36 36">
+                <rect x="8" y="10" width="9" height="17" rx="3" fill="#141413"/>
+                <circle cx="12.5" cy="30" r="2.4" fill="#d97757"/>
+                <path d="M21 15h8M21 20h8M21 25h5" stroke="#d9d3c4" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <div class="big">取餐处</div>
+              <p>待命点应在大门，而非楼栋。到门 P50 183 → <b>3.4s</b>。</p>
+            </div>
+            <div class="concl sand">
+              <h3>结论 2 · 代价</h3>
+              <svg class="ico" width="36" height="36" viewBox="0 0 36 36">
+                <path d="M12 28V9m0 0l-4.5 4.5M12 9l4.5 4.5" stroke="#d97757" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="21" y="27" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#8a877d">m</text>
+              </svg>
+              <div class="big">+136<span style="font-size:14px">m</span><small>/单</small></div>
+              <p>空驶 376 vs 240m。值不值得，取决于空驶成本权重。</p>
+            </div>
+            <div class="concl blue">
+              <h3>结论 3 · 需求感知</h3>
+              <svg class="ico" width="36" height="36" viewBox="0 0 36 36">
+                <rect x="7" y="22" width="5" height="7" rx="1" fill="#cddbeb"/>
+                <rect x="15" y="16" width="5" height="13" rx="1" fill="#6a9bcc"/>
+                <rect x="23" y="9" width="5" height="20" rx="1" fill="#b3402c"/>
+              </svg>
+              <div class="big">P90 309<span style="font-size:14px">s</span></div>
+              <p>只看距离的 nearest，最差体验反而比基线更糟。</p>
+            </div>
+            <div class="concl green">
+              <h3>结论 4 · 自适应</h3>
+              <svg class="ico" width="36" height="36" viewBox="0 0 36 36">
+                <path d="M6 27 C13 27, 14 12, 21 12 S27 19, 30 19" stroke="#788c5d" stroke-width="2.2"
+                      fill="none" stroke-linecap="round"/>
+                <circle cx="30" cy="19" r="2.6" fill="#788c5d"/>
+              </svg>
+              <div class="big">~30<span style="font-size:14px">min</span></div>
+              <p>需求突变后重新识别热门楼；τ = 0.79、Top4 3/4。</p>
+            </div>
           </div>
-          <div class="finding">
-            <div class="n">02</div>
-            <div class="tx"><b>“需求感知”比“就近”重要。</b>
-              nearest 的 P50 尚可（16s），但 P90 高达 309s——热门门缺人时，最差体验会崩。</div>
-          </div>
-          <div class="finding">
-            <div class="n">03</div>
-            <div class="tx"><b>收益的代价是空驶：376 vs 240 m/单（+136m）。</b>
-              是否采用取决于空驶成本权重，这是运营决策，不是纯技术问题。</div>
-          </div>
-          <div class="finding">
-            <div class="n">04</div>
-            <div class="tx"><b>需求可以从订单流中学出来。</b>
-              τ = 0.79、Top4 命中 3/4；突变后约 30 分钟恢复识别。</div>
-          </div>
+          <div class="one-line">一句话：<em>把机器人停在取餐的地方</em>——收益是量级上的，代价可以量化。</div>
         </div>
-        <div class="one-line">一句话：<em>把机器人停在取餐的地方</em>——<br>收益是量级上的，代价是可以量化的。</div>
-      </div>
 
-      <div>
-        <div class="limits">
-          <h3>局限</h3>
-          <ul>
-            <li>订单为合成泊松流，尚未使用真实小区订单回放</li>
-            <li>地图为简化网格：无避障、电梯、充电与并单</li>
-            <li>单小区、3 个种子；置信区间仍偏宽</li>
-            <li>“值不值得”取决于空驶成本，本文只做同表呈现</li>
-          </ul>
-        </div>
-        <div class="limits" style="margin-top:14px;background:#fff;border:1px solid var(--line)">
-          <h3>下一步</h3>
-          <ul>
-            <li>接入真实小区地图与真实订单流，做外推验证</li>
-            <li>扩大种子与场景（天气、故障、突发高峰）</li>
-            <li>把空驶成本写进目标函数，求“收益−代价”最优待命策略</li>
-          </ul>
+        <div class="side-panel">
+          <div class="box">
+            <h3>局限</h3>
+            <ul>
+              <li>合成订单，未用真实订单回放</li>
+              <li>简化地图：无避障 / 电梯 / 充电</li>
+              <li>单小区、3 个种子</li>
+            </ul>
+          </div>
+          <div class="box" style="background:#fff;border:1px solid var(--line)">
+            <h3>下一步</h3>
+            <ul>
+              <li>真实小区地图与订单</li>
+              <li>更多场景与种子</li>
+              <li>空驶成本写进目标函数</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="footer">
-      <span>双清苑社区配送机器人 · 实验汇报</span>
-      <span>5 / 5</span>
-    </div>
+    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>5 / 5</span></div>
   </section>
 
 </div>
 
 <script>
-// 屏幕预览：URL 带 #s3 时只显示该页（方便逐页截图/审阅）；打印时仍输出全部
 (function () {
   const hash = location.hash.replace("#", "");
   if (hash) {
