@@ -1,0 +1,650 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>双清苑社区配送机器人 · 实验汇报</title>
+<style>
+  @font-face { font-family: "Poppins"; src: url("web/vendor/fonts/poppins-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Poppins"; src: url("web/vendor/fonts/poppins-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+  @font-face { font-family: "Poppins"; src: url("web/vendor/fonts/poppins-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+  @font-face { font-family: "Lora"; src: url("web/vendor/fonts/lora-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Lora"; src: url("web/vendor/fonts/lora-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+
+  :root {
+    --bg: #faf9f5; --ink: #141413; --ink2: #3d3d3a; --muted: #8a877d;
+    --line: #e8e6dc; --soft: #f4f1e9;
+    --orange: #d97757; --orange-soft: #f7e9e2;
+    --blue: #6a9bcc; --blue-soft: #e9eff6;
+    --green: #788c5d; --green-soft: #eef2e7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 0; background: #d9d5c9;
+    font-family: "Lora", Georgia, "Microsoft YaHei", serif; color: var(--ink);
+  }
+  .deck { display: flex; flex-direction: column; align-items: center; gap: 34px; }
+  .slide {
+    width: 1280px; height: 720px; background: var(--bg); position: relative;
+    padding: 54px 68px 64px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(20, 20, 19, .20); border-radius: 6px;
+    display: flex; flex-direction: column;
+  }
+  .kicker {
+    font-family: "Poppins", Arial, "Microsoft YaHei", sans-serif;
+    font-size: 11px; letter-spacing: 2.4px; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .kicker .page { letter-spacing: 1px; }
+  h1 {
+    font-family: "Poppins", Arial, "Microsoft YaHei", sans-serif;
+    font-size: 44px; line-height: 1.12; font-weight: 600; margin: 0;
+    letter-spacing: -.8px;
+  }
+  .subtitle {
+    font-family: "Lora", Georgia, "Microsoft YaHei", serif;
+    font-size: 20px; font-style: italic; color: var(--ink2);
+    margin: 12px 0 0; display: flex; align-items: center; gap: 12px;
+  }
+  .subtitle::before {
+    content: ""; width: 26px; height: 3px; background: var(--orange);
+    border-radius: 2px; flex: none;
+  }
+  .rule { height: 1px; background: var(--line); margin: 24px 0 26px; flex: none; }
+  .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+  p { margin: 0 0 10px; font-size: 17px; line-height: 1.72; }
+  .lead { font-size: 18px; line-height: 1.75; }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  li { margin: 7px 0; font-size: 17px; line-height: 1.65; }
+  b, strong { font-weight: 600; color: var(--ink); }
+  .muted { color: var(--muted); }
+  .num { font-family: "Poppins", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+  .grid2 { display: grid; grid-template-columns: 1.08fr .92fr; gap: 44px; align-content: center; }
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .card h3 {
+    font-family: "Poppins", Arial, "Microsoft YaHei", sans-serif;
+    font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 8px; font-weight: 600;
+  }
+  .card p, .card li { font-size: 14.5px; line-height: 1.6; margin: 0; }
+  .card li { margin: 4px 0; }
+  .callout {
+    background: var(--orange-soft); border-left: 3px solid var(--orange);
+    border-radius: 2px 10px 10px 2px; padding: 12px 16px;
+    font-size: 15px; line-height: 1.65;
+  }
+  .footer {
+    position: absolute; left: 68px; right: 68px; bottom: 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: "Poppins", Arial, "Microsoft YaHei", sans-serif;
+    font-size: 11px; color: #b0aea5; letter-spacing: .3px;
+  }
+  .tag {
+    display: inline-block; font-family: "Poppins", Arial, sans-serif;
+    font-size: 10.5px; padding: 2px 8px; border-radius: 999px;
+    background: var(--soft); color: var(--muted); border: 1px solid var(--line);
+    vertical-align: 2px;
+  }
+  .tag.orange { background: var(--orange-soft); color: #9c4a30; border-color: #ecc9bb; }
+  .tag.blue { background: var(--blue-soft); color: #41678c; border-color: #cddbeb; }
+
+  /* ---------- Slide 1 ---------- */
+  .flow { display: flex; align-items: center; gap: 10px; margin: 8px 0 22px; }
+  .flow .node {
+    flex: 1; text-align: center; background: #fff; border: 1px solid var(--line);
+    border-radius: 10px; padding: 13px 6px;
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 14px;
+  }
+  .flow .node.accent { background: var(--orange-soft); border-color: #ecc9bb; color: #9c4a30; }
+  .flow .arrow { color: #c9c4b6; font-size: 18px; flex: none; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choice {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+  }
+  .choice.hl { border-color: #e3b9a7; background: #fffaf7; }
+  .choice b { font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 15px; }
+  .choice span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+  .bigq {
+    margin-top: 22px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 25px; font-weight: 600; letter-spacing: -.4px; line-height: 1.5;
+  }
+  .bigq em { font-style: normal; color: var(--orange); }
+
+  /* ---------- Slide 2 ---------- */
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .facts .card { min-height: 128px; }
+  .policy-list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-top: 2px; }
+  .policy-list div { font-size: 13.5px; line-height: 1.5; }
+  .policy-list b { font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 13px; }
+  .design-note {
+    margin-top: 18px; display: flex; gap: 16px; align-items: flex-start;
+    background: var(--soft); border-radius: 10px; padding: 14px 18px;
+    font-size: 14px; line-height: 1.65;
+  }
+  .design-note b { font-family: "Poppins", "Microsoft YaHei", sans-serif; }
+
+  /* ---------- Slide 3 ---------- */
+  .steps { display: flex; flex-direction: column; gap: 14px; }
+  .step { display: flex; gap: 15px; align-items: flex-start; }
+  .step .n {
+    flex: none; width: 27px; height: 27px; border-radius: 50%;
+    background: var(--ink); color: var(--bg); text-align: center;
+    font-family: "Poppins", Arial, sans-serif; font-size: 12px; line-height: 27px;
+  }
+  .step .t { flex: none; width: 156px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+             font-size: 15px; font-weight: 600; padding-top: 3px; }
+  .step .d { font-size: 15.5px; line-height: 1.6; color: var(--ink2); padding-top: 3px; }
+  .timeline { margin-top: 22px; }
+  .timeline .track {
+    position: relative; height: 30px; border-radius: 6px; background: var(--soft);
+    border: 1px solid var(--line); overflow: hidden;
+  }
+  .timeline .warm {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 4.95%;
+    background: repeating-linear-gradient(45deg, #efece2, #efece2 5px, #f7f4ec 5px, #f7f4ec 10px);
+  }
+  .timeline .shift {
+    position: absolute; left: 48.5%; top: 0; bottom: 0; width: 2px; background: var(--orange);
+  }
+  .timeline .mk {
+    position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink);
+  }
+  .timeline .labels {
+    position: relative; height: 36px; margin-top: 6px;
+    font-family: "Poppins", Arial, "Microsoft YaHei", sans-serif;
+    font-size: 11px; color: var(--muted);
+  }
+  .timeline .labels span { position: absolute; white-space: nowrap; }
+  .timeline .labels .second { top: 17px; color: #b0aea5; }
+  .why {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px;
+  }
+  .why div {
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 14px; font-size: 12.5px; line-height: 1.55; color: var(--ink2);
+  }
+  .why b {
+    display: block; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 12px; color: var(--ink); margin-bottom: 2px;
+  }
+
+  /* ---------- Slide 4 ---------- */
+  .result-grid { display: grid; grid-template-columns: 1.02fr .98fr; gap: 34px; align-content: center; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 10.5px;
+    letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+    text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line);
+  }
+  td { padding: 8px 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  td.num, th.num { text-align: right; }
+  tr.best td { background: #fffaf7; }
+  tr.best td:first-child { box-shadow: inset 3px 0 0 var(--orange); }
+  .delta-bad { color: #b3402c; } .delta-good { color: #3f7d4e; }
+  .legend { display: flex; gap: 16px; margin: 2px 0 8px;
+            font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 11px; color: var(--muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+  .readings { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
+  .reading { display: flex; gap: 10px; font-size: 13.5px; line-height: 1.55; }
+  .reading .k {
+    flex: none; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 10.5px; letter-spacing: .6px; color: var(--orange);
+    background: var(--orange-soft); border-radius: 4px; padding: 1px 6px; height: 19px;
+  }
+  .learn-strip {
+    margin-top: 10px; background: var(--blue-soft); border-radius: 10px;
+    padding: 9px 14px; font-size: 13px; line-height: 1.55; color: #33506c;
+  }
+
+  /* ---------- Slide 5 ---------- */
+  .findings { display: flex; flex-direction: column; gap: 13px; }
+  .finding { display: flex; gap: 12px; }
+  .finding .n {
+    flex: none; font-family: "Poppins", Arial, sans-serif; font-size: 13px;
+    color: var(--orange); font-weight: 600; width: 20px; padding-top: 2px;
+  }
+  .finding .tx { font-size: 15.5px; line-height: 1.62; }
+  .limits { background: var(--soft); border-radius: 12px; padding: 16px 18px; }
+  .limits h3 {
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 12px;
+    letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted);
+    margin: 0 0 8px; font-weight: 600;
+  }
+  .limits ul { margin: 0; padding-left: 18px; }
+  .limits li { font-size: 14px; line-height: 1.62; margin: 6px 0; }
+  .one-line {
+    margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px;
+    font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 21px; letter-spacing: -.2px; line-height: 1.55;
+  }
+  .one-line em { font-style: normal; color: var(--orange); }
+
+  /* ---------- 单页预览 / 打印 ---------- */
+  body.single .slide { display: none; }
+  body.single .slide.on { display: flex; }
+  body.single { padding: 0; background: #000; }
+  body.single .slide { box-shadow: none; border-radius: 0; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .deck { gap: 0; display: block; }
+    .slide {
+      box-shadow: none; border-radius: 0; page-break-after: always; break-after: page;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    @page { size: 338.67mm 190.5mm; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- ================= 1 ================= -->
+  <section class="slide" id="s1">
+    <div class="kicker">
+      <span>实验汇报 · 双清苑社区配送机器人</span>
+      <span class="page">01 / 05</span>
+    </div>
+    <h1>研究问题</h1>
+    <p class="subtitle">机器人空闲时，应该停在哪里等单？</p>
+    <div class="rule"></div>
+
+    <div class="body grid2">
+      <div>
+        <p class="lead">
+          小区有 <b>3 个大门、12 栋楼、100 台配送机器人</b>。外卖从大门进入，
+          机器人必须先到大门取餐，再送到楼栋。两次订单之间，它去哪里等待，
+          决定了下一单“多久有人到门口”。
+        </p>
+        <ul>
+          <li><b>停在楼旁</b>：离下一次送达近，但离取餐点远；</li>
+          <li><b>停在大门</b>：离取餐点近，但可能停在“没单的门”。</li>
+        </ul>
+        <div class="callout" style="margin-top:18px">
+          <b>假设 H1：</b>在“取餐优先”的流程中，按需求份额把空闲机器人布置在
+          <b>大门</b>，能显著缩短到门时长；代价是回场空驶增加。
+        </div>
+      </div>
+
+      <div>
+        <div class="flow">
+          <div class="node">订单到达</div>
+          <div class="arrow">→</div>
+          <div class="node accent">大门取餐</div>
+          <div class="arrow">→</div>
+          <div class="node">楼栋送达</div>
+        </div>
+        <div class="choices">
+          <div class="choice">
+            <b>停在楼旁</b>
+            <span>离送达近 · 离取餐远</span>
+          </div>
+          <div class="choice hl">
+            <b>停在大门</b>
+            <span>离取餐近 · 可能停错门</span>
+          </div>
+        </div>
+        <div class="bigq">本实验回答：<em>收益多大？代价多少？<br>需求变化后还成立吗？</em></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>双清苑社区配送机器人 · 实验汇报</span>
+      <span>1 / 5</span>
+    </div>
+  </section>
+
+  <!-- ================= 2 ================= -->
+  <section class="slide" id="s2">
+    <div class="kicker">
+      <span>实验汇报 · 双清苑社区配送机器人</span>
+      <span class="page">02 / 05</span>
+    </div>
+    <h1>实验设计</h1>
+    <p class="subtitle">把“待命策略”变成一个可对照的实验变量</p>
+    <div class="rule"></div>
+
+    <div class="body">
+      <div class="facts">
+        <div class="card">
+          <h3>实验因子 · 待命策略（4 个水平）</h3>
+          <div class="policy-list">
+            <div><b>off</b>　不调度：送完停在楼下</div>
+            <div><b>gate</b>　按需求份额回大门（新方案）</div>
+            <div><b>nearest</b>　回最近的大门</div>
+            <div><b>zone</b>　回区域中心（旧方案）</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>控制变量 · 保持一致</h3>
+          <ul>
+            <li>机器人 <b>N = 100</b>；目标负载率 <b>ρ = 0.8</b>（晚高峰）</li>
+            <li>同一地图、车速、取餐 30s / 交付 60s</li>
+            <li>同一随机种子 → 完全相同的订单流</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>需求场景</h3>
+          <ul>
+            <li><b>平稳</b>：每天热度模式不变</li>
+            <li><b>热门楼突变（默认）</b>：第 2 天热门楼换一批</li>
+            <li><b>晚高峰激增</b>：第 2 天晚高峰需求 ×1.5</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>评价指标</h3>
+          <ul>
+            <li><b>主指标</b>：到门时长 P50 / P90（下单→抵达取餐大门）</li>
+            <li><b>次指标</b>：排队等待、占用率、空驶里程/单</li>
+            <li><b>学习指标</b>：排序相关 τ、Top4 命中、突变适应时间</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="design-note">
+        <div style="flex:none;font-size:20px;line-height:1.3">⟂</div>
+        <div>
+          <b>配对设计：</b>同一种子下，四套策略看到的是<b>同一串订单</b>——到达时间、楼栋、大门完全一致。
+          因此指标差异只能归因于待命策略。每个策略重复 <b>3 个种子</b>，结果取均值与 <b>95% 置信区间</b>；
+          每次运行约 <b>50.5 仿真小时</b>，第 1 天午高峰（冷启动）不计入统计。
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>双清苑社区配送机器人 · 实验汇报</span>
+      <span>2 / 5</span>
+    </div>
+  </section>
+
+  <!-- ================= 3 ================= -->
+  <section class="slide" id="s3">
+    <div class="kicker">
+      <span>实验汇报 · 双清苑社区配送机器人</span>
+      <span class="page">03 / 05</span>
+    </div>
+    <h1>实验设计</h1>
+    <p class="subtitle">从订单流到指标：一次实验的五个步骤</p>
+    <div class="rule"></div>
+
+    <div class="body">
+      <div class="steps">
+        <div class="step">
+          <div class="n">1</div>
+          <div class="t">生成需求</div>
+          <div class="d">按楼栋热度权重 × 午/晚双高峰 × 大门偏好，生成<b>泊松订单流</b>；总量由负载率与车队规模自动定标（ρ×N）。</div>
+        </div>
+        <div class="step">
+          <div class="n">2</div>
+          <div class="t">闭环运行</div>
+          <div class="d">需求预测（近期观测 + 历史时段）→ 待命分布 → 派单（空驶最小）→ 取餐 / 送达 → 指标回流，持续循环。</div>
+        </div>
+        <div class="step">
+          <div class="n">3</div>
+          <div class="t">配对执行</div>
+          <div class="d">同一种子下同时运行 <b>off / nearest / zone / gate</b> 四套策略，订单到达序列完全相同。</div>
+        </div>
+        <div class="step">
+          <div class="n">4</div>
+          <div class="t">重复与统计</div>
+          <div class="d">每个策略跑 <b>3 个随机种子</b>（每次约 50.5 仿真小时），指标取均值 ± 95% 置信区间。</div>
+        </div>
+        <div class="step">
+          <div class="n">5</div>
+          <div class="t">形成结论</div>
+          <div class="d">比较到门 P50/P90、空驶与占用率；回放订单流重建<b>学习曲线</b>，测量需求突变后的适应时间。</div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <div class="track">
+          <div class="warm" title="冷启动，不计入统计"></div>
+          <div class="mk" style="left:4.95%" title="第 1 天 13:00 起计入"></div>
+          <div class="shift" style="left:56.25%" title="第 2 天热门楼突变"></div>
+        </div>
+        <div class="labels">
+          <span style="left:0">第 1 天 10:30 · 开始</span>
+          <span style="left:48.5%;transform:translateX(-50%)">第 2 天 11:00 · 需求突变</span>
+          <span style="right:0">第 3 天 13:00 · 结束</span>
+          <span class="second" style="left:4.95%">↳ 第 1 天 13:00 起计入统计（冷启动期剔除）</span>
+        </div>
+      </div>
+
+      <div class="why">
+        <div><b>可重复</b>固定种子下订单流完全一致，任何策略差异都可归因。</div>
+        <div><b>可控</b>负载率、需求突变、车队规模可以单独调整，真实小区做不到。</div>
+        <div><b>可观测</b>每一单的五段时间戳、空驶里程与待命分布都被完整记录。</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>双清苑社区配送机器人 · 实验汇报</span>
+      <span>3 / 5</span>
+    </div>
+  </section>
+
+  <!-- ================= 4 ================= -->
+  <section class="slide" id="s4">
+    <div class="kicker">
+      <span>实验汇报 · 双清苑社区配送机器人</span>
+      <span class="page">04 / 05</span>
+    </div>
+    <h1>实验结果</h1>
+    <p class="subtitle">收益是量级上的，代价是可量化的</p>
+    <div class="rule"></div>
+
+    <div class="body">
+      <div class="result-grid">
+        <div>
+          <table>
+            <tr>
+              <th>待命策略</th>
+              <th class="num">到门 P50</th>
+              <th class="num">到门 P90</th>
+              <th class="num">空驶/单</th>
+              <th class="num">较基线</th>
+            </tr>
+            <tr class="best">
+              <td><b>gate</b>　按需求回大门</td>
+              <td class="num"><b>3.4s</b></td>
+              <td class="num"><b>62.3s</b></td>
+              <td class="num">376m</td>
+              <td class="num delta-good"><b>↓98.2%</b></td>
+            </tr>
+            <tr>
+              <td>nearest　回最近大门</td>
+              <td class="num">16.3s</td>
+              <td class="num delta-bad">309.0s</td>
+              <td class="num">282m</td>
+              <td class="num delta-good">↓91.1%</td>
+            </tr>
+            <tr>
+              <td>zone　回区域中心（旧）</td>
+              <td class="num">173.4s</td>
+              <td class="num">239.4s</td>
+              <td class="num">262m</td>
+              <td class="num">↓5.3%</td>
+            </tr>
+            <tr>
+              <td>off　不调度（基线）</td>
+              <td class="num">183.1s</td>
+              <td class="num">246.3s</td>
+              <td class="num">240m</td>
+              <td class="num">—</td>
+            </tr>
+          </table>
+          <div class="muted" style="font-size:11.5px;margin-top:7px;font-family:Poppins,'Microsoft YaHei',sans-serif">
+            N=100 · ρ=0.8 · 3 个种子均值 · 需求突变场景 · 95% CI 见报告
+          </div>
+
+          <div class="readings">
+            <div class="reading">
+              <span class="k">读数 1</span>
+              <span><b>zone ≈ off（仅 ↓5.3%）</b>：把待命点放在区域中心、远离取餐点，几乎等于不调度——旧方案被否定。</span>
+            </div>
+            <div class="reading">
+              <span class="k">读数 2</span>
+              <span><b>nearest 的 P50 好，但 P90 更差（309s &gt; 246s）</b>：只看距离不看需求，热门门会缺人，最差体验反而恶化。</span>
+            </div>
+            <div class="reading">
+              <span class="k">读数 3</span>
+              <span><b>gate 用 +136m 空驶换来 180s 到门改善</b>：是否值得取决于空驶成本权重，这是运营决策。</span>
+            </div>
+          </div>
+
+          <div class="learn-strip">
+            <b>学习结论</b>：仅从订单流学习，τ = 0.79、Top4 命中 3/4；需求突变后约 <b>30 分钟</b>重新识别热门楼
+            （3 个种子，突变场景）。
+          </div>
+        </div>
+
+        <div>
+          <div class="legend">
+            <span><i style="background:#d97757"></i>到门 P50</span>
+            <span><i style="background:#e2c6b8"></i>到门 P90</span>
+          </div>
+          <svg viewBox="0 0 470 330" width="100%" height="330" role="img" aria-label="到门时长对比">
+            <!-- 网格 -->
+            <g stroke="#ece9df" stroke-width="1">
+              <line x1="86" y1="20" x2="86" y2="292"/>
+              <line x1="156" y1="20" x2="156" y2="292"/>
+              <line x1="226" y1="20" x2="226" y2="292"/>
+              <line x1="296" y1="20" x2="296" y2="292"/>
+              <line x1="366" y1="20" x2="366" y2="292"/>
+            </g>
+            <g font-family="Poppins, Arial, sans-serif" font-size="9" fill="#b0aea5">
+              <text x="86" y="305" text-anchor="middle">0</text>
+              <text x="156" y="305" text-anchor="middle">80</text>
+              <text x="226" y="305" text-anchor="middle">160</text>
+              <text x="296" y="305" text-anchor="middle">240</text>
+              <text x="366" y="305" text-anchor="middle">320s</text>
+            </g>
+
+            <!-- gate -->
+            <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="12" fill="#141413">
+              <text x="80" y="45" text-anchor="end">gate</text>
+              <rect x="86" y="30" width="3.4" height="13" rx="2" fill="#d97757"/>
+              <text x="98" y="41" font-size="11" fill="#9c4a30">3.4</text>
+              <rect x="86" y="47" width="62" height="13" rx="2" fill="#e2c6b8"/>
+              <text x="154" y="58" font-size="11" fill="#8a877d">62</text>
+            </g>
+            <!-- nearest -->
+            <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="12" fill="#141413">
+              <text x="80" y="112" text-anchor="end">nearest</text>
+              <rect x="86" y="97" width="16" height="13" rx="2" fill="#d97757"/>
+              <text x="108" y="108" font-size="11" fill="#9c4a30">16</text>
+              <rect x="86" y="114" width="290" height="13" rx="2" fill="#e2c6b8"/>
+              <text x="382" y="125" font-size="11" fill="#8a877d">309</text>
+            </g>
+            <!-- zone -->
+            <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="12" fill="#141413">
+              <text x="80" y="179" text-anchor="end">zone</text>
+              <rect x="86" y="164" width="163" height="13" rx="2" fill="#d97757"/>
+              <text x="255" y="175" font-size="11" fill="#9c4a30">173</text>
+              <rect x="86" y="181" width="225" height="13" rx="2" fill="#e2c6b8"/>
+              <text x="317" y="192" font-size="11" fill="#8a877d">239</text>
+            </g>
+            <!-- off -->
+            <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="12" fill="#141413">
+              <text x="80" y="246" text-anchor="end">off</text>
+              <rect x="86" y="231" width="172" height="13" rx="2" fill="#d97757"/>
+              <text x="264" y="242" font-size="11" fill="#9c4a30">183</text>
+              <rect x="86" y="248" width="231" height="13" rx="2" fill="#e2c6b8"/>
+              <text x="323" y="259" font-size="11" fill="#8a877d">246</text>
+            </g>
+          </svg>
+          <div class="muted" style="font-size:11.5px;text-align:center;font-family:Poppins,'Microsoft YaHei',sans-serif">
+            同一订单流 · 三种策略与基线对比（秒）
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>双清苑社区配送机器人 · 实验汇报</span>
+      <span>4 / 5</span>
+    </div>
+  </section>
+
+  <!-- ================= 5 ================= -->
+  <section class="slide" id="s5">
+    <div class="kicker">
+      <span>实验汇报 · 双清苑社区配送机器人</span>
+      <span class="page">05 / 05</span>
+    </div>
+    <h1>结论与讨论</h1>
+    <p class="subtitle">我们回答了什么，还没有回答什么</p>
+    <div class="rule"></div>
+
+    <div class="body grid2">
+      <div>
+        <div class="findings">
+          <div class="finding">
+            <div class="n">01</div>
+            <div class="tx"><b>待命点应放在取餐发生处（大门），而不是送达端（楼栋）。</b>
+              到门 P50 从 183s 降到 3.4s，P90 从 246s 降到 62s。</div>
+          </div>
+          <div class="finding">
+            <div class="n">02</div>
+            <div class="tx"><b>“需求感知”比“就近”重要。</b>
+              nearest 的 P50 尚可（16s），但 P90 高达 309s——热门门缺人时，最差体验会崩。</div>
+          </div>
+          <div class="finding">
+            <div class="n">03</div>
+            <div class="tx"><b>收益的代价是空驶：376 vs 240 m/单（+136m）。</b>
+              是否采用取决于空驶成本权重，这是运营决策，不是纯技术问题。</div>
+          </div>
+          <div class="finding">
+            <div class="n">04</div>
+            <div class="tx"><b>需求可以从订单流中学出来。</b>
+              τ = 0.79、Top4 命中 3/4；突变后约 30 分钟恢复识别。</div>
+          </div>
+        </div>
+        <div class="one-line">一句话：<em>把机器人停在取餐的地方</em>——<br>收益是量级上的，代价是可以量化的。</div>
+      </div>
+
+      <div>
+        <div class="limits">
+          <h3>局限</h3>
+          <ul>
+            <li>订单为合成泊松流，尚未使用真实小区订单回放</li>
+            <li>地图为简化网格：无避障、电梯、充电与并单</li>
+            <li>单小区、3 个种子；置信区间仍偏宽</li>
+            <li>“值不值得”取决于空驶成本，本文只做同表呈现</li>
+          </ul>
+        </div>
+        <div class="limits" style="margin-top:14px;background:#fff;border:1px solid var(--line)">
+          <h3>下一步</h3>
+          <ul>
+            <li>接入真实小区地图与真实订单流，做外推验证</li>
+            <li>扩大种子与场景（天气、故障、突发高峰）</li>
+            <li>把空驶成本写进目标函数，求“收益−代价”最优待命策略</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>双清苑社区配送机器人 · 实验汇报</span>
+      <span>5 / 5</span>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// 屏幕预览：URL 带 #s3 时只显示该页（方便逐页截图/审阅）；打印时仍输出全部
+(function () {
+  const hash = location.hash.replace("#", "");
+  if (hash) {
+    document.body.classList.add("single");
+    const el = document.getElementById(hash);
+    if (el) el.classList.add("on");
+  }
+  window.addEventListener("hashchange", () => location.reload());
+})();
+</script>
+</body>
+</html>
