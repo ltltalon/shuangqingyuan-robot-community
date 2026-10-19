@@ -69,39 +69,76 @@
     letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
   }
 
-  /* ---------- Slide 1 ---------- */
-  .s1-grid { display: grid; grid-template-columns: 1.18fr .82fr; gap: 34px; align-items: center; }
+  /* ---------- Slide 1 · 背景 ---------- */
+  .s1-grid { display: grid; grid-template-columns: 1.02fr .98fr; gap: 34px; align-items: center; }
+  .phase {
+    background: var(--orange-soft); border-left: 3px solid var(--orange);
+    border-radius: 2px 12px 12px 2px; padding: 12px 16px;
+  }
+  .phase h3 {
+    margin: 0 0 4px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; color: #9c4a30;
+  }
+  .phase p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink2); }
+  .phase .chips { display: flex; gap: 6px; margin-top: 8px; }
+  .s1-text { margin-top: 14px; font-size: 13.5px; line-height: 1.65; color: var(--ink2); }
+  .levers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .lever {
+    background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px;
+  }
+  .lever b {
+    display: block; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 12.5px; font-weight: 600;
+  }
+  .lever span { font-size: 10.5px; color: var(--muted); }
   .map-panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
   .map-panel svg { display: block; width: 100%; height: auto; }
   .map-note {
     display: flex; justify-content: space-between; margin-top: 8px;
     font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 10.5px; color: var(--muted);
   }
-  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
-  .opt { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
-  .opt.hl { border-color: #e4b7a4; background: #fffaf7; }
-  .opt h3 {
-    margin: 0 0 3px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
-    font-size: 15px; font-weight: 600;
-  }
-  .opt p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
-  .hypo {
-    margin-top: 14px; background: var(--orange-soft); border-radius: 12px;
-    padding: 13px 16px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
-    font-size: 15px; line-height: 1.55; border-left: 3px solid var(--orange);
-  }
-  .questions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .tradeoff { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  .tradeoff div {
-    border: 1px solid var(--line); background: #fff; border-radius: 10px;
-    padding: 8px 12px; font-size: 11.5px; color: var(--muted);
-  }
-  .tradeoff b {
-    display: block; font-family: "Poppins", "Microsoft YaHei", sans-serif;
-    font-size: 12px; color: var(--ink); margin-bottom: 1px;
-  }
 
-  /* ---------- Slide 2 ---------- */
+  /* ---------- Slide 2 · 研究问题 ---------- */
+  .rqgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .rq {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; display: flex; flex-direction: column;
+    position: relative; min-height: 168px;
+  }
+  .rq .ico { position: absolute; right: 16px; top: 14px; width: 44px; height: 44px; opacity: .95; }
+  .rq .no {
+    font-family: "Poppins", Arial, sans-serif; font-size: 10px; letter-spacing: 1px;
+    color: var(--orange); text-transform: uppercase;
+  }
+  .rq h3 {
+    margin: 3px 0 6px; padding-right: 50px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 16.5px; font-weight: 600; line-height: 1.35;
+  }
+  .rq .hyp { font-size: 12px; color: var(--muted); line-height: 1.55; }
+  .rq .ev {
+    margin-top: auto; padding-top: 10px; font-size: 11px; color: #9c4a30;
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; display: flex; gap: 6px;
+  }
+  .rq .ev b { color: #9c4a30; font-weight: 600; }
+  .rq-chain {
+    margin-top: 14px; display: flex; align-items: center; gap: 8px;
+    background: var(--soft); border-radius: 12px; padding: 10px 14px;
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 11px; color: var(--muted);
+  }
+  .rq-chain .node {
+    background: #fff; border: 1px solid var(--line); border-radius: 6px;
+    padding: 3px 10px; font-size: 11px; color: var(--ink2);
+  }
+  .rq-chain .ar { color: #c9c4b6; }
+  .rq-chain .cap { margin-left: auto; font-size: 10.5px; }
+
+  /* ---------- Slide 3 · 实验对象 ---------- */
+  .loop-wrap { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px 2px; }
+  .loop-wrap svg { display: block; width: 100%; height: auto; }
+  .entity-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .entity-row .chip { font-size: 11px; }
+
+  /* ---------- Slide 4 · 设计 ---------- */
   .s2-grid { display: grid; grid-template-columns: 1.32fr .68fr; gap: 30px; align-items: start; }
   .policy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .pcard {
@@ -136,7 +173,7 @@
   }
   .paired .cap { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
 
-  /* ---------- Slide 3 ---------- */
+  /* ---------- Slide 5 · 协议 ---------- */
   .families { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .family {
     background: #fff; border: 1px solid var(--line); border-radius: 12px;
@@ -148,12 +185,14 @@
     font-family: "Poppins", Arial, sans-serif; font-size: 11px;
     display: flex; align-items: center; justify-content: center;
   }
-  .family h3 {
-    margin: 0 0 2px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
-    font-size: 13.5px; font-weight: 600;
-  }
+  .family h3 { margin: 0 0 2px; font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 600; }
   .family .vars { font-size: 11px; color: var(--muted); line-height: 1.5; }
   .family .q { font-size: 11px; color: #9c4a30; margin-top: 4px; }
+  .family .rq {
+    display: inline-block; margin-top: 5px; font-family: "Poppins", Arial, sans-serif;
+    font-size: 9.5px; letter-spacing: .5px; color: #41678c; background: var(--blue-soft);
+    border-radius: 4px; padding: 1px 6px;
+  }
   .s3-row { display: grid; grid-template-columns: 1.12fr .88fr; gap: 16px; margin-top: 14px; }
   .protocol { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .step {
@@ -203,7 +242,7 @@
   .timeline .labels span { position: absolute; white-space: nowrap; }
   .timeline .labels .second { top: 15px; color: #b0aea5; }
 
-  /* ---------- Slide 4 ---------- */
+  /* ---------- Slide 6 · 分析方法 ---------- */
   .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
   .pnode {
     background: #fff; border: 1px solid var(--line); border-radius: 10px;
@@ -225,10 +264,7 @@
     font-family: "Poppins", Arial, sans-serif; font-size: 10px; letter-spacing: 1px;
     color: var(--orange); text-transform: uppercase;
   }
-  .method h3 {
-    margin: 3px 0 4px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
-    font-size: 12.5px; font-weight: 600;
-  }
+  .method h3 { margin: 3px 0 4px; font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 600; }
   .method p { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.55; }
   .s4-bottom { display: grid; grid-template-columns: 1.02fr .98fr; gap: 14px; margin-top: 14px; }
   .orderline { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
@@ -252,12 +288,13 @@
   .rule-item { display: flex; gap: 7px; font-size: 11px; line-height: 1.5; color: var(--ink2); margin: 4px 0; }
   .rule-item .ck { flex: none; color: #3f7d4e; font-weight: 600; }
   .rule-item .no { flex: none; color: #b3402c; font-weight: 600; }
+  .rule-note { margin-top: 6px; font-size: 10px; color: var(--muted); }
 
-  /* ---------- Slide 5 ---------- */
+  /* ---------- Slide 7 · 预期结果 ---------- */
   .qgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .qcard {
     background: #fff; border: 1px solid var(--line); border-radius: 14px;
-    padding: 13px 15px; display: flex; gap: 12px; min-height: 150px;
+    padding: 13px 15px; display: flex; gap: 12px; min-height: 146px;
   }
   .qcard .qtext { flex: 1; min-width: 0; }
   .qcard .no {
@@ -266,17 +303,50 @@
   }
   .qcard h3 {
     margin: 3px 0 5px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
-    font-size: 15.5px; font-weight: 600; line-height: 1.35;
+    font-size: 15px; font-weight: 600; line-height: 1.35;
   }
   .qcard p { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
   .qcard p b { color: var(--ink2); font-weight: 600; }
   .qcard svg { flex: none; width: 122px; height: 78px; align-self: center; }
+  .spatial {
+    margin-top: 12px; display: flex; align-items: center; gap: 12px;
+    background: var(--soft); border-radius: 12px; padding: 10px 14px;
+  }
+  .spatial .tag {
+    flex: none; font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 10px;
+    letter-spacing: .6px; color: #41678c; background: var(--blue-soft);
+    border-radius: 4px; padding: 2px 7px;
+  }
+  .spatial .tx { font-size: 11.5px; color: var(--ink2); line-height: 1.5; }
+  .spatial .tx b { font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 12px; }
+  .spatial svg { margin-left: auto; flex: none; }
   .bottom-line {
-    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
-    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 18px; letter-spacing: -.2px;
+    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 17px; letter-spacing: -.2px;
   }
   .bottom-line em { font-style: normal; color: var(--orange); }
-  .caveat { margin-top: 5px; font-size: 10.5px; color: #b0aea5; }
+  .caveat { margin-top: 4px; font-size: 10px; color: #b0aea5; }
+
+  /* ---------- Slide 8 · 贡献与边界 ---------- */
+  .contrib { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .ccard { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .ccard h3 {
+    margin: 0 0 8px; font-family: "Poppins", "Microsoft YaHei", sans-serif;
+    font-size: 10.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); font-weight: 600;
+  }
+  .ccard ul { margin: 0; padding-left: 16px; }
+  .ccard li { font-size: 12px; line-height: 1.6; margin: 5px 0; color: var(--ink2); }
+  .ccard li b { color: var(--ink); font-weight: 600; }
+  .roadmap {
+    margin-top: 14px; display: flex; align-items: center; gap: 8px;
+    background: var(--soft); border-radius: 12px; padding: 12px 16px;
+  }
+  .roadmap .step {
+    font-family: "Poppins", "Microsoft YaHei", sans-serif; font-size: 11px;
+    background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px;
+  }
+  .roadmap .ar { color: #c9c4b6; font-size: 14px; }
+  .roadmap .cap { margin-left: auto; font-size: 10.5px; color: var(--muted); }
 
   /* ---------- 预览 / 打印 ---------- */
   body.single .slide { display: none; }
@@ -297,45 +367,68 @@
 <body>
 <div class="deck">
 
-  <!-- ================= 1 · 研究问题 ================= -->
+  <!-- ================= 1 · 研究背景 ================= -->
   <section class="slide" id="s1">
     <div class="kicker">
-      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">01 / 05</span>
+      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">01 / 08</span>
     </div>
-    <h1>研究问题</h1>
-    <p class="subtitle">空闲机器人停在哪，决定下一单多久有人到门口</p>
+    <h1>研究背景</h1>
+    <p class="subtitle">先验证实验是否跑得通，再讨论真实场地</p>
     <div class="rule"></div>
 
     <div class="body">
       <div class="s1-grid">
+        <div>
+          <div class="phase">
+            <h3>本阶段定位 · 可行性验证</h3>
+            <p>未使用真实场地；以简化小区、合成订单和简化变量，先跑通
+              「订单 → 预测 → 待命 → 派单 → 取送 → 指标」全链路，
+              确认<b>实验设计、数据链路与结论方法</b>是否可行。</p>
+            <div class="chips">
+              <span class="chip">简化变量</span>
+              <span class="chip">合成订单</span>
+              <span class="chip">单小区</span>
+            </div>
+          </div>
+
+          <div class="s1-text">
+            真实场景中，外卖从多个大门进入、按楼栋分布，午晚高峰明显；
+            车队运营要同时决定<b>配多少台、空闲停哪、需求变了怎么办</b>。
+            本阶段先把这个决策问题放进一个可控的沙盘里。
+          </div>
+
+          <div class="levers">
+            <div class="lever"><b>配多少台？</b><span>车队规模</span></div>
+            <div class="lever"><b>停在哪？</b><span>待命位置</span></div>
+            <div class="lever"><b>变了怎么办？</b><span>动态调整</span></div>
+          </div>
+
+          <div class="s1-text" style="margin-top:10px;color:var(--muted);font-size:11.5px">
+            目标不是给出真实结论，而是验证实验本身是否成立；真实地图与真实订单在下一阶段接入。
+          </div>
+        </div>
+
         <div class="map-panel">
-          <svg viewBox="0 0 560 360">
-            <defs>
-              <marker id="ar1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0,0 L10,5 L0,10 z" fill="#6a9bcc"/>
-              </marker>
-            </defs>
-            <rect x="16" y="16" width="528" height="332" rx="14" fill="#faf9f5" stroke="#e3ded2"/>
-            <!-- 道路：暖灰描边 + 白色路面 -->
+          <svg viewBox="0 0 560 340">
+            <rect x="16" y="16" width="528" height="312" rx="14" fill="#faf9f5" stroke="#e3ded2"/>
             <g stroke="#ddd7c8" stroke-width="15" stroke-linecap="round">
               <line x1="30" y1="75" x2="520" y2="75"/>
               <line x1="30" y1="185" x2="531" y2="185"/>
               <line x1="30" y1="295" x2="531" y2="295"/>
-              <line x1="136" y1="24" x2="136" y2="340"/>
-              <line x1="270" y1="24" x2="270" y2="340"/>
-              <line x1="404" y1="24" x2="404" y2="340"/>
+              <line x1="136" y1="24" x2="136" y2="320"/>
+              <line x1="270" y1="24" x2="270" y2="320"/>
+              <line x1="404" y1="24" x2="404" y2="320"/>
               <line x1="281" y1="28" x2="281" y2="75"/>
             </g>
             <g stroke="#fbf9f2" stroke-width="9" stroke-linecap="round">
               <line x1="30" y1="75" x2="520" y2="75"/>
               <line x1="30" y1="185" x2="531" y2="185"/>
               <line x1="30" y1="295" x2="531" y2="295"/>
-              <line x1="136" y1="24" x2="136" y2="340"/>
-              <line x1="270" y1="24" x2="270" y2="340"/>
-              <line x1="404" y1="24" x2="404" y2="340"/>
+              <line x1="136" y1="24" x2="136" y2="320"/>
+              <line x1="270" y1="24" x2="270" y2="320"/>
+              <line x1="404" y1="24" x2="404" y2="320"/>
               <line x1="281" y1="28" x2="281" y2="75"/>
             </g>
-            <!-- 楼栋 4×3 -->
             <g fill="#f2efe6" stroke="#d9d3c5" stroke-width="1">
               <rect x="46" y="92" width="46" height="30" rx="4"/>
               <rect x="180" y="92" width="46" height="30" rx="4"/>
@@ -346,14 +439,13 @@
               <rect x="314" y="202" width="46" height="30" rx="4"/>
               <rect x="448" y="202" width="46" height="30" rx="4"/>
               <rect x="46" y="312" width="46" height="22" rx="4"/>
+              <rect x="180" y="312" width="46" height="22" rx="4"/>
               <rect x="314" y="312" width="46" height="22" rx="4"/>
               <rect x="448" y="312" width="46" height="22" rx="4"/>
             </g>
-            <!-- 热门楼（7 号楼） -->
-            <rect x="180" y="312" width="46" height="22" rx="4" fill="#d97757"/>
-            <text x="203" y="327" text-anchor="middle" font-family="Poppins, 'Microsoft YaHei', sans-serif"
+            <rect x="180" y="202" width="46" height="30" rx="4" fill="#d97757"/>
+            <text x="203" y="221" text-anchor="middle" font-family="Poppins, 'Microsoft YaHei', sans-serif"
                   font-size="8.5" fill="#fff">7 号楼</text>
-            <!-- 大门 -->
             <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="9.5">
               <rect x="252" y="8" width="58" height="20" rx="10" fill="#141413"/>
               <text x="281" y="22" text-anchor="middle" fill="#faf9f5">A 门 · 北</text>
@@ -362,66 +454,198 @@
               <rect x="14" y="285" width="58" height="20" rx="10" fill="#141413"/>
               <text x="43" y="299" text-anchor="middle" fill="#faf9f5">C 门 · 西</text>
             </g>
-            <g fill="#d97757">
-              <circle cx="281" cy="28" r="3"/>
-              <circle cx="500" cy="185" r="3"/>
-              <circle cx="43" cy="295" r="3"/>
+            <g stroke="#d97757" stroke-width="1.1" stroke-dasharray="4 4" opacity=".45">
+              <path d="M281 30 L330 92" fill="none"/>
+              <path d="M500 185 L420 202" fill="none"/>
+              <path d="M43 295 L120 202" fill="none"/>
             </g>
-            <!-- 空闲机器人的两条去向 -->
-            <path d="M203 295 H404 V185 H494" fill="none" stroke="#6a9bcc" stroke-width="2.2"
-                  stroke-dasharray="6 5" marker-end="url(#ar1)"/>
-            <circle cx="203" cy="295" r="7" fill="#141413" stroke="#fff" stroke-width="2"/>
-            <circle cx="203" cy="295" r="15" fill="none" stroke="#b0aea5" stroke-dasharray="3 4"/>
-            <text x="122" y="332" text-anchor="middle" font-family="Poppins, 'Microsoft YaHei', sans-serif"
-                  font-size="9" fill="#8a877d">停在楼旁？</text>
-            <text x="330" y="289" font-family="Poppins, 'Microsoft YaHei', sans-serif"
-                  font-size="9" fill="#41678c">回大门？</text>
+            <g fill="#141413">
+              <circle cx="281" cy="66" r="3.4"/>
+              <circle cx="360" cy="185" r="3.4"/>
+              <circle cx="90" cy="295" r="3.4"/>
+              <circle cx="470" cy="75" r="3.4"/>
+              <circle cx="210" cy="295" r="3.4"/>
+            </g>
+            <text x="290" y="60" font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="9" fill="#8a877d">外卖从门进</text>
+            <text x="230" y="196" font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="9" fill="#8a877d">送达在楼</text>
           </svg>
           <div class="map-note">
-            <span>示意图：外卖在门 · 送达在楼</span>
-            <span>虚线 = 空闲时的两条去向</span>
-          </div>
-        </div>
-
-        <div>
-          <div class="section-label">两种直觉</div>
-          <div class="options">
-            <div class="opt">
-              <h3>停在楼旁</h3>
-              <p>离送达近<br>离取餐远</p>
-            </div>
-            <div class="opt hl">
-              <h3>停在大门</h3>
-              <p>离取餐近<br>可能停错门</p>
-            </div>
-          </div>
-          <div class="hypo">
-            <b>H1</b>　按需求份额把空闲机器人布置在<b>大门</b><br>
-            → 到门更快，空驶更多
-          </div>
-          <div class="questions">
-            <span class="chip"><span class="dot"></span>收益多大？</span>
-            <span class="chip"><span class="dot"></span>代价多少？</span>
-            <span class="chip"><span class="dot"></span>突变还成立吗？</span>
-          </div>
-          <div class="tradeoff">
-            <div><b>收益 · 到门 ↓</b>P50 / P90</div>
-            <div><b>代价 · 空驶 ↑</b>米 / 单</div>
+            <span>简化小区：3 门 · 12 楼 · N 台机器人</span>
+            <span>午 / 晚双高峰</span>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>1 / 5</span></div>
+    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>1 / 8</span></div>
   </section>
 
-  <!-- ================= 2 · 实验设计（变量） ================= -->
+  <!-- ================= 2 · 研究问题 ================= -->
   <section class="slide" id="s2">
     <div class="kicker">
-      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">02 / 05</span>
+      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">02 / 08</span>
+    </div>
+    <h1>研究问题</h1>
+    <p class="subtitle">四个问题，一条证据链</p>
+    <div class="rule"></div>
+
+    <div class="body">
+      <div class="rqgrid">
+        <div class="rq">
+          <svg class="ico" viewBox="0 0 44 44">
+            <path d="M8 6 V36 H38" stroke="#d9d3c4" fill="none"/>
+            <path d="M11 12 C18 16, 26 24, 36 30" stroke="#6a9bcc" fill="none" stroke-width="2"/>
+            <line x1="8" y1="24" x2="38" y2="24" stroke="#d97757" stroke-width="1" stroke-dasharray="3 3"/>
+            <circle cx="24" cy="24" r="2.2" fill="#d97757"/>
+          </svg>
+          <div class="no">RQ1 · 存量</div>
+          <h3>给定需求与服务水平，最少需要多少台机器人？</h3>
+          <div class="hyp">H1：服务指标随 N 改善，但边际收益递减；存在满足目标的最小 N。</div>
+          <div class="ev">证据：<b>需求—存量曲线 / 边际曲线</b></div>
+        </div>
+        <div class="rq">
+          <svg class="ico" viewBox="0 0 44 44">
+            <path d="M6 34 H38" stroke="#e7e2d6" stroke-width="6" stroke-linecap="round"/>
+            <rect x="31" y="10" width="8" height="16" rx="2" fill="#141413"/>
+            <circle cx="13" cy="34" r="3" fill="#141413"/>
+            <path d="M17 34 H28" stroke="#d97757" stroke-width="1.6" stroke-dasharray="3 2"/>
+          </svg>
+          <div class="no">RQ2 · 位置</div>
+          <h3>空闲机器人应该停在哪里等单？</h3>
+          <div class="hyp">H2：按需求份额在大门待命，优于就近、区域中心与不调度。</div>
+          <div class="ev">证据：<b>策略对比 + 空驶代价</b></div>
+        </div>
+        <div class="rq">
+          <svg class="ico" viewBox="0 0 44 44">
+            <path d="M8 6 V36 H38" stroke="#d9d3c4" fill="none"/>
+            <path d="M11 15 H20 L24 27 C28 29, 32 19, 36 18" stroke="#788c5d" fill="none" stroke-width="2"/>
+            <line x1="20" y1="8" x2="20" y2="36" stroke="#d97757" stroke-width="1" stroke-dasharray="3 3"/>
+          </svg>
+          <div class="no">RQ3 · 适应</div>
+          <h3>需求突变时，系统多快能重新分布？</h3>
+          <div class="hyp">H3：学习 + 再平衡能在有限时间内恢复，过渡损失可量化。</div>
+          <div class="ev">证据：<b>阶跃响应 / 恢复时间</b></div>
+        </div>
+        <div class="rq">
+          <svg class="ico" viewBox="0 0 44 44">
+            <path d="M8 6 V36 H38" stroke="#d9d3c4" fill="none"/>
+            <path d="M12 13 C20 15, 28 23, 36 29" stroke="#d97757" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
+            <circle cx="13" cy="12" r="2.4" fill="#d97757"/>
+            <circle cx="23" cy="19" r="2.2" fill="#6a9bcc"/>
+            <circle cx="30" cy="25" r="2.2" fill="#6a9bcc"/>
+            <circle cx="36" cy="29" r="2" fill="#8a877d"/>
+          </svg>
+          <div class="no">RQ4 · 权衡</div>
+          <h3>服务收益与空驶代价，应该如何取舍？</h3>
+          <div class="hyp">H4：收益—代价存在前沿，最优策略依赖成本权重与需求水平。</div>
+          <div class="ev">证据：<b>Pareto 前沿 / 适用区间</b></div>
+        </div>
+      </div>
+
+      <div class="rq-chain">
+        <span>证据链</span>
+        <span class="node">存量</span><span class="ar">→</span>
+        <span class="node">边际</span><span class="ar">→</span>
+        <span class="node">动态</span><span class="ar">→</span>
+        <span class="node">权衡</span>
+        <span class="cap">同一套订单流 · 指标 · 判定规则</span>
+      </div>
+    </div>
+
+    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>2 / 8</span></div>
+  </section>
+
+  <!-- ================= 3 · 实验对象 ================= -->
+  <section class="slide" id="s3">
+    <div class="kicker">
+      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">03 / 08</span>
+    </div>
+    <h1>实验对象</h1>
+    <p class="subtitle">被测试的闭环：订单 → 预测 → 待命 → 派单 → 取送</p>
+    <div class="rule"></div>
+
+    <div class="body">
+      <div class="loop-wrap">
+        <svg viewBox="0 0 1080 250">
+          <defs>
+            <marker id="af" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#8a877d"/>
+            </marker>
+            <marker id="afo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#d97757"/>
+            </marker>
+          </defs>
+          <g font-family="Poppins, 'Microsoft YaHei', sans-serif">
+            <g>
+              <rect x="10" y="42" width="150" height="54" rx="10" fill="#fff" stroke="#e3ded2"/>
+              <text x="85" y="66" text-anchor="middle" font-size="13" font-weight="600">订单流</text>
+              <text x="85" y="83" text-anchor="middle" font-size="10" fill="#8a877d">泊松 × 热度 × 高峰</text>
+            </g>
+            <g>
+              <rect x="190" y="42" width="150" height="54" rx="10" fill="#fff" stroke="#e3ded2"/>
+              <text x="265" y="66" text-anchor="middle" font-size="13" font-weight="600">需求预测</text>
+              <text x="265" y="83" text-anchor="middle" font-size="10" fill="#8a877d">近期 + 历史时段</text>
+            </g>
+            <g>
+              <rect x="370" y="42" width="150" height="54" rx="10" fill="#f7e9e2" stroke="#e4b7a4"/>
+              <text x="445" y="66" text-anchor="middle" font-size="13" font-weight="600">待命分布</text>
+              <text x="445" y="83" text-anchor="middle" font-size="10" fill="#9c4a30">份额 × 车队规模</text>
+            </g>
+            <g>
+              <rect x="550" y="42" width="150" height="54" rx="10" fill="#fff" stroke="#e4b7a4" stroke-dasharray="5 4"/>
+              <text x="625" y="66" text-anchor="middle" font-size="13" font-weight="600">派单</text>
+              <text x="625" y="83" text-anchor="middle" font-size="10" fill="#8a877d">空驶最小</text>
+            </g>
+            <g>
+              <rect x="730" y="42" width="150" height="54" rx="10" fill="#fff" stroke="#e3ded2"/>
+              <text x="805" y="66" text-anchor="middle" font-size="13" font-weight="600">取餐 · 送达</text>
+              <text x="805" y="83" text-anchor="middle" font-size="10" fill="#8a877d">五段时间戳</text>
+            </g>
+            <g>
+              <rect x="910" y="42" width="150" height="54" rx="10" fill="#e9eff6" stroke="#cddbeb"/>
+              <text x="985" y="66" text-anchor="middle" font-size="13" font-weight="600">KPI 回流</text>
+              <text x="985" y="83" text-anchor="middle" font-size="10" fill="#41678c">到门 · 等待 · 空驶</text>
+            </g>
+          </g>
+          <g stroke="#8a877d" stroke-width="1.8" marker-end="url(#af)">
+            <line x1="162" y1="69" x2="186" y2="69"/>
+            <line x1="342" y1="69" x2="366" y2="69"/>
+            <line x1="522" y1="69" x2="546" y2="69"/>
+            <line x1="702" y1="69" x2="726" y2="69"/>
+            <line x1="882" y1="69" x2="906" y2="69"/>
+          </g>
+          <path d="M985 98 V180 H265 V100" fill="none" stroke="#d97757" stroke-width="1.8"
+                stroke-dasharray="7 5" marker-end="url(#afo)"/>
+          <text x="620" y="200" text-anchor="middle" font-family="Poppins, 'Microsoft YaHei', sans-serif"
+                font-size="10.5" fill="#9c4a30">持续回流：更新热度 → 重排待命</text>
+
+          <g font-family="Poppins, 'Microsoft YaHei', sans-serif" font-size="9.5" fill="#9c4a30">
+            <text x="445" y="30" text-anchor="middle">决策点 ①</text>
+            <text x="625" y="30" text-anchor="middle">决策点 ②</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="entity-row">
+        <span class="chip">3 个大门</span>
+        <span class="chip">12 栋楼</span>
+        <span class="chip">N 台机器人</span>
+        <span class="chip">合成泊松订单</span>
+        <span class="chip">简化网格路网</span>
+        <span class="chip" style="margin-left:auto">本阶段只验证闭环，不追求物理细节</span>
+      </div>
+    </div>
+
+    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>3 / 8</span></div>
+  </section>
+
+  <!-- ================= 4 · 实验设计（变量） ================= -->
+  <section class="slide" id="s4">
+    <div class="kicker">
+      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">04 / 08</span>
     </div>
     <h1>实验设计</h1>
-    <p class="subtitle">一个变量：机器人空闲时停在哪</p>
+    <p class="subtitle">把运营问题变成可对照的变量</p>
     <div class="rule"></div>
 
     <div class="body">
@@ -529,13 +753,13 @@
       </div>
     </div>
 
-    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>2 / 5</span></div>
+    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>4 / 8</span></div>
   </section>
 
-  <!-- ================= 3 · 实验怎么跑 ================= -->
-  <section class="slide" id="s3">
+  <!-- ================= 5 · 实验协议 ================= -->
+  <section class="slide" id="s5">
     <div class="kicker">
-      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">03 / 05</span>
+      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">05 / 08</span>
     </div>
     <h1>实验设计</h1>
     <p class="subtitle">三组实验：对照、标定、动态适应</p>
@@ -549,6 +773,7 @@
             <h3>策略对照</h3>
             <div class="vars">固定 N 与需求<br>4 种策略 × 3 个种子</div>
             <div class="q">回答：哪种待命策略更优？</div>
+            <span class="rq">RQ2</span>
           </div>
         </div>
         <div class="family">
@@ -557,6 +782,7 @@
             <h3>存量标定</h3>
             <div class="vars">固定需求<br>N = 40 / 60 / 80 / 100 / 120</div>
             <div class="q">回答：最少需要多少台？</div>
+            <span class="rq">RQ1 · RQ4</span>
           </div>
         </div>
         <div class="family">
@@ -565,6 +791,7 @@
             <h3>动态适应</h3>
             <div class="vars">需求突变场景<br>跟踪恢复全过程</div>
             <div class="q">回答：变化时能否跟上？</div>
+            <span class="rq">RQ3</span>
           </div>
         </div>
       </div>
@@ -613,13 +840,13 @@
       </div>
     </div>
 
-    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>3 / 5</span></div>
+    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>5 / 8</span></div>
   </section>
 
-  <!-- ================= 4 · 怎么算 ================= -->
-  <section class="slide" id="s4">
+  <!-- ================= 6 · 分析方法 ================= -->
+  <section class="slide" id="s6">
     <div class="kicker">
-      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">04 / 05</span>
+      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">06 / 08</span>
     </div>
     <h1>分析方法</h1>
     <p class="subtitle">从原始记录到可检验的判断</p>
@@ -674,30 +901,31 @@
           <div class="rule-item"><span class="ck">✓</span><span>代价可接受：空驶增量 ≤ 运营阈值</span></div>
           <div class="rule-item"><span class="ck">✓</span><span>学习有效：τ ≥ 0.7，突变后恢复 ≤ 目标时长</span></div>
           <div class="rule-item"><span class="no">✗</span><span>否则：不支持，或需要在收益与代价之间权衡</span></div>
+          <div class="rule-note">输出表：策略 | 到门 P50（95% CI） | P90 | 空驶/单 | 判定（待填）</div>
         </div>
       </div>
     </div>
 
-    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>4 / 5</span></div>
+    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>6 / 8</span></div>
   </section>
 
-  <!-- ================= 5 · 预期结论 ================= -->
-  <section class="slide" id="s5">
+  <!-- ================= 7 · 预期结果 ================= -->
+  <section class="slide" id="s7">
     <div class="kicker">
-      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">05 / 05</span>
+      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">07 / 08</span>
     </div>
-    <h1>预期结论</h1>
-    <p class="subtitle">这套数据计划回答的四个问题</p>
+    <h1>预期结果</h1>
+    <p class="subtitle">四条曲线，四类运营结论</p>
     <div class="rule"></div>
 
     <div class="body">
       <div class="qgrid">
         <div class="qcard">
           <div class="qtext">
-            <div class="no">问题 01 · 存量</div>
+            <div class="no">输出 01 · 存量（RQ1）</div>
             <h3>给定需求与服务水平，最少需要多少台机器人？</h3>
-            <p><b>方法：</b>固定需求，扫车队规模 N，取满足「到门 P90 ≤ 目标」的最小 N。<br>
-               <b>预期输出：</b>需求—存量曲线与目标线。</p>
+            <p><b>方法：</b>固定需求，扫 N，取满足「到门 P90 ≤ 目标」的最小 N。<br>
+               <b>形态：</b>需求—存量曲线与目标线。</p>
           </div>
           <svg viewBox="0 0 122 78">
             <line x1="16" y1="10" x2="16" y2="64" stroke="#d9d3c4"/>
@@ -714,10 +942,10 @@
 
         <div class="qcard">
           <div class="qtext">
-            <div class="no">问题 02 · 边际</div>
+            <div class="no">输出 02 · 边际（RQ1 / RQ4）</div>
             <h3>再加一台机器人，还能带来多少改善？</h3>
             <p><b>方法：</b>同一需求下计算 Δ到门 / ΔN，拟合边际收益曲线并定位拐点。<br>
-               <b>预期输出：</b>边际递减曲线，回答「加到多少台不划算」。</p>
+               <b>形态：</b>边际递减曲线与拐点。</p>
           </div>
           <svg viewBox="0 0 122 78">
             <line x1="16" y1="10" x2="16" y2="64" stroke="#d9d3c4"/>
@@ -738,10 +966,10 @@
 
         <div class="qcard">
           <div class="qtext">
-            <div class="no">问题 03 · 动态</div>
+            <div class="no">输出 03 · 动态（RQ3）</div>
             <h3>需求突变时，算法多快重新分布？</h3>
             <p><b>方法：</b>突变场景下跟踪 τ、到门时长与待命份额；定义恢复时间与过渡期峰值。<br>
-               <b>预期输出：</b>阶跃响应曲线：掉多少、多久回来。</p>
+               <b>形态：</b>阶跃响应曲线：掉多少、多久回来。</p>
           </div>
           <svg viewBox="0 0 122 78">
             <line x1="16" y1="10" x2="16" y2="64" stroke="#d9d3c4"/>
@@ -759,10 +987,10 @@
 
         <div class="qcard">
           <div class="qtext">
-            <div class="no">问题 04 · 权衡</div>
+            <div class="no">输出 04 · 权衡（RQ2 / RQ4）</div>
             <h3>什么条件下，哪种待命策略更值得用？</h3>
-            <p><b>方法：</b>同种子配对 + 多种子置信区间；把到门收益与空驶代价放在同一张图；按楼栋/大门拆分。<br>
-               <b>预期输出：</b>收益—代价前沿与适用区间。</p>
+            <p><b>方法：</b>同种子配对 + 多种子 CI；把到门收益与空驶代价放在同一张图。<br>
+               <b>形态：</b>收益—代价前沿与适用区间。</p>
           </div>
           <svg viewBox="0 0 122 78">
             <line x1="16" y1="10" x2="16" y2="64" stroke="#d9d3c4"/>
@@ -778,13 +1006,84 @@
         </div>
       </div>
 
+      <div class="spatial">
+        <span class="tag">补充输出</span>
+        <div class="tx"><b>空间异质性</b>　按大门 / 楼栋拆分收益来源：哪些位置最值得布机器人。</div>
+        <svg width="120" height="30" viewBox="0 0 120 30">
+          <g fill="#6a9bcc">
+            <rect x="8" y="14" width="8" height="12" rx="1"/>
+            <rect x="24" y="8" width="8" height="18" rx="1"/>
+            <rect x="40" y="4" width="8" height="22" rx="1" fill="#d97757"/>
+            <rect x="56" y="18" width="8" height="8" rx="1"/>
+            <rect x="72" y="12" width="8" height="14" rx="1"/>
+            <rect x="88" y="16" width="8" height="10" rx="1"/>
+          </g>
+          <text x="8" y="6" font-family="Poppins, Arial" font-size="6.5" fill="#8a877d">楼栋 / 大门</text>
+        </svg>
+      </div>
+
       <div class="bottom-line">
         从「能不能更快」，到 <em>需要多少台、加台是否值得、变化时是否跟得上</em>。
       </div>
       <div class="caveat">以上为分析计划与预期输出形态；结论以真实数据为准。</div>
     </div>
 
-    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>5 / 5</span></div>
+    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>7 / 8</span></div>
+  </section>
+
+  <!-- ================= 8 · 贡献与边界 ================= -->
+  <section class="slide" id="s8">
+    <div class="kicker">
+      <span>实验汇报 · 双清苑社区配送机器人</span><span class="page">08 / 08</span>
+    </div>
+    <h1>预期贡献与边界</h1>
+    <p class="subtitle">这套实验能支撑什么，下一步怎么验证</p>
+    <div class="rule"></div>
+
+    <div class="body">
+      <div class="contrib">
+        <div class="ccard">
+          <h3>贡献</h3>
+          <ul>
+            <li><b>可复现实验台</b>：同种子 = 同一订单流，指标可追溯到每一单</li>
+            <li><b>指标与判定规则</b>：到门 / 等待 / 空驶 / 学习，先定后算</li>
+            <li><b>四类证据</b>：存量、边际、动态、权衡 + 空间异质性</li>
+          </ul>
+        </div>
+        <div class="ccard">
+          <h3>边界</h3>
+          <ul>
+            <li><b>合成订单</b>：尚未使用真实订单回放</li>
+            <li><b>简化地图</b>：无避障、电梯、充电与并单</li>
+            <li><b>单小区、3 个种子</b>：外推需谨慎</li>
+            <li><b>成本权重未定</b>：空驶只度量，未进入目标函数</li>
+          </ul>
+        </div>
+        <div class="ccard">
+          <h3>下一步</h3>
+          <ul>
+            <li><b>真实数据</b>：小区地图 + 订单回放</li>
+            <li><b>扩大实验</b>：更多种子与需求场景</li>
+            <li><b>成本加权</b>：把空驶写进目标函数</li>
+            <li><b>实地试点</b>：小规模验证与参数标定</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="roadmap">
+        <span class="step">仿真验证</span><span class="ar">→</span>
+        <span class="step">真实数据回放</span><span class="ar">→</span>
+        <span class="step">参数标定</span><span class="ar">→</span>
+        <span class="step">实地试点</span>
+        <span class="cap">本阶段止于第一步：先确认实验本身成立</span>
+      </div>
+
+      <div class="bottom-line" style="margin-top:14px">
+        现阶段：<em>方法已就绪，结论待真实数据</em>。
+      </div>
+    </div>
+
+    <div class="footer"><span>双清苑社区配送机器人 · 实验汇报</span><span>8 / 8</span></div>
   </section>
 
 </div>
