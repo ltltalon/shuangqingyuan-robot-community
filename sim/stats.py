@@ -1,13 +1,28 @@
-"""样本统计：滑动窗口计数 + 完成/等待/响应指标。
+"""样本统计与 KPI：滑动窗口 + 分位数。
 
-- 楼栋窗口计数：驱动需求预测（热度学习）
-- 大门窗口计数：驱动"常用大门"榜单
-- 配送事件表：窗口化平均等待/响应时间（对比再平衡开关效果）
+窗口：
+  KPI_WINDOW（近 30 分钟）用于实时指标
+  RECENT_WINDOW（近 2 小时）用于热度识别与榜单
+所有事件用 deque 保存，按时间从左侧淘汰（O(1)）。
 """
 from __future__ import annotations
 
+from collections import deque
+
 from . import config as C
 from .world import BUILDINGS
+
+
+def pct(values: list[float], q: float):
+    if not values:
+        return None
+    s = sorted(values)
+    idx = min(len(s) - 1, int(q * (len(s) - 1) + 0.5))
+    return s[idx]
+
+
+def mean(values: list[float]):
+    return sum(values) / len(values) if values else None
 
 
 class Stats:
@@ -16,54 +31,63 @@ class Stats:
 
     def reset(self):
         self.created = 0
-        self.completed = 0
-        self.bld_events: dict[int, list[float]] = {b["id"]: [] for b in BUILDINGS}
-        self.gate_events: dict[str, list[float]] = {"A": [], "B": [], "C": []}
-        self.deliv_events: list[tuple[float, float, float]] = []  # (created, assigned, delivered)
+        self.bld_events: deque = deque()      # (t, building)
+        self.gate_events: deque = deque()     # (t, gate)
+        self.deliveries: deque = deque()      # (t, wait, to_gate, service, response)
 
     # ---- 事件流入 ----
     def on_created(self, t: float, building: int, gate: str):
         self.created += 1
-        self.bld_events[building].append(t)
-        self.gate_events[gate].append(t)
+        self.bld_events.append((t, building))
+        self.gate_events.append((t, gate))
 
-    def on_assigned(self, created_t: float, t: float):
-        # 等待时间在派单时即可结算，但响应需要送达；统一记入事件表
-        pass
-
-    def on_delivered(self, o: dict):
-        self.completed += 1
-        self.deliv_events.append((o["created"], o["assigned"], o["delivered"]))
+    def on_delivered(self, t: float, wait: float, to_gate: float, service: float, response: float):
+        self.deliveries.append((t, wait, to_gate, service, response))
 
     # ---- 窗口查询 ----
     def _prune(self, t: float):
-        cut = t - C.STATS_WINDOW
-        for lst in self.bld_events.values():
-            while lst and lst[0] < cut:
-                lst.pop(0)
-        for lst in self.gate_events.values():
-            while lst and lst[0] < cut:
-                lst.pop(0)
-        while self.deliv_events and self.deliv_events[0][0] < cut:
-            self.deliv_events.pop(0)
+        for dq in (self.bld_events, self.gate_events):
+            while dq and dq[0][0] < t - C.RECENT_WINDOW:
+                dq.popleft()
+        while self.deliveries and self.deliveries[0][0] < t - C.RECENT_WINDOW:
+            self.deliveries.popleft()
 
     def building_counts(self, t: float) -> dict[int, int]:
         self._prune(t)
-        return {b: len(lst) for b, lst in self.bld_events.items()}
+        out = {b["id"]: 0 for b in BUILDINGS}
+        for _, b in self.bld_events:
+            out[b] += 1
+        return out
 
     def gate_counts(self, t: float) -> dict[str, int]:
         self._prune(t)
-        return {g: len(lst) for g, lst in self.gate_events.items()}
+        out = {"A": 0, "B": 0, "C": 0}
+        for _, g in self.gate_events:
+            out[g] += 1
+        return out
 
-    def windowed_metrics(self, t: float) -> dict:
-        """近窗口期平均等待 / 平均响应（秒）；样本不足返回 None。"""
-        self._prune(t)
-        waits, resps = [], []
-        for cr, asg, dlv in self.deliv_events:
-            waits.append(asg - cr)
-            resps.append(dlv - cr)
+    def recent_metrics(self, t: float) -> dict:
+        """近 KPI_WINDOW 的实时指标（含分位数）。"""
+        vals = [d for d in self.deliveries if d[0] >= t - C.KPI_WINDOW]
+        waits = [d[1] for d in vals]
+        arrives = [d[2] for d in vals]
+        resps = [d[4] for d in vals]
         return dict(
-            avg_wait=(sum(waits) / len(waits)) if waits else None,
-            avg_resp=(sum(resps) / len(resps)) if resps else None,
-            n=len(waits),
+            n=len(vals),
+            wait_p50=pct(waits, 0.5),
+            to_gate_p50=pct(arrives, 0.5),
+            to_gate_p90=pct(arrives, 0.9),
+            resp_p50=pct(resps, 0.5),
+            resp_p90=pct(resps, 0.9),
+        )
+
+    def window_metrics(self, t: float) -> dict:
+        """近 RECENT_WINDOW 的窗口指标（导出/报告用）。"""
+        vals = [d for d in self.deliveries if d[0] >= t - C.RECENT_WINDOW]
+        return dict(
+            n=len(vals),
+            wait_avg=mean([d[1] for d in vals]),
+            to_gate_p50=pct([d[2] for d in vals], 0.5),
+            to_gate_p90=pct([d[2] for d in vals], 0.9),
+            resp_avg=mean([d[4] for d in vals]),
         )

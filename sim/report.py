@@ -1,31 +1,33 @@
 """数据导出与结论分析：从仿真历史自动生成「结论闭环」。
 
 导出 zip 包含：
-  orders.csv     订单明细（每条订单全生命周期）
+  orders.csv     订单明细（五段生命周期时间戳 + KPI）
   metrics.csv    指标时序（每 60 仿真秒一行）
   analysis.json  结构化结论
   结论分析.md     人读结论报告
+  report.html    带图表的报告（离线可读）
 
-分析思路参考（见 docs/REFERENCES.md）：
-  - 热度识别 / 排序相关评估 ← demand-forecasting 类项目的评估口径
-  - 再平衡效果开/关对比 ← DeepPool / i-Rebalance 的供需平衡实验设计
-  - 区域供需偏差 ← openTCS / Open-RMF 的分区待命思想
+评估口径（见 docs/REFERENCES.md）：
+  - 到门时长：下单 → 机器人抵达取餐大门（再平衡的核心收益指标）
+  - 热度识别：Top4 命中 + Kendall τ
+  - 大门份额误差：预测 vs 真值
+  - 空驶里程：再平衡的代价
 """
 from __future__ import annotations
 
 import csv
 import io
 import json
-import time
+import math
+import time as _time
 import zipfile
 from collections import deque
 
 from . import config as C
-from .world import BUILDINGS, GATE_PREFS
+from .world import BUILDINGS, GATES
 
-WINDOW = C.STATS_WINDOW
-TRUTH = sorted(C.BUILDING_RATES, key=C.BUILDING_RATES.get, reverse=True)
-TRUTH_TOP4 = TRUTH[:4]
+SLOT = 1800.0
+WINDOW = C.RECENT_WINDOW
 
 
 # ---------------- CSV ----------------
@@ -33,40 +35,42 @@ def _orders_csv(log: list[dict]) -> str:
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["order_id", "building_id", "gate", "robot_id",
-                "created_sim", "assigned_sim", "delivered_sim",
-                "wait_s", "response_s", "resolved_by"])
+                "created_sim", "assigned_sim", "at_gate_sim", "picked_sim", "delivered_sim",
+                "wait_s", "to_gate_s", "service_s", "response_s",
+                "approach_m", "resolved_by"])
     for r in log:
         w.writerow([r["id"], r["building"], r["gate"], r["robot_id"],
-                    r["created"], r["assigned"], r["delivered"],
-                    r["wait_s"], r["response_s"], r["resolved_by"]])
+                    r["created"], r["assigned"], r["at_gate"], r["picked"], r["delivered"],
+                    r["wait_s"], r["to_gate_s"], r["service_s"], r["response_s"],
+                    r["approach_m"], r["resolved_by"]])
     return buf.getvalue()
 
 
 def _metrics_csv(log: list[dict]) -> str:
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["t_sim", "day", "hour", "rebalance_on", "created", "completed", "queue",
-                "avg_wait_s", "avg_resp_s",
-                "z1_supply", "z1_target", "z2_supply", "z2_target", "z3_supply", "z3_target",
+    w.writerow(["t_sim", "day", "hour", "policy", "scenario", "created", "completed", "queue",
+                "wait_p50_s", "to_gate_p50_s", "to_gate_p90_s", "util",
+                "gA_supply", "gA_target", "gB_supply", "gB_target", "gC_supply", "gC_target",
                 "top4_learned"])
     for r in log:
-        w.writerow([r["t"], r["day"], r["hour"], r["rebalance_on"], r["created"], r["completed"],
-                    r["queue"], r["avg_wait_s"], r["avg_resp_s"],
-                    r["z1_supply"], r["z1_target"], r["z2_supply"], r["z2_target"],
-                    r["z3_supply"], r["z3_target"], r["top4_learned"]])
+        w.writerow([r["t"], r["day"], r["hour"], r["policy"], r["scenario"],
+                    r["created"], r["completed"], r["queue"],
+                    r["wait_p50"], r["to_gate_p50"], r["to_gate_p90"], r["util"],
+                    r["gA_supply"], r["gA_target"], r["gB_supply"], r["gB_target"],
+                    r["gC_supply"], r["gC_target"], r["top4"]])
     return buf.getvalue()
 
 
-# ---------------- 分析 ----------------
-def _tau(bc: dict[int, int]) -> float:
-    """排序相关度：窗口热度排序 vs 真实热度排序（-1~1）。"""
+# ---------------- 学习曲线 ----------------
+def _tau(rates: dict[int, float], truth: dict[int, float]) -> float:
     pairs = conc = 0
-    ids = list(C.BUILDING_RATES)
+    ids = list(truth)
     for i in range(len(ids)):
         for j in range(i + 1, len(ids)):
             a, b = ids[i], ids[j]
-            x = bc[a] - bc[b]
-            y = C.BUILDING_RATES[a] - C.BUILDING_RATES[b]
+            x = rates[a] - rates[b]
+            y = truth[a] - truth[b]
             if x == 0 or y == 0:
                 continue
             pairs += 1
@@ -75,214 +79,313 @@ def _tau(bc: dict[int, int]) -> float:
     return (conc - (pairs - conc)) / pairs if pairs else 0.0
 
 
-def _learning_curve(orders_log: list[dict], metrics_log: list[dict]) -> list[dict]:
-    """按指标采样点回放订单流，重建学习过程（Top4 命中 + τ）。"""
-    bc = {b["id"]: 0 for b in BUILDINGS}
-    win: deque = deque()
+def learning_series(sim, sample_every: int = 5) -> list[dict]:
+    """按指标采样点回放订单流，重建学习过程（Top4 命中 / τ / 门份额误差）。"""
+    if not sim.metrics_log:
+        return []
+    rows = sim.metrics_log[::sample_every]
+    logs = sim.orders_log
+    bq: deque = deque()
+    gq: deque = deque()
     i = 0
-    curve = []
-    for row in metrics_log:
+    out = []
+    for row in rows:
         t = row["t"]
         cut = t - WINDOW
-        while i < len(orders_log) and orders_log[i]["created"] <= t:
-            r = orders_log[i]
+        while i < len(logs) and logs[i]["created"] <= t:
+            o = logs[i]
             i += 1
-            bc[r["building"]] += 1
-            win.append((r["created"], r["building"]))
-        while win and win[0][0] < cut:
-            _, b = win.popleft()
-            bc[b] -= 1
-        learned = sorted(bc, key=bc.get, reverse=True)
-        curve.append(dict(t=row["t"], day=row["day"], hour=row["hour"],
-                          match=len(set(learned[:4]) & set(TRUTH_TOP4)),
-                          tau=round(_tau(bc), 2)))
-    return curve
+            bq.append((o["created"], o["building"]))
+            gq.append((o["created"], o["gate"]))
+        while bq and bq[0][0] < cut:
+            bq.popleft()
+        while gq and gq[0][0] < cut:
+            gq.popleft()
+        bc = {b["id"]: 0 for b in BUILDINGS}
+        gc = {g["id"]: 0 for g in GATES}
+        for _, b in bq:
+            bc[b] += 1
+        for _, g in gq:
+            gc[g] += 1
+        truth = sim.truth_weights(t)
+        truth_top4 = [b for b, _ in sorted(truth.items(), key=lambda kv: kv[1], reverse=True)][:4]
+        learned = [b for b, _ in sorted(bc.items(), key=lambda kv: kv[1], reverse=True)]
+        true_gate = sim.true_gate_share(t)
+        gsum = sum(gc.values()) or 1
+        gate_mae = sum(abs(gc[g] / gsum - true_gate[g]) for g in gc) / len(gc)
+        out.append(dict(t=round(t, 1), day=row["day"], hour=row["hour"],
+                        match=len(set(learned[:4]) & set(truth_top4)),
+                        tau=round(_tau(bc, truth), 2),
+                        gate_mae=round(gate_mae, 3)))
+    return out
 
 
-def _final_window(orders_log: list[dict], t: float) -> dict[str, int]:
-    cut = t - WINDOW
-    bc = {b["id"]: 0 for b in BUILDINGS}
-    gc = {"A": 0, "B": 0, "C": 0}
-    for r in orders_log:
-        if r["created"] >= cut:
-            bc[r["building"]] += 1
-            gc[r["gate"]] += 1
-    return bc, gc
+def adaptation_seconds(series: list[dict], start_t: float) -> float | None:
+    """需求突变后，τ 连续 5 个采样点 >= 0.7 所需时间（分钟）。"""
+    streak = 0
+    for p in series:
+        if p["t"] < start_t:
+            continue
+        if p["tau"] >= 0.7:
+            streak += 1
+            if streak >= 5:
+                return round((p["t"] - start_t) / 60.0, 0)
+        else:
+            streak = 0
+    return None
 
 
-def analyze(sim) -> dict:
-    orders_log = sim.orders_log
-    metrics_log = sim.metrics_log
+# ---------------- 分析 ----------------
+def analyze(sim, twin=None) -> dict:
+    rows = sim.orders_log
     created = sim.stats.created
-    completed = len(orders_log)
-    waits = [r["wait_s"] for r in orders_log]
-    resps = [r["response_s"] for r in orders_log]
+    completed = len(rows)
+    k = sim.kpi(exclude_warmup=True)
+    series = learning_series(sim)
+    ins = sim.insight()
+    gate_share = sim.forecaster.gate_share(sim.t)
+    true_gate = sim.true_gate_share(sim.t)
 
-    # 1) 运行概况
-    by_resolve = {}
-    for r in orders_log:
-        by_resolve[r["resolved_by"]] = by_resolve.get(r["resolved_by"], 0) + 1
-    runtime = dict(
-        sim_seconds=round(sim.t, 1),
-        day=sim.day,
-        created=created,
-        completed=completed,
-        completion_rate=round(completed / max(created, 1), 3),
-        resolved_by=by_resolve,
-        avg_wait_s=round(sum(waits) / len(waits), 1) if waits else None,
-        avg_resp_s=round(sum(resps) / len(resps), 1) if resps else None,
+    # 待命分布偏差（按指标时序的 |供给-目标| 均值）
+    maes = []
+    for r in sim.metrics_log:
+        maes.append((abs(r["gA_supply"] - r["gA_target"])
+                     + abs(r["gB_supply"] - r["gB_target"])
+                     + abs(r["gC_supply"] - r["gC_target"])) / 3.0)
+    staging_mae = round(sum(maes) / len(maes), 2) if maes else None
+
+    adapt = None
+    if sim.params.scenario == "shift":
+        shift_t = (C.SHIFT_DAY - 1) * 86400 + C.LUNCH_WINDOW[0] * 3600
+        adapt = adaptation_seconds(series, shift_t)
+
+    out = dict(
+        generated_at=_time.strftime("%Y-%m-%d %H:%M:%S"),
+        params=sim.params.to_dict(),
+        runtime=dict(
+            sim_hours=round((sim.t - C.T0) / 3600.0, 1),
+            day=sim.day,
+            created=created,
+            completed=completed,
+            completion_rate=round(completed / max(created, 1), 3),
+        ),
+        kpi=k,
+        learning=dict(
+            true_top4=ins["true_top"],
+            learned_top4=ins["learned_top"],
+            top4_match=ins["match"],
+            kendall_tau=ins["tau"],
+            gate_mae=ins["gate_mae"],
+            adaptation_min=adapt,
+            curve=series,
+        ),
+        gates=dict(
+            predicted={g: round(gate_share[g], 3) for g in gate_share},
+            expected={g: round(true_gate[g], 3) for g in true_gate},
+        ),
+        staging=dict(gate_supply_demand_mae=staging_mae),
     )
-
-    # 2) 需求学习
-    curve = _learning_curve(orders_log, metrics_log)
-    bc, gc = _final_window(orders_log, sim.t)
-    learned = sorted(bc, key=bc.get, reverse=True)
-    learning = dict(
-        true_top4=TRUTH_TOP4,
-        learned_top4=learned[:4],
-        top4_match=len(set(learned[:4]) & set(TRUTH_TOP4)),
-        kendall_tau=round(_tau(bc), 2),
-        curve=curve,
-    )
-
-    # 3) 大门识别（预测 vs 理论）
-    total_rate = sum(C.BUILDING_RATES.values())
-    exp = {"A": 0.0, "B": 0.0, "C": 0.0}
-    for b in BUILDINGS:
-        rate = C.BUILDING_RATES[b["id"]]
-        for g, w in GATE_PREFS[b["id"]].items():
-            exp[g] += rate * w
-    exp = {g: round(exp[g] / total_rate, 3) for g in exp}
-    tot = sum(gc.values()) or 1
-    pred = {g: round(gc[g] / tot, 3) for g in gc}
-    gates = dict(predicted=pred, expected=exp)
-
-    # 4) 供需平衡（按再平衡开/关分组）
-    def mae(row):
-        return (abs(row["z1_supply"] - row["z1_target"])
-                + abs(row["z2_supply"] - row["z2_target"])
-                + abs(row["z3_supply"] - row["z3_target"])) / 3.0
-    maes_on = [mae(r) for r in metrics_log if r["rebalance_on"]]
-    maes_off = [mae(r) for r in metrics_log if not r["rebalance_on"]]
-    balance = dict(
-        mae_overall=round(sum(maes_on + maes_off) / len(maes_on + maes_off), 2) if maes_on + maes_off else None,
-        mae_rebalance_on=round(sum(maes_on) / len(maes_on), 2) if maes_on else None,
-        mae_rebalance_off=round(sum(maes_off) / len(maes_off), 2) if maes_off else None,
-    )
-
-    # 5) 再平衡效果（开/关分段累计）
-    on, off = sim.seg["on"], sim.seg["off"]
-    effect = None
-    if on["resp_n"] >= 5 and off["resp_n"] >= 5:
-        on_resp, off_resp = on["resp_sum"] / on["resp_n"], off["resp_sum"] / off["resp_n"]
-        on_wait, off_wait = on["wait_sum"] / on["wait_n"], off["wait_sum"] / off["wait_n"]
-        effect = dict(
-            on=dict(n=on["resp_n"], avg_wait_s=round(on_wait, 1), avg_resp_s=round(on_resp, 1)),
-            off=dict(n=off["resp_n"], avg_wait_s=round(off_wait, 1), avg_resp_s=round(off_resp, 1)),
-            resp_improve_pct=round((off_resp - on_resp) / off_resp * 100, 1) if off_resp else 0.0,
-            wait_improve_pct=round((off_wait - on_wait) / off_wait * 100, 1) if off_wait else 0.0,
-        )
-
-    return dict(
-        generated_at=time.strftime("%Y-%m-%d %H:%M:%S"),
-        runtime=runtime,
-        learning=learning,
-        gates=gates,
-        balance=balance,
-        rebalance_effect=effect,
-    )
+    if twin is not None:
+        out["twin"] = dict(policy=twin.params.policy, kpi=twin.kpi(exclude_warmup=True))
+        a, b = out["kpi"], out["twin"]["kpi"]
+        if a.get("to_gate_p50") and b.get("to_gate_p50"):
+            out["paired"] = dict(
+                to_gate_p50_delta_pct=round((b["to_gate_p50"] - a["to_gate_p50"])
+                                            / b["to_gate_p50"] * 100, 1),
+                wait_p50_delta_pct=round((b["wait_p50"] - a["wait_p50"])
+                                         / a["wait_p50"] * 100, 1) if a.get("wait_p50") else None,
+                util_delta_pct=round((b["util"] - a["util"]) * 100, 1),
+            )
+    return out
 
 
-# ---------------- 结论报告（Markdown） ----------------
+# ---------------- 报告：Markdown ----------------
+def _fmt(v, unit=""):
+    return "-" if v is None else f"{v}{unit}"
+
+
 def render_md(a: dict) -> str:
-    L = []
+    L: list[str] = []
     add = L.append
+    rt, kp, ln, gt = a["runtime"], a["kpi"], a["learning"], a["gates"]
+
     add("# 小区配送机器人调度沙盘 · 结论分析报告")
     add("")
-    add(f"> 自动生成于 {a['generated_at']}，数据来源于仿真完整历史（订单明细 + 指标时序）。")
+    add(f"> 自动生成于 {a['generated_at']}。数据来自完整仿真历史（订单明细 + 指标时序）。")
     add("")
-
-    rt = a["runtime"]
-    add("## 1. 运行概况")
+    add("## 1. 实验设计")
     add("")
-    add(f"- 仿真时长：第 **{rt['day']}** 天（累计 {rt['sim_seconds'] / 3600:.1f} 仿真小时）")
-    add(f"- 总订单 **{rt['created']}** 单，完成 **{rt['completed']}** 单（完成率 {rt['completion_rate'] * 100:.1f}%）")
-    add(f"- 平均等待 **{rt['avg_wait_s']}s**，平均响应 **{rt['avg_resp_s']}s**")
-    jump = rt["resolved_by"].get("timejump", 0)
-    if jump:
-        add(f"- 其中 {jump} 单在「跳过闲时」的时间跳跃中就地结算（Demo 简化，见 README）")
+    p = a["params"]
+    add(f"- 规模 **N = {p['robots']}** 台，目标负载率 **ρ = {p['load']}**，需求场景 **{C.SCENARIOS.get(p['scenario'], p['scenario'])}**")
+    add(f"- 策略 **{C.POLICIES.get(p['policy'], p['policy'])}**" +
+        (f"，对照 **{C.POLICIES.get(a.get('twin', {}).get('policy', ''), '')}**" if a.get("twin") else ""))
+    add(f"- 预测参数：半衰期 {p['half_life_min']} 分钟，历史曲线权重 {p['profile_weight']}")
+    add(f"- 随机种子 {p['seed']}；仿真时长 {rt['sim_hours']} 小时（第 {rt['day']} 天）")
     add("")
-
-    ln = a["learning"]
-    add("## 2. 需求学习结论（楼栋热度识别）")
+    add("## 2. 运行概况")
     add("")
-    add(f"- 真实热门楼（前4）：**{'、'.join(map(str, ln['true_top4']))}号楼**（真值仅用于生成订单，系统不可见）")
-    add(f"- 系统识别热门楼（前4）：**{'、'.join(map(str, ln['learned_top4']))}号楼**")
-    add(f"- 命中 **{ln['top4_match']}/4**；排序相关度 **τ = {ln['kendall_tau']}**（越接近 1 越准）")
-    if ln["kendall_tau"] >= 0.8:
-        add("- **结论**：仅通过观察订单流，系统已较准确地识别出高需求楼宇，热度分布随样本积累收敛。")
-    elif ln["kendall_tau"] >= 0.5:
-        add("- **结论**：热度排序已有明显趋势，继续积累样本可进一步收敛。")
-    else:
-        add("- **结论**：样本尚不足，识别仍在冷启动阶段。")
+    add(f"- 订单 **{rt['created']}** 单，完成 **{rt['completed']}** 单（完成率 {rt['completion_rate'] * 100:.1f}%）")
+    add(f"- 到门时长 **P50 {_fmt(kp['to_gate_p50'], 's')} / P90 {_fmt(kp['to_gate_p90'], 's')}**（下单→机器人抵达取餐大门）")
+    add(f"- 排队等待 P50 {_fmt(kp['wait_p50'], 's')}；响应 P50 {_fmt(kp['resp_p50'], 's')}")
+    add(f"- 机器人利用率 **{round((kp['util'] or 0) * 100)}%**；空驶 {_fmt(kp['deadhead_m'], ' m/单')}（其中调度 {_fmt(kp['reposition_m'], ' m/单')}）")
     add("")
-
-    g = a["gates"]
-    add("## 3. 大门识别结论")
+    add("## 3. 需求学习结论")
     add("")
-    add("| 大门 | 预测份额 | 理论份额 |")
+    add(f"- 真实热门楼（前4）：**{'、'.join(map(str, ln['true_top4']))} 号楼**（真值仅用于生成订单与评估）")
+    add(f"- 系统识别（前4）：**{'、'.join(map(str, ln['learned_top4']))} 号楼**")
+    add(f"- Top4 命中 **{ln['top4_match']}/4**；排序相关 **τ = {ln['kendall_tau']}**")
+    add(f"- 大门份额预测误差 MAE **{ln['gate_mae']}**")
+    if ln.get("adaptation_min") is not None:
+        add(f"- 需求突变（第 {C.SHIFT_DAY} 天）后，系统约 **{int(ln['adaptation_min'])} 分钟**内重新识别出新的热门楼")
+    add("")
+    verdict = ("已较准确识别高需求楼宇" if (ln["kendall_tau"] or 0) >= 0.8
+               else "已有明显趋势，继续积累样本可收敛" if (ln["kendall_tau"] or 0) >= 0.5
+               else "仍在冷启动阶段")
+    add(f"**结论**：仅通过观察订单流，系统{verdict}——这是「样本数动态调整分布」的直接证据。")
+    add("")
+    add("## 4. 大门待命分布")
+    add("")
+    add("| 大门 | 预测份额 | 真值份额 |")
     add("|---|---|---|")
-    for k in sorted(g["predicted"], key=g["predicted"].get, reverse=True):
-        add(f"| {k}门 | {g['predicted'][k] * 100:.1f}% | {g['expected'][k] * 100:.1f}% |")
+    for g in sorted(gt["predicted"], key=gt["predicted"].get, reverse=True):
+        add(f"| {g} 门 | {gt['predicted'][g] * 100:.1f}% | {gt['expected'][g] * 100:.1f}% |")
     add("")
-    add("**结论**：预测的大门份额与理论值对照如上，常用大门已被系统从订单流中识别。")
+    add(f"待命分布偏差（|当前-目标| 均值）：**{a['staging']['gate_supply_demand_mae']} 台**")
     add("")
-
-    b = a["balance"]
-    add("## 4. 供需平衡结论")
-    add("")
-    add(f"- 平均供需偏差：**{b['mae_overall']} 台**（偏差 = 各区域 |当前机器人数 − 期望机器人数| 的均值）")
-    if b["mae_rebalance_on"] is not None and b["mae_rebalance_off"] is not None:
-        add(f"- 再平衡开启时段偏差 **{b['mae_rebalance_on']} 台**，关闭时段偏差 **{b['mae_rebalance_off']} 台**")
-    add("")
-
-    e = a["rebalance_effect"]
-    add("## 5. 再平衡效果结论")
-    add("")
-    if e:
-        add("| 指标 | 再平衡开 | 再平衡关 | 改善 |")
-        add("|---|---|---|---|")
-        add(f"| 平均等待 | {e['on']['avg_wait_s']}s | {e['off']['avg_wait_s']}s | {e['wait_improve_pct']:+.1f}% |")
-        add(f"| 平均响应 | {e['on']['avg_resp_s']}s | {e['off']['avg_resp_s']}s | {e['resp_improve_pct']:+.1f}% |")
+    if a.get("twin"):
+        tw = a["twin"]["kpi"]
+        pr = a.get("paired", {})
+        add("## 5. 策略对比（同一订单流配对）")
         add("")
-        add(f"**结论**：再平衡使平均响应时间缩短 **{e['resp_improve_pct']:.1f}%**——"
-            "空闲机器人自动流向高需求区域，验证了『样本数动态调整分布』的核心闭环。")
-    else:
-        add("样本不足：请分别在「开启再平衡」与「关闭再平衡」状态下各运行一段时间后再导出，"
-            "即可获得开/关效果对比。")
-    add("")
-
+        add("| 指标 | 实验组 | 对照组 | 差异 |")
+        add("|---|---|---|---|")
+        add(f"| 到门 P50 | {kp['to_gate_p50']}s | {tw['to_gate_p50']}s | {pr.get('to_gate_p50_delta_pct')}% |")
+        add(f"| 到门 P90 | {kp['to_gate_p90']}s | {tw['to_gate_p90']}s | - |")
+        add(f"| 等待 P50 | {kp['wait_p50']}s | {tw['wait_p50']}s | {pr.get('wait_p50_delta_pct')}% |")
+        add(f"| 利用率 | {round(kp['util'] * 100)}% | {round(tw['util'] * 100)}% | {pr.get('util_delta_pct')}pp |")
+        add(f"| 空驶 | {kp['deadhead_m']} m/单 | {tw['deadhead_m']} m/单 | - |")
+        add("")
+        add("**结论**：负值表示实验组更优。再平衡的价值主要体现在到门时长与等待时间；")
+        add("空驶里程是它的代价，需要和收益一起看。")
+        add("")
     add("## 6. 学习曲线（抽样）")
     add("")
-    add("| 时间 | Top4 命中 | 排序相关 τ |")
-    add("|---|---|---|")
+    add("| 时间 | Top4 命中 | τ | 门份额误差 |")
+    add("|---|---|---|---|")
     curve = ln["curve"]
     step = max(1, len(curve) // 12)
-    for p in curve[::step][:12]:
-        add(f"| 第{p['day']}天 {p['hour']} | {p['match']}/4 | {p['tau']} |")
+    for pt in curve[::step][:12]:
+        add(f"| 第{pt['day']}天 {pt['hour']} | {pt['match']}/4 | {pt['tau']} | {pt['gate_mae']} |")
     add("")
-    add("**说明**：随样本积累，命中数与 τ 应整体上升——这就是『根据样本数动态调整分布』的证据。")
+    add("**说明**：随样本积累，命中与 τ 应整体上升并保持；τ 的大幅跌落对应需求突变，随后恢复即自适应。")
     add("")
+    add("## 7. 复现")
+    add("")
+    add("```bash")
+    add("py -X utf8 -m sim.experiment --robots {} --loads {} --policies {},{} --seeds {}".format(
+        p["robots"], p["load"], p["policy"], (a.get("twin") or {}).get("policy", p["compare"]), p["seed"]))
+    add("```")
     return "\n".join(L)
 
 
-# ---------------- 导出入口 ----------------
-def export_zip(sim) -> bytes:
-    a = analyze(sim)
+# ---------------- 报告：HTML ----------------
+def _sparkline(points: list[float], color: str, width: int = 620, height: int = 150,
+               ymin: float = 0.0, ymax: float = 1.0) -> str:
+    if len(points) < 2:
+        return ""
+    xs = [i / (len(points) - 1) * (width - 20) + 10 for i in range(len(points))]
+    ys = [height - 12 - (v - ymin) / (ymax - ymin) * (height - 24) for v in points]
+    poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
+    return (f'<svg viewBox="0 0 {width} {height}" class="spark">'
+            f'<line x1="10" y1="{height - 12}" x2="{width - 10}" y2="{height - 12}" stroke="#e8e6dc"/>'
+            f'<polyline points="{poly}" fill="none" stroke="{color}" stroke-width="2"/></svg>')
+
+
+def render_html(a: dict) -> str:
+    rt, kp, ln, gt = a["runtime"], a["kpi"], a["learning"], a["gates"]
+    p = a["params"]
+    curve = ln["curve"]
+    tau_svg = _sparkline([c["tau"] for c in curve], "#d97757", ymin=-1.0, ymax=1.0)
+    mae_svg = _sparkline([c["gate_mae"] for c in curve], "#6a9bcc", ymin=0.0, ymax=0.5)
+    twin_rows = ""
+    if a.get("twin"):
+        tw = a["twin"]["kpi"]
+        pr = a.get("paired", {})
+        twin_rows = f"""
+        <h2>5. 策略对比（同一订单流配对）</h2>
+        <table><tr><th>指标</th><th>实验组</th><th>对照组</th><th>差异</th></tr>
+        <tr><td>到门 P50</td><td>{kp['to_gate_p50']}s</td><td>{tw['to_gate_p50']}s</td><td class="{'good' if (pr.get('to_gate_p50_delta_pct') or 0) <= 0 else 'bad'}">{pr.get('to_gate_p50_delta_pct')}%</td></tr>
+        <tr><td>等待 P50</td><td>{kp['wait_p50']}s</td><td>{tw['wait_p50']}s</td><td>{pr.get('wait_p50_delta_pct')}%</td></tr>
+        <tr><td>利用率</td><td>{round(kp['util'] * 100)}%</td><td>{round(tw['util'] * 100)}%</td><td>{pr.get('util_delta_pct')}pp</td></tr>
+        <tr><td>空驶</td><td>{kp['deadhead_m']} m/单</td><td>{tw['deadhead_m']} m/单</td><td>-</td></tr></table>"""
+    return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>调度沙盘 · 结论分析报告</title>
+<style>
+  body {{ background:#faf9f5; color:#141413; font-family: Georgia, "Microsoft YaHei", serif;
+         max-width: 860px; margin: 0 auto; padding: 48px 28px 80px; line-height: 1.7; }}
+  h1 {{ font-family: Arial, "Microsoft YaHei", sans-serif; font-size: 30px; letter-spacing: -.3px; }}
+  h2 {{ font-family: Arial, "Microsoft YaHei", sans-serif; font-size: 20px; margin-top: 40px; }}
+  .meta {{ color:#6b6a63; font-size: 14px; }}
+  .grid {{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 20px 0; }}
+  .card {{ background:#fff; border:1px solid #e8e6dc; border-radius:12px; padding:16px 18px; }}
+  .card .v {{ font-family: Arial, sans-serif; font-size: 26px; font-weight:600; }}
+  .card .l {{ color:#6b6a63; font-size: 13px; }}
+  table {{ width:100%; border-collapse: collapse; margin: 12px 0 24px; font-size: 14px; }}
+  th, td {{ text-align:left; padding: 8px 10px; border-bottom: 1px solid #e8e6dc; }}
+  th {{ color:#6b6a63; font-weight:600; font-family: Arial, sans-serif; }}
+  .good {{ color:#3f7d4e; }} .bad {{ color:#b3402c; }}
+  .spark {{ width:100%; height:auto; margin: 8px 0 20px; }}
+  .note {{ color:#6b6a63; font-size: 14px; }}
+  code {{ background:#f0eee6; padding:1px 5px; border-radius:4px; }}
+</style></head><body>
+<h1>小区配送机器人调度沙盘 · 结论分析报告</h1>
+<div class="meta">自动生成于 {a['generated_at']} · 数据来自完整仿真历史</div>
+
+<h2>1. 实验设计</h2>
+<p>规模 <b>N = {p['robots']}</b> 台 · 目标负载率 <b>ρ = {p['load']}</b> ·
+场景 <b>{C.SCENARIOS.get(p['scenario'], p['scenario'])}</b> ·
+策略 <b>{C.POLICIES.get(p['policy'], p['policy'])}</b>{(' vs ' + str(C.POLICIES.get(a.get('twin', {}).get('policy', ''), ''))) if a.get('twin') else ''} ·
+种子 {p['seed']} · 时长 {rt['sim_hours']} 小时</p>
+
+<h2>2. 运行概况</h2>
+<div class="grid">
+  <div class="card"><div class="l">到门时长 P50</div><div class="v">{kp['to_gate_p50']}s</div></div>
+  <div class="card"><div class="l">到门时长 P90</div><div class="v">{kp['to_gate_p90']}s</div></div>
+  <div class="card"><div class="l">订单 / 完成</div><div class="v">{rt['created']} / {rt['completed']}</div></div>
+  <div class="card"><div class="l">机器人利用率</div><div class="v">{round((kp['util'] or 0) * 100)}%</div></div>
+</div>
+<p>平均等待 {kp['wait_p50']}s · 平均响应 {kp['resp_p50']}s · 空驶 {kp['deadhead_m']} m/单
+（其中调度移动 {kp['reposition_m']} m/单）</p>
+
+<h2>3. 需求学习</h2>
+<p>真实热门楼：<b>{'、'.join(map(str, ln['true_top4']))} 号楼</b> ·
+系统识别：<b>{'、'.join(map(str, ln['learned_top4']))} 号楼</b> ·
+命中 <b>{ln['top4_match']}/4</b> · τ = <b>{ln['kendall_tau']}</b>
+{('· 突变后 ' + str(int(ln['adaptation_min'])) + ' 分钟恢复识别') if ln.get('adaptation_min') is not None else ''}</p>
+<h3>学习曲线（τ 与门份额误差）</h3>
+{tau_svg}{mae_svg}
+
+<h2>4. 大门待命分布</h2>
+<table><tr><th>大门</th><th>预测份额</th><th>真值份额</th></tr>
+{''.join(f'<tr><td>{g} 门</td><td>{gt["predicted"][g]*100:.1f}%</td><td>{gt["expected"][g]*100:.1f}%</td></tr>' for g in sorted(gt['predicted'], key=gt['predicted'].get, reverse=True))}
+</table>
+<p class="note">待命分布偏差（|当前-目标| 均值）：{a['staging']['gate_supply_demand_mae']} 台</p>
+
+{twin_rows}
+
+<h2>{6 if a.get('twin') else 5}. 复现</h2>
+<p><code>py -X utf8 -m sim.experiment --robots {p['robots']} --loads {p['load']} --policies {p['policy']},{p['compare']} --seeds {p['seed']}</code></p>
+</body></html>"""
+
+
+# ---------------- 导出 ----------------
+def export_zip(sim, twin=None) -> bytes:
+    a = analyze(sim, twin)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("orders.csv", "\ufeff" + _orders_csv(sim.orders_log))
         zf.writestr("metrics.csv", "\ufeff" + _metrics_csv(sim.metrics_log))
-        zf.writestr("analysis.json", json.dumps(a, ensure_ascii=False, indent=2))
+        zf.writestr("analysis.json", json.dumps(a, ensure_ascii=False, indent=2, default=str))
         zf.writestr("结论分析.md", render_md(a))
+        zf.writestr("report.html", render_html(a))
     return buf.getvalue()
