@@ -899,8 +899,8 @@ function updatePanels(snap) {
   if (twin) {
     const a = kc.to_gate_p50, b = twin.kpi.to_gate_p50;
     if (a && b) {
-      const diff = (b - a) / b * 100;
-      rows.push(`配对对比：到门 P50 <b>${fmtDur(a)}</b> vs <b>${fmtDur(b)}</b>（${diff <= 0 ? "改善" : "变差"} ${Math.abs(diff).toFixed(0)}%）。`);
+      const diff = (b - a) / b * 100;   // 正值 = 实验组更快（改善）
+      rows.push(`配对对比：到门 P50 <b>${fmtDur(a)}</b> vs <b>${fmtDur(b)}</b>（${diff >= 0 ? "改善" : "变差"} ${Math.abs(diff).toFixed(0)}%）。`);
     }
   }
   rows.push(`累计空驶 <b>${fmt(kc.deadhead_m)} m/单</b>，其中调度 ${fmt(kc.reposition_m)} m/单。`);
@@ -962,7 +962,7 @@ function renderBatch(result) {
   $("expResults").innerHTML = `
     <div id="batchChart" style="height:240px"></div>
     <table class="table" style="margin-top:6px">
-      <tr><th>策略</th><th>到门 P50（95% CI）</th><th>P90</th><th>等待 P50</th><th>占用率</th><th>空驶/单</th><th>对基线改善</th></tr>
+      <tr><th>策略</th><th>到门 P50（95% CI）</th><th>P90</th><th>等待 P50</th><th>占用率</th><th>空驶/单</th><th>对基线改善（正值=更优）</th></tr>
       ${rows.map(r => {
         const pv = (r.paired_vs_off || {}).to_gate_p50;
         return `<tr>
@@ -972,7 +972,7 @@ function renderBatch(result) {
           <td class="num">${r.mean.wait_p50}s</td>
           <td class="num">${Math.round(r.mean.util * 100)}%</td>
           <td class="num">${r.mean.deadhead_m} m</td>
-          <td class="num ${pv && pv.mean_pct < 0 ? "good" : ""}">${pv != null ? pv.mean_pct + "%" : "—"}</td>
+          <td class="num ${pv && pv.mean_pct > 0 ? "good" : pv && pv.mean_pct < 0 ? "bad" : ""}">${pv != null ? pv.mean_pct + "%" : "—"}</td>
         </tr>`;
       }).join("")}
     </table>
@@ -1077,9 +1077,11 @@ async function loadReport() {
     // 对比表
     if (a.twin) {
       const tw = a.twin.kpi;
+      const imp = (k.to_gate_p50 && tw.to_gate_p50)
+        ? (tw.to_gate_p50 - k.to_gate_p50) / tw.to_gate_p50 * 100 : null;
       $("reportTable").innerHTML = `<table class="table">
-        <tr><th>指标</th><th>实验组 A</th><th>对照组 B</th><th>差异</th></tr>
-        <tr><td>到门 P50</td><td class="num">${fmt(k.to_gate_p50, 1)}s</td><td class="num">${fmt(tw.to_gate_p50, 1)}s</td><td class="num">${k.to_gate_p50 ? ((tw.to_gate_p50 - k.to_gate_p50) / tw.to_gate_p50 * 100).toFixed(0) + "%" : "—"}</td></tr>
+        <tr><th>指标</th><th>实验组 A</th><th>对照组 B</th><th>改善（正值=更优）</th></tr>
+        <tr><td>到门 P50</td><td class="num">${fmt(k.to_gate_p50, 1)}s</td><td class="num">${fmt(tw.to_gate_p50, 1)}s</td><td class="num ${imp !== null && imp >= 0 ? "good" : "bad"}">${imp !== null ? (imp >= 0 ? "+" : "") + imp.toFixed(0) + "%" : "—"}</td></tr>
         <tr><td>到门 P90</td><td class="num">${fmt(k.to_gate_p90, 1)}s</td><td class="num">${fmt(tw.to_gate_p90, 1)}s</td><td class="num">—</td></tr>
         <tr><td>等待 P50</td><td class="num">${fmt(k.wait_p50, 1)}s</td><td class="num">${fmt(tw.wait_p50, 1)}s</td><td class="num">—</td></tr>
         <tr><td>占用率</td><td class="num">${Math.round(k.util * 100)}%</td><td class="num">${Math.round(tw.util * 100)}%</td><td class="num">—</td></tr>

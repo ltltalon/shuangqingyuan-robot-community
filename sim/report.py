@@ -188,12 +188,13 @@ def analyze(sim, twin=None) -> dict:
     if twin is not None:
         out["twin"] = dict(policy=twin.params.policy, kpi=twin.kpi(exclude_warmup=True))
         a, b = out["kpi"], out["twin"]["kpi"]
+        # 统一口径：改善 = (对照组 − 实验组) / 对照组，正值表示实验组更优
         if a.get("to_gate_p50") and b.get("to_gate_p50"):
             out["paired"] = dict(
                 to_gate_p50_delta_pct=round((b["to_gate_p50"] - a["to_gate_p50"])
                                             / b["to_gate_p50"] * 100, 1),
                 wait_p50_delta_pct=round((b["wait_p50"] - a["wait_p50"])
-                                         / a["wait_p50"] * 100, 1) if a.get("wait_p50") else None,
+                                         / b["wait_p50"] * 100, 1) if b.get("wait_p50") else None,
                 util_delta_pct=round((b["util"] - a["util"]) * 100, 1),
             )
     return out
@@ -257,16 +258,16 @@ def render_md(a: dict) -> str:
         pr = a.get("paired", {})
         add("## 5. 策略对比（同一订单流配对）")
         add("")
-        add("| 指标 | 实验组 | 对照组 | 差异 |")
+        add("| 指标 | 实验组 | 对照组 | 改善（正值=更优） |")
         add("|---|---|---|---|")
         add(f"| 到门 P50 | {kp['to_gate_p50']}s | {tw['to_gate_p50']}s | {pr.get('to_gate_p50_delta_pct')}% |")
         add(f"| 到门 P90 | {kp['to_gate_p90']}s | {tw['to_gate_p90']}s | - |")
         add(f"| 等待 P50 | {kp['wait_p50']}s | {tw['wait_p50']}s | {pr.get('wait_p50_delta_pct')}% |")
-        add(f"| 利用率 | {round(kp['util'] * 100)}% | {round(tw['util'] * 100)}% | {pr.get('util_delta_pct')}pp |")
+        add(f"| 占用率 | {round(kp['util'] * 100)}% | {round(tw['util'] * 100)}% | {pr.get('util_delta_pct')}pp |")
         add(f"| 空驶 | {kp['deadhead_m']} m/单 | {tw['deadhead_m']} m/单 | - |")
         add("")
-        add("**结论**：负值表示实验组更优。再平衡的价值主要体现在到门时长与等待时间；")
-        add("空驶里程是它的代价，需要和收益一起看。")
+        add("**结论**：正值表示实验组更优（相对对照组改善），负值表示更差；")
+        add("空驶里程是再平衡的代价，需要和收益一起看。")
         add("")
     add("## 6. 学习曲线（抽样）")
     add("")
@@ -313,10 +314,10 @@ def render_html(a: dict) -> str:
         pr = a.get("paired", {})
         twin_rows = f"""
         <h2>5. 策略对比（同一订单流配对）</h2>
-        <table><tr><th>指标</th><th>实验组</th><th>对照组</th><th>差异</th></tr>
-        <tr><td>到门 P50</td><td>{kp['to_gate_p50']}s</td><td>{tw['to_gate_p50']}s</td><td class="{'good' if (pr.get('to_gate_p50_delta_pct') or 0) <= 0 else 'bad'}">{pr.get('to_gate_p50_delta_pct')}%</td></tr>
+        <table><tr><th>指标</th><th>实验组</th><th>对照组</th><th>改善（正值=更优）</th></tr>
+        <tr><td>到门 P50</td><td>{kp['to_gate_p50']}s</td><td>{tw['to_gate_p50']}s</td><td class="{'good' if (pr.get('to_gate_p50_delta_pct') or 0) >= 0 else 'bad'}">{pr.get('to_gate_p50_delta_pct')}%</td></tr>
         <tr><td>等待 P50</td><td>{kp['wait_p50']}s</td><td>{tw['wait_p50']}s</td><td>{pr.get('wait_p50_delta_pct')}%</td></tr>
-        <tr><td>利用率</td><td>{round(kp['util'] * 100)}%</td><td>{round(tw['util'] * 100)}%</td><td>{pr.get('util_delta_pct')}pp</td></tr>
+        <tr><td>占用率</td><td>{round(kp['util'] * 100)}%</td><td>{round(tw['util'] * 100)}%</td><td>{pr.get('util_delta_pct')}pp</td></tr>
         <tr><td>空驶</td><td>{kp['deadhead_m']} m/单</td><td>{tw['deadhead_m']} m/单</td><td>-</td></tr></table>"""
     return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <title>调度沙盘 · 结论分析报告</title>
