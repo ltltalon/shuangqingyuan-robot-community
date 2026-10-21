@@ -9,6 +9,7 @@
   `Get-NetTCPConnection -LocalPort 8000 -State Listen | % { Stop-Process -Id $_.OwningProcess -Force }`
 - 无头自检：`py -X utf8 -m sim.sim`；回归：`py -X utf8 tests\ws_smoke.py`（普通脚本非 pytest，自己加 sys.path，无需先启动服务）。
 - 批量实验：`py -X utf8 -m sim.experiment --policies off,gate --seeds 1,2,3`（ProcessPool，Windows 必须经 `__main__` 保护，现有实现已满足）。
+- macOS/Linux：没有 `py`，用项目内 `.venv`（已 gitignore）：`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`，上面命令里的 `py` 换成 `.venv/bin/python`；8000 被别的进程占用时（先 `lsof -nP -iTCP:8000 -sTCP:LISTEN` 看清是谁，别误杀）用 `.venv/bin/python -X utf8 -c "from sim.server import main; main(8002)"`。
 - 无 lint/typecheck/CI。前端 JS 检查：**UTF-8** 读取（`Get-Content -Raw -Encoding UTF8`）提取内联 `<script>` 后 `node --check`；GBK 读取会造成假语法错误。
 
 ## 架构
@@ -30,6 +31,8 @@
 - 前端资源在 `web/vendor/`（ECharts 5.5 + Poppins/Lora 字体，均已提交），通过 `/vendor` 提供，要求离线可用；不要换运行时 CDN。Bootstrap 已移除，勿再引入。
 - 布局是三栏正常文档流（左 KPI / 中地图 / 右控制），**用户明确拒绝悬浮面板遮挡地图**。视觉风格为 Anthropic 品牌配色（象牙 `#faf9f5`、墨 `#141413`、橙 `#d97757`、蓝 `#6a9bcc`、绿 `#788c5d`）+ Poppins/Lora。
 - 图表在隐藏标签页初始化时宽度为 0，切页后必须 `chart.resize()`（现有切换逻辑已处理）。
+- `requirements.txt` 必须含 `websockets`：缺失时 uvicorn 对 `/ws` 返回 404、页面一直断线，而 `ws_smoke` 用 TestClient 测不出来——改依赖后要用真实浏览器连一次。
+- 地图画布由 `ResizeObserver` 跟随 `#stage` 尺寸重算，并按 `devicePixelRatio` 做 `setTransform`；机器人方阵打散后的位置存在 `S.robotPos`，绘制与悬停命中共用，别各算各的。
 
 ## 工作流
 - 每批改动先验证（`ws_smoke` + 端点检查 + `node --check`），再作为新的本地 commit 提交；无 remote。
