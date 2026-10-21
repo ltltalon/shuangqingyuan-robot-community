@@ -1,3 +1,4 @@
 fastapi
 uvicorn
+websockets  # uvicorn 的 WebSocket 实现；缺失时 /ws 握手返回 404，页面一直显示断线
 httpx  # 仅测试用（tests/ws_smoke.py）
