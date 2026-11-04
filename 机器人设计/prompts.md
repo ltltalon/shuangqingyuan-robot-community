@@ -16,9 +16,12 @@
 | 6 | `images/06_patrol_scene.png` | SQY-P1 巡检安防款 | 夜间消防通道场景 | 一次通过 |
 | 7 | `images/07_care_hero.png` | SQY-C1 适老关怀款 | 产品主视图 | 一次通过（抽屉实际约 380–530 mm，说明书参数已按图修正） |
 | 8 | `images/08_care_states.png` | SQY-C1 适老关怀款 | 四种工作状态 | 一次通过 |
-| 9 | `images/09_care_scene.png` | SQY-C1 适老关怀款 | 户门口送药场景 | 一次通过 |
+| 9 | `images/09_care_scene.png` | SQY-C1 适老关怀款（v0.2 改为随行关怀款） | 户门口送药场景 | 一次通过 |
+| 10 | `images/10_clean_hero.png` | SQY-S1 社区清扫款（v0.2 新增） | 产品主视图 | 一次通过（机身偏长，参数按图取 L = 860 mm） |
+| 11 | `images/11_clean_states.png` | SQY-S1 社区清扫款 | 四种工作状态 | 一次通过 |
+| 12 | `images/12_clean_scene.png` | SQY-S1 社区清扫款 | 红砖步道扫落叶场景 | 一次通过 |
 
-合计 **9 张**（上限 15 张，无重试）。所有图片尺寸 1536 × 1024 PNG。
+合计 **12 张**（上限 15 张，无重试）。所有图片尺寸 1536 × 1024 PNG。
 
 ## 提示词原文
 
@@ -74,4 +77,28 @@ Generate a new image: a product STATE SHEET of the exact same care robot from th
 
 ```
 Generate a new image: the exact same care robot (identical design to the previous images) in the narrow corridor of an older Chinese residential building, parked beside an open apartment front door; an elderly Chinese woman with grey hair sitting in a wheelchair in the doorway is taking a small pill box from the robot's half-open drawer; the robot's LED ring glows warm yellow and the screen shows the yellow pill and clock pictograms. The corridor has worn terrazzo floor, pale green painted lower walls, a metal security door, and a red fire-hose cabinet on the wall that is left completely unobstructed by the robot. Warm, gentle, respectful mood, natural window light, realistic documentary photography, eye-level camera about 1.1 m high. No text, no readable signs, no logos. Landscape 3:2.
+```
+
+---
+
+## 第二轮（2026-11-04）：按问卷结果新增「社区清扫款」
+
+问卷中「公共清洁」与「物品配送」并列第一（双清苑权重 60% 时均为 92.7%），因此新增清扫款。设计回应问卷对清洁机器人的三大顾虑：地面残留污水打滑、清洁不到位需人工补做、作业噪声影响休息。
+
+### #10 · 社区清扫款 · 产品主视图（新对话）
+
+```
+Photorealistic industrial-design product render of an ORIGINAL residential-community cleaning robot (no logos, no brand names, no text anywhere). It belongs to the same product family as a capsule-shaped community delivery robot: rounded upright column body with large corner radii, a slightly tilted rounded head display, a thin 360-degree LED light ring under the head, chunky chassis with four large soft rubber tires and visible independent suspension. Differences for cleaning duty: matte warm-white shell with calm sky-blue (#6a9bcc) accent panels; lower and longer stance: 560 mm wide, 720 mm long, 980 mm tall; at the front, two rotating disc side brushes at the lower corners and a wide roller-brush intake under a soft black bumper; at the rear underside a curved rubber squeegee with suction slot that leaves the floor dry; on the upper rear body a sealed waste bin with a smooth hinged lid and a small odor-filter grille; a side panel with a recessed handle for staff; the head display shows a blue sparkle pictogram; the LED ring glows blue. 3/4 front view, seamless warm ivory studio background (#faf9f5), soft contact shadow, premium consumer product photography, crisp detail, landscape 3:2.
+```
+
+### #11 · 社区清扫款 · 状态图（同一对话，接 #10）
+
+```
+Generate a new image: a product STATE SHEET of the exact same cleaning robot from the previous image (identical shape, proportions, warm-white and sky-blue colors, head display, LED ring, front side brushes and roller brush, rear sealed waste bin with lid, wheels and suspension). Show four identical copies standing evenly spaced in one row, straight front view, on the same seamless warm ivory background, same soft studio lighting. Each copy shows a different working state through the head screen, the LED ring and small physical changes: (1) Cleaning: LED ring blue, screen shows the blue sparkle pictogram, side brushes lowered and spinning with slight motion blur. (2) Person nearby, paused to give way: LED ring amber, screen shows an amber pause pictogram (two vertical bars), side brushes raised and stopped. (3) Night quiet mode: LED ring dim soft white, screen shows a white crescent-moon pictogram, brushes raised, the robot looks calm and dim. (4) Docked: LED ring cyan, the robot parked against a compact matching base station that empties its waste bin, screen shows a cyan battery pictogram with a lightning bolt. No text, no letters, no numbers, no labels anywhere. Wide landscape 3:2.
+```
+
+### #12 · 社区清扫款 · 场景图（同一对话，接 #11）
+
+```
+Generate a new image: the exact same cleaning robot (identical design to the previous images, LED ring glowing blue, screen showing the blue sparkle pictogram, side brushes lowered and spinning) sweeping fallen autumn leaves along a red-brick pedestrian path inside an older Chinese residential community on a quiet mid-morning: six-storey red-brick apartment blocks, mature trees, a few parked bicycles at the side; behind the robot a clearly visible clean, completely dry swept strip of brick, in front of it scattered leaves; an elderly resident walking past at a comfortable distance on the cleaned side. Soft morning sunlight, realistic documentary photography, eye-level camera about 1.2 m high, the robot sharp and occupying about one third of the frame. No text, no readable signs, no logos, no puddles. Landscape 3:2.
 ```
