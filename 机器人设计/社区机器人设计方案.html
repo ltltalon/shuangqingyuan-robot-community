@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>社区服务机器人家族 · 问卷修订版</title>
+<title>社区服务机器人家族</title>
 <style>
   @font-face { font-family: "Poppins"; src: url("../web/vendor/fonts/poppins-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Poppins"; src: url("../web/vendor/fonts/poppins-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
@@ -14,7 +14,7 @@
     --ink: #141413; --ink-2: #3d3d3a; --muted: #85827a;
     --orange: #d97757; --orange-ink: #a4502f; --orange-soft: #f6e5df;
     --sky: #6a9bcc; --sky-ink: #3d6a96; --sky-soft: #e6eef6;
-    --slate: #3b4a5c; --slate-soft: #e7ebf0; --sage: #788c5d; --sage-ink: #536340; --sage-soft: #edf1e6;
+    --slate: #3b4a5c; --sage: #788c5d; --sage-ink: #536340; --sage-soft: #edf1e6;
     --st-green: #4fb36a; --st-blue: #3f8fe8; --st-amber: #f0a72c; --st-orange: #ef7a3c;
     --st-yellow: #f4c74a; --st-white: #ecebe4; --st-cyan: #35c6c9; --st-red: #e0453a;
     --sans: "Poppins", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
@@ -31,29 +31,31 @@
   .muted { color: var(--muted); }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px 80px; }
 
-  /* 顶部导航 */
   nav.top { position: sticky; top: 0; z-index: 10; background: rgba(250,249,245,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-  nav.top .in { max-width: 1180px; margin: 0 auto; padding: 10px 28px; display: flex; align-items: center; gap: 18px; overflow-x: auto; }
-  nav.top b { white-space: nowrap; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  nav.top .in { max-width: 1180px; margin: 0 auto; padding: 10px 28px; display: flex; align-items: center; gap: 14px; overflow-x: auto; }
+  nav.top b { white-space: nowrap; font-size: 13px; display: flex; align-items: center; gap: 8px; margin-right: 6px; }
   nav.top svg { width: 22px; height: 22px; flex: none; }
   nav.top a { white-space: nowrap; text-decoration: none; color: var(--ink-2); font-size: 12.5px; padding: 4px 10px; border-radius: 999px; }
   nav.top a:hover { background: var(--surface-2); }
 
-  /* 区块标题 */
   section { padding-top: 56px; scroll-margin-top: 52px; }
-  .sec-hd { display: flex; align-items: baseline; gap: 12px; padding-bottom: 10px; margin-bottom: 20px; border-bottom: 2px solid var(--ink); }
+  .sec-hd { display: flex; align-items: baseline; gap: 12px; padding-bottom: 10px; margin-bottom: 18px; border-bottom: 2px solid var(--ink); }
   .sec-hd .no { color: var(--orange); font-weight: 600; font-size: 13px; letter-spacing: 1px; }
   .sec-hd h2 { font-size: 23px; font-weight: 600; }
   .sec-hd .en { margin-left: auto; font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 13px; }
-  h3 { font-size: 15px; font-weight: 600; margin: 26px 0 12px; display: flex; align-items: center; gap: 8px; }
-  h3 .q { font-size: 11px; font-weight: 500; color: var(--muted); padding: 1px 8px; border-radius: 999px; background: var(--surface-2); }
+  .lede { font-size: 13.5px; color: var(--ink-2); margin-bottom: 14px; }
+  h3 { font-size: 15px; font-weight: 600; margin: 24px 0 12px; }
   .takeaway { margin-top: 12px; padding: 10px 14px; border-left: 3px solid var(--orange); background: var(--paper); border-radius: 0 10px 10px 0; font-size: 13px; color: var(--ink-2); }
   .takeaway b { color: var(--ink); }
+  .note { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 10px; background: var(--sky-soft); color: #2d4f70; font-size: 13px; margin-bottom: 16px; }
+  .note svg { width: 16px; height: 16px; flex: none; margin-top: 3px; }
 
-  /* 卡片 */
   .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .shot { display: block; width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+  .chip b { color: var(--ink); }
+  .code { font-size: 11px; font-weight: 600; letter-spacing: .8px; padding: 2px 8px; border-radius: 6px; color: #fff; white-space: nowrap; }
+  .new { display: inline-flex; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--sky); color: #fff; }
 
   /* 封面 */
   .cover { padding: 48px 0 0; }
@@ -69,55 +71,24 @@
   .fam .meter i { display: block; height: 100%; border-radius: 3px; }
   .fam .row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
   .fam .row b { color: var(--ink); font-weight: 600; }
-  .tier { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-  .tier.t1 { background: var(--ink); color: #fff; }
-  .tier.t2 { background: var(--slate-soft); color: var(--slate); }
-  .tier.t3 { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-2); }
-  .tier.new { background: var(--sky); color: #fff; }
-  .code { font-size: 11px; font-weight: 600; letter-spacing: .8px; padding: 2px 8px; border-radius: 6px; color: #fff; white-space: nowrap; }
-  .sample { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 11px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
-  .chip b { color: var(--ink); }
+  .sources { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 
-  /* 柱状图 */
-  .bars { display: flex; flex-direction: column; gap: 9px; padding: 16px 18px; }
-  .bar { display: grid; grid-template-columns: 116px 1fr 54px 92px 52px; align-items: center; gap: 10px; font-size: 13px; }
-  .bar .n { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .bar .track { height: 14px; border-radius: 7px; background: var(--surface-2); overflow: hidden; }
-  .bar .track i { display: block; height: 100%; border-radius: 7px; }
-  .bar .v { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .bar .who { font-size: 11px; font-weight: 600; }
-  .raw { font-size: 11.5px; color: var(--muted); padding: 0 18px 14px; }
-
-  /* 热力图 */
-  .heat { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 12.5px; padding: 8px 10px 4px; }
-  .heat th { font-weight: 500; color: var(--muted); font-size: 12px; padding: 4px; text-align: center; }
-  .heat th.l { text-align: left; color: var(--ink); font-weight: 500; white-space: nowrap; width: 150px; }
-  .heat td { text-align: center; border-radius: 8px; padding: 9px 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
-
-  /* 顾虑 → 回应 */
-  .pairs { display: flex; flex-direction: column; }
-  .pair { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
-  .pair:last-child { border-bottom: 0; }
-  .pair .c { display: grid; grid-template-columns: 1fr 48px; gap: 4px 10px; align-items: center; font-size: 13px; }
-  .pair .c .track { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
-  .pair .c .track i { display: block; height: 100%; background: var(--st-red); opacity: .55; border-radius: 3px; }
-  .pair .c b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
-  .pair .arrow { color: var(--muted); text-align: center; }
-  .pair .r { font-size: 13px; color: var(--ink); background: var(--sage-soft); border-radius: 8px; padding: 6px 10px; }
-  .pair .r small { display: block; color: var(--sage-ink); font-size: 11px; font-weight: 600; }
-
-  /* 大数字 */
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .stat { padding: 14px 16px; box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
-  .stat .v { font-size: 26px; font-weight: 600; letter-spacing: -.6px; font-variant-numeric: tabular-nums; }
-  .stat .v small { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 2px; letter-spacing: 0; }
-  .stat .l { font-size: 12.5px; color: var(--ink-2); }
-  .stat .d { font-size: 11.5px; color: var(--sage-ink); font-weight: 600; margin-top: 2px; }
+  /* 原则对照表 */
+  table.rules { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.rules th, table.rules td { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  table.rules thead th { background: var(--surface-2); color: var(--muted); font-weight: 500; font-size: 12px; }
+  table.rules tr:last-child td { border-bottom: 0; }
+  table.rules td.k { width: 34px; color: var(--orange); font-weight: 600; font-variant-numeric: tabular-nums; }
+  table.rules td.p { font-weight: 600; }
+  table.rules td.e { color: var(--muted); font-size: 12px; }
+  table.rules td.e b { color: var(--orange-ink); font-weight: 600; }
+  table.rules td.t .code { margin-right: 4px; }
+  table.rules td.t span.part { font-size: 12px; color: var(--ink-2); }
 
   /* 机型 */
-  .model-hd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; margin-bottom: 18px; border-bottom: 2px solid var(--ink); }
+  .model-hd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; margin-bottom: 16px; border-bottom: 2px solid var(--ink); }
   .model-hd h2 { font-size: 23px; font-weight: 600; }
+  .model-hd .no { color: var(--orange); font-weight: 600; font-size: 13px; letter-spacing: 1px; margin-right: 2px; }
   .model-hd .need { margin-left: auto; font-size: 12px; color: var(--muted); }
   .model-hd .need b { color: var(--ink); font-size: 18px; }
   .intro { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -127,17 +98,21 @@
   .kpi .l { font-size: 11.5px; color: var(--muted); }
   .kpi .v { font-size: 19px; font-weight: 600; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
   .kpi .v small { font-size: 11.5px; font-weight: 400; color: var(--muted); margin-left: 2px; }
-  .why { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-  .why div { display: grid; grid-template-columns: 62px 1fr; gap: 8px; align-items: baseline; font-size: 13px; }
-  .why .p { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--orange-ink); text-align: right; }
-  .why .p.cut { color: var(--muted); text-decoration: line-through; }
+  .kpi-note { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
 
-  .anno { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(220px, 1fr); gap: 16px; align-items: start; margin-top: 18px; }
+  .funcs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .func { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .func .n { display: inline-flex; width: 22px; height: 22px; border-radius: 7px; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+  .func b { display: block; font-size: 13.5px; }
+  .func span { display: block; font-size: 12px; color: var(--ink-2); margin-top: 2px; line-height: 1.5; }
+
+  .anno { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(220px, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
   .pinfig { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #f6f4ee; }
   .pinfig img { display: block; width: 100%; }
   .pin { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff;
          font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 2px 6px rgba(0,0,0,.25); }
-  ol.parts { margin: 0; padding: 0; list-style: none; counter-reset: p; display: flex; flex-direction: column; gap: 2px; }
+  .parts-hd { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  ol.parts { margin: 0; padding: 0; list-style: none; counter-reset: p; display: flex; flex-direction: column; }
   ol.parts li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
   ol.parts li:last-child { border-bottom: 0; }
   ol.parts li::before { counter-increment: p; content: counter(p); flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
@@ -153,16 +128,36 @@
   .checks .chip.warn { background: var(--orange-soft); border-color: #ecc8ba; color: #6e3a24; }
   .checks .chip.ok { background: var(--sage-soft); border-color: #cfd8bf; color: var(--sage-ink); }
 
-  .label-row { display: flex; align-items: center; justify-content: space-between; margin: 22px 0 10px; }
-  .label-row h3 { margin: 0; }
+  /* 简版机型 */
+  .minis { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .mini img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: #f3f1ea; }
+  .mini .bd { padding: 14px 16px; }
+  .mini .hd { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; }
+  .mini .hd .need { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .mini .hd .need b { color: var(--ink); }
+  .mini .role { font-size: 13.5px; margin: 8px 0 8px; }
+  .mini ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .mini li { font-size: 12.5px; color: var(--ink-2); padding-left: 14px; position: relative; }
+  .mini li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+  .mini .sts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .mini .sts span { display: inline-flex; align-items: center; gap: 6px; }
+  .mini .sts .dot { width: 9px; height: 9px; }
 
-  /* 排班甘特 */
+  /* 共用接口 */
+  .ifaces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .iface { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .iface svg { width: 54px; height: 54px; display: block; margin-bottom: 8px; }
+  .iface b { display: block; font-size: 13.5px; }
+  .iface span { display: block; font-size: 12px; color: var(--ink-2); line-height: 1.5; margin-top: 3px; }
+  .iface .who { margin-top: 8px; display: flex; gap: 4px; flex-wrap: wrap; }
+
+  /* 排班 */
   .gantt { padding: 16px 18px 12px; }
   .g-row { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 13px; }
   .g-track { position: relative; height: 26px; border-radius: 7px; background: var(--surface-2); overflow: hidden; }
   .g-band { position: absolute; top: 0; bottom: 0; background: rgba(224,69,58,.07); }
   .g-blk { position: absolute; top: 4px; bottom: 4px; border-radius: 5px; color: #fff; font-size: 10.5px; font-weight: 600; display: flex; align-items: center; padding: 0 6px; white-space: nowrap; overflow: hidden; }
-  .g-blk.soft { opacity: .55; }
+  .g-blk.soft { opacity: .5; }
   .g-axis { display: grid; grid-template-columns: 104px 1fr; gap: 12px; font-size: 10.5px; color: var(--muted); }
   .g-axis .ticks { position: relative; height: 14px; }
   .g-axis .ticks span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
@@ -181,9 +176,10 @@
   table.spec thead th { background: var(--surface-2); color: var(--muted); font-weight: 500; font-size: 12px; }
   table.spec tbody th { font-weight: 500; color: var(--ink-2); background: #fcfbf8; white-space: nowrap; }
   table.spec tr:last-child th, table.spec tr:last-child td { border-bottom: 0; }
-  .tbl { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; overflow-x: auto; }
+  .tbl { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; overflow-x: auto; background: var(--paper); }
+  .foot { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
-  details { margin-top: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+  details { margin-top: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
   details summary { cursor: pointer; padding: 12px 16px; font-weight: 600; font-size: 13.5px; }
   details .in { padding: 0 16px 14px; font-size: 13px; color: var(--ink-2); }
   details ul { margin: 0; padding-left: 18px; }
@@ -191,102 +187,78 @@
   footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 
   @media (max-width: 1000px) {
-    .family { grid-template-columns: 1fr 1fr; }
-    .grid2, .intro, .anno { grid-template-columns: 1fr; }
-    .stats, .lights { grid-template-columns: 1fr 1fr; }
+    .family, .funcs { grid-template-columns: 1fr 1fr; }
+    .intro, .anno, .minis { grid-template-columns: 1fr; }
+    .ifaces { grid-template-columns: repeat(3, 1fr); }
+    .lights { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 620px) {
     .wrap { padding: 0 16px 60px; }
-    .family, .stats, .lights { grid-template-columns: 1fr; }
+    .family, .funcs, .lights, .ifaces { grid-template-columns: 1fr; }
     .states { grid-template-columns: 1fr 1fr; }
-    .bar { grid-template-columns: 90px 1fr 48px; }
-    .bar .who { display: none; }
-    .pair { grid-template-columns: 1fr; }
-    .pair .arrow { display: none; }
+    table.rules td.e { display: none; }
     .cover h1 { font-size: 28px; }
   }
-  @media print { nav.top { display: none; } section { break-inside: avoid-page; } }
+  @media print { nav.top { display: none; } }
 </style>
 </head>
 <body>
 <nav class="top"><div class="in">
   <b><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="#d97757"/><path d="M6 16.5h4.5a2.5 2.5 0 0 0 2.5-2.5v-4a2.5 2.5 0 0 1 2.5-2.5H18" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="6" cy="16.5" r="1.9" fill="#fff"/><circle cx="18" cy="7.5" r="1.9" fill="#fff"/></svg>社区服务机器人家族</b>
-  <a href="#survey">问卷结论</a><a href="#d1">配送</a><a href="#s1">清扫</a><a href="#p1">巡查</a><a href="#c1">随行关怀</a>
-  <a href="#schedule">排班</a><a href="#lights">灯语</a><a href="#specs">规格</a><a href="#appendix">附录</a>
+  <a href="#rules">设计原则</a><a href="#d1">配送</a><a href="#s1">清扫</a><a href="#others">巡查 · 随行</a>
+  <a href="#ifaces">共用接口</a><a href="#schedule">排班</a><a href="#lights">灯语</a><a href="#specs">规格</a><a href="#appendix">附录</a>
 </div></nav>
 
 <div class="wrap">
 <!-- ================= 封面 ================= -->
 <header class="cover" id="top">
-  <div class="eyebrow">双清苑社区 · 服务机器人家族 · v0.2 问卷修订版 · 2026-11-04</div>
-  <h1>先配送与清扫，再巡查与随行</h1>
-  <p class="sub">按 26 份问卷调整：<b>新增社区清扫款</b>，与配送款同为一期；巡查二期；随行关怀改为试点。</p>
+  <div class="eyebrow">双清苑社区 · 服务机器人家族 · v0.3 · 2026-11-04</div>
+  <h1>一个家族，四种社区服务</h1>
+  <p class="sub">配送 · 清扫 · 巡查 · 随行。功能按居民问卷与《双清苑社区机器人服务体系研究》的交接、通行、停放原则设计。</p>
   <div class="family" id="family"></div>
-  <div class="sample">
-    <span class="chip">样本 <b>双清苑 4 份</b> × 权重 60%</span>
-    <span class="chip">＋ <b>跨地区 22 份</b> × 权重 40%</span>
-    <span class="chip">百分比 = 加权后的选择率</span>
-    <span class="chip">图片为 AI 概念图 · 参数为设计目标值</span>
+  <div class="sources">
+    <span class="chip">依据 <b>居民问卷 26 份</b></span>
+    <span class="chip"><b>《双清苑社区机器人服务体系研究》</b>2026-11-04</span>
+    <span class="chip"><b>配送机器人 PRD</b>2026-10-28</span>
+    <span class="chip">图片为 AI 概念图 · 外形为概念示意</span>
   </div>
 </header>
 
-<!-- ================= 问卷结论 ================= -->
-<section id="survey">
-  <div class="sec-hd"><span class="no">01</span><h2>问卷告诉我们</h2><span class="en">What residents said</span></div>
-
-  <h3>想要哪些服务 <span class="q">Q3 · 多选</span></h3>
-  <div class="card"><div class="bars" id="svcBars"></div>
-    <div class="raw">灰字为原始票数：双清苑 · 跨地区。颜色 = 对应机型。</div></div>
-  <div class="takeaway"><b>配送与清洁并列第一（92.7%）</b> → 两者同为一期；交流陪伴最低（31.4%），不单独做陪伴机器人。</div>
-
-  <h3>什么时候可以运行 <span class="q">Q4 · 各时段接受率</span></h3>
-  <div class="card"><table class="heat" id="heat"></table></div>
-  <div class="takeaway"><b>清洁在三个高峰几乎不被接受（≤ 11%）</b> → 清扫只排非高峰白天；垃圾转运放夜间（51.8%），用静音模式。</div>
-
-  <h3>最担心什么 → 怎么设计 <span class="q">Q6 · Q9</span></h3>
-  <div class="grid2">
-    <div class="card"><div style="padding:10px 16px 0;font-size:12px;color:var(--muted)">所有机器人</div><div class="pairs" id="pairsAll"></div></div>
-    <div class="card"><div style="padding:10px 16px 0;font-size:12px;color:var(--muted)">清洁 / 垃圾转运机器人</div><div class="pairs" id="pairsClean"></div></div>
-  </div>
-
-  <h3>其他关键信号</h3>
-  <div class="card stats">
-    <div class="stat"><div class="v">79.5<small>%</small></div><div class="l">希望送到家门口</div><div class="d">→ 配送到户门外</div></div>
-    <div class="stat"><div class="v">74.1<small>%</small></div><div class="l">有独立舱才接受合送</div><div class="d">→ 3 个独立温区舱</div></div>
-    <div class="stat"><div class="v">77.7<small>%</small></div><div class="l">可接受中型尺寸</div><div class="d">→ 机宽 480–560 mm</div></div>
-    <div class="stat"><div class="v">83.6<small>%</small></div><div class="l">常收生鲜果蔬</div><div class="d">→ 保留冷藏舱</div></div>
-    <div class="stat"><div class="v">60.9<small>%</small></div><div class="l">偏好小程序通知</div><div class="d">→ 小程序 + 到门语音</div></div>
-    <div class="stat"><div class="v">55.5<small>%</small></div><div class="l">充电存放选物业用房</div><div class="d">→ 共用充电站</div></div>
-    <div class="stat"><div class="v">#1</div><div class="l">“小型可爱型”形态得分最高</div><div class="d">→ 保留圆润外形 + 表情屏</div></div>
-    <div class="stat"><div class="v">3/4</div><div class="l">双清苑不接受无人机</div><div class="d" style="color:var(--muted)">→ 暂不纳入</div></div>
-  </div>
+<!-- ================= 设计原则 ================= -->
+<section id="rules">
+  <div class="sec-hd"><span class="no">01</span><h2>十条设计原则</h2><span class="en">Principles → parts</span></div>
+  <p class="lede">问卷数据与推演过程见研究报告，这里只列与机器人本体有关的原则，以及它落到哪一款、哪个部件。</p>
+  <div class="tbl"><table class="rules">
+    <thead><tr><th></th><th>原则</th><th>依据</th><th>落到</th></tr></thead>
+    <tbody id="rulesBody"></tbody>
+  </table></div>
 </section>
 
 <!-- ================= D1 ================= -->
 <section id="d1">
-  <div class="model-hd"><span class="code" style="background:var(--orange)">SQY-D1</span><h2>到户配送款</h2><span class="tier t1">一期</span>
-    <span class="need">需求度 <b>92.7%</b></span></div>
+  <div class="model-hd"><span class="no">02</span><span class="code" style="background:var(--orange)">SQY-D1</span><h2>到户配送款</h2>
+    <span class="need">居民需求 <b>92.7%</b></span></div>
+  <div class="note"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2V11M8 5h.01"/></svg>
+    <span>外形为概念示意。最终外形、舱门开启方式和尺寸，将结合门岗交件口、楼层侧湾、楼道净宽等具体空间设计统一确定；本节只说明它会具备的功能。</span></div>
   <div class="intro">
     <img class="shot" src="images/03_delivery_scene.png" alt="SQY-D1 在红砖步道行驶">
     <div>
-      <p class="role">把外卖、生鲜、快递从社区入口送到<b>户门外</b>。</p>
+      <p class="role">从门岗接过骑手的餐袋，沿步道送到<b>楼层侧湾或户门外</b>，住户凭码自取。</p>
       <div class="kpis">
-        <div class="kpi"><div class="l">外形 W×L×H</div><div class="v">500×600×1080<small>mm</small></div></div>
-        <div class="kpi"><div class="l">独立舱</div><div class="v">3<small>常温·保温·冷藏</small></div></div>
-        <div class="kpi"><div class="l">载重</div><div class="v">单舱 8 · 总 20<small>kg</small></div></div>
+        <div class="kpi"><div class="l">车宽</div><div class="v">≤ 500<small>mm 窄车身</small></div></div>
+        <div class="kpi"><div class="l">托盘面高</div><div class="v">≈ 650<small>mm 站立提袋</small></div></div>
+        <div class="kpi"><div class="l">独立舱</div><div class="v">2–4<small>个 · 一单一舱</small></div></div>
         <div class="kpi"><div class="l">速度上限</div><div class="v">0.8 / 0.5 / 0.3<small>m/s</small></div></div>
       </div>
-      <div class="why">
-        <div><span class="p">79.5%</span><span>要送到家门口 → 到户门外交付</span></div>
-        <div><span class="p">74.1%</span><span>要独立舱 → 三舱分别上锁</span></div>
-        <div><span class="p">66.8%</span><span>担心占电梯 → 错峰乘梯、满梯不进</span></div>
-        <div><span class="p">65.0%</span><span>单件 2–5 kg → 两舱可合并放大件</span></div>
-      </div>
+      <p class="kpi-note">速度依次为室外 / 室内 / 门梯与转角；整机长度、高度随统一设计确定。</p>
     </div>
   </div>
+  <h3>具备的功能</h3>
+  <div class="funcs" id="funcs-d1"></div>
   <div class="anno">
-    <div class="pinfig" id="pins-d1"><img src="images/01_delivery_hero.png" alt="SQY-D1 部件"></div>
-    <ol class="parts"><li>显示屏<span>表情 · 取件提示</span></li><li>状态光环</li><li>常温舱</li><li>保温舱<span>45–65 ℃</span></li><li>冷藏舱<span>2–8 ℃</span></li><li>电子锁把手</li><li>雷达 · 相机窗</li><li>Ø220 胶轮 + 悬挂</li></ol>
+    <div class="pinfig" id="pins-d1"><img src="images/01_delivery_hero.png" alt="SQY-D1 概念外形"></div>
+    <div><div class="parts-hd">概念外形上的部件</div>
+    <ol class="parts"><li>显示屏<span>取件提示</span></li><li>状态光环</li><li>舱 1<span>常温</span></li><li>舱 2<span>保温</span></li><li>舱 3<span>冷藏</span></li><li>电子锁<span>只开本单舱</span></li><li>雷达 · 相机窗</li><li>Ø220 胶轮 + 悬挂</li></ol></div>
   </div>
   <div class="card" style="margin-top:16px">
     <img class="shot" style="border:0;border-radius:0" src="images/02_delivery_states.png" alt="SQY-D1 四种状态">
@@ -297,265 +269,239 @@
 
 <!-- ================= S1 ================= -->
 <section id="s1">
-  <div class="model-hd"><span class="code" style="background:var(--sky)">SQY-S1</span><h2>社区清扫款</h2><span class="tier t1">一期</span><span class="tier new">新增</span>
-    <span class="need">需求度 <b>92.7%</b></span></div>
+  <div class="model-hd"><span class="no">03</span><span class="code" style="background:var(--sky)">SQY-S1</span><h2>社区清扫款</h2><span class="new">新增</span>
+    <span class="need">居民需求 <b>92.7%</b></span></div>
   <div class="intro">
-    <img class="shot" src="images/12_clean_scene.png" alt="SQY-S1 清扫红砖步道">
+    <img class="shot" src="images/13_clean_supervised.png" alt="SQY-S1 在监管员看护下分段清扫">
     <div>
-      <p class="role">非高峰清扫<b>步道、门厅、走廊</b>；夜间静音转运垃圾。</p>
+      <p class="role"><b>有人监管</b>的机器清扫：非高峰白天，一次清一短段，漏扫由人工补做。</p>
       <div class="kpis">
-        <div class="kpi"><div class="l">外形 W×L×H</div><div class="v">560×860×980<small>mm</small></div></div>
+        <div class="kpi"><div class="l">外形 W×L×H</div><div class="v">560×860×980<small>mm 概念</small></div></div>
         <div class="kpi"><div class="l">清扫幅宽</div><div class="v">680<small>mm</small></div></div>
-        <div class="kpi"><div class="l">密闭垃圾箱</div><div class="v">40<small>L · 带除味滤网</small></div></div>
-        <div class="kpi"><div class="l">噪声</div><div class="v">≤ 58 / 45<small>dB(A) 作业 / 静音</small></div></div>
+        <div class="kpi"><div class="l">密闭垃圾箱</div><div class="v">40<small>L</small></div></div>
+        <div class="kpi"><div class="l">作业噪声</div><div class="v">≤ 58<small>dB(A)</small></div></div>
       </div>
-      <div class="why">
-        <div><span class="p">79.5%</span><span>怕地面留水打滑 → 干扫为主，湿洗后刮水吸干</span></div>
-        <div><span class="p">74.1%</span><span>怕扫不干净 → 边刷贴边，漏扫点推送保洁员</span></div>
-        <div><span class="p">72.3%</span><span>怕吵 → 不在高峰和午休作业，夜间只静音转运</span></div>
-        <div><span class="p">57.3%</span><span>怕异味 → 垃圾箱密闭，回站自动倾倒</span></div>
-      </div>
+      <p class="kpi-note">作业区域：步道、门厅、走廊中适合设备作业的短段。</p>
     </div>
   </div>
+  <h3>具备的功能</h3>
+  <div class="funcs" id="funcs-s1"></div>
   <div class="anno">
     <div class="pinfig" id="pins-s1"><img src="images/10_clean_hero.png" alt="SQY-S1 部件"></div>
-    <ol class="parts"><li>显示屏<span>作业状态</span></li><li>状态光环</li><li>密闭垃圾箱</li><li>除味滤网</li><li>维护把手</li><li>边刷 × 2<span>可抬起</span></li><li>滚刷吸口</li><li>后置刮水条<span>地面不留水</span></li><li>防撞条 · 传感器</li><li>Ø220 胶轮 + 悬挂</li></ol>
+    <div><div class="parts-hd">部件</div>
+    <ol class="parts"><li>显示屏<span>作业状态</span></li><li>状态光环</li><li>密闭垃圾箱</li><li>除味滤网</li><li>维护把手</li><li>边刷 × 2<span>可抬起</span></li><li>滚刷吸口</li><li>后置刮水条<span>地面不留水</span></li><li>防撞条 · 湿滑检测</li><li>Ø220 胶轮 + 悬挂</li></ol></div>
   </div>
   <div class="card" style="margin-top:16px">
     <img class="shot" style="border:0;border-radius:0" src="images/11_clean_states.png" alt="SQY-S1 四种状态">
-    <div class="states"><div><i class="dot" style="background:var(--st-blue);--g:var(--st-blue)"></i>清扫作业</div><div><i class="dot" style="background:var(--st-amber);--g:var(--st-amber)"></i>有人靠近·停刷让行</div><div><i class="dot" style="background:var(--st-white);--g:#cfcbbf"></i>夜间静音</div><div><i class="dot" style="background:var(--st-cyan);--g:var(--st-cyan)"></i>回站·倒垃圾·充电</div></div>
+    <div class="states"><div><i class="dot" style="background:var(--st-blue);--g:var(--st-blue)"></i>清扫作业</div><div><i class="dot" style="background:var(--st-amber);--g:var(--st-amber)"></i>有人靠近·停刷让行</div><div><i class="dot" style="background:var(--st-white);--g:#cfcbbf"></i>静音待命</div><div><i class="dot" style="background:var(--st-cyan);--g:var(--st-cyan)"></i>回站·倒垃圾·充电</div></div>
   </div>
   <div class="env" id="env-s1"></div>
 </section>
 
-<!-- ================= P1 ================= -->
-<section id="p1">
-  <div class="model-hd"><span class="code" style="background:var(--slate)">SQY-P1</span><h2>巡查报修款</h2><span class="tier t2">二期</span>
-    <span class="need">需求度 <b>74.1%</b></span></div>
-  <div class="intro">
-    <img class="shot" src="images/06_patrol_scene.png" alt="SQY-P1 夜间发现消防通道被占">
-    <div>
-      <p class="role">发现<b>通道占用、设施损坏、机器人滞留</b>，拍照上报物业。</p>
-      <div class="kpis">
-        <div class="kpi"><div class="l">外形 W×L×H</div><div class="v">540×650×980<small>mm</small></div></div>
-        <div class="kpi"><div class="l">桅杆升起</div><div class="v">1450<small>mm 视点</small></div></div>
-        <div class="kpi"><div class="l">巡查速度</div><div class="v">0.6<small>m/s</small></div></div>
-        <div class="kpi"><div class="l">轮径</div><div class="v">Ø250<small>mm 全地形</small></div></div>
+<!-- ================= P1 / C1 简版 ================= -->
+<section id="others">
+  <div class="sec-hd"><span class="no">04</span><h2>巡查与随行</h2><span class="en">Patrol · Escort</span></div>
+  <p class="lede">研究报告暂未展开这两项，这里只给概念与边界。</p>
+  <div class="minis">
+    <div class="card mini">
+      <img src="images/06_patrol_scene.png" alt="SQY-P1 夜间发现消防通道被占">
+      <div class="bd">
+        <div class="hd"><span class="code" style="background:var(--slate)">SQY-P1</span>巡查报修款<span class="need">居民需求 <b>74.1%</b></span></div>
+        <p class="role">发现通道占用、设施损坏、机器人失能，拍照上报物业。</p>
+        <ul><li>升杆取证，过门洞前收回到 980 mm</li><li>发现失能车辆时上报，并提示行人绕行</li><li>本机脱敏，只上传事件片段</li></ul>
+        <div class="sts"><span><i class="dot" style="background:var(--st-blue)"></i>巡查</span><span><i class="dot" style="background:var(--st-amber)"></i>发现异常</span><span><i class="dot" style="background:var(--st-white);box-shadow:0 0 0 1px #d9d5c8"></i>照明陪同</span><span><i class="dot" style="background:var(--st-cyan)"></i>充电</span></div>
       </div>
-      <div class="why">
-        <div><span class="p">74.1%</span><span>想要巡查报修 → 二期引入</span></div>
-        <div><span class="p">59.1%</span><span>怕机器故障堵路 → 顺带巡查其他机器人</span></div>
-        <div><span class="p">53.6%</span><span>担心隐私 → 本机脱敏，只传事件片段</span></div>
+    </div>
+    <div class="card mini">
+      <img src="images/09_care_scene.png" alt="SQY-C1 户门口送药">
+      <div class="bd">
+        <div class="hd"><span class="code" style="background:var(--sage)">SQY-C1</span>随行关怀款<span class="need">随行需求 <b>60.9%</b></span></div>
+        <p class="role">带路随行、送药提醒、一键求助。</p>
+        <ul><li>扶手环只作扶靠；推轮椅、扶人等身体支撑待验证</li><li>健康监测类功能另行研究，本机不含</li><li>默认安静，不以聊天陪伴为主</li></ul>
+        <div class="sts"><span><i class="dot" style="background:var(--st-green)"></i>待命</span><span><i class="dot" style="background:var(--st-yellow)"></i>服药提醒</span><span><i class="dot" style="background:var(--st-red)"></i>紧急求助</span><span><i class="dot" style="background:var(--st-cyan)"></i>充电</span></div>
       </div>
     </div>
   </div>
-  <div class="anno">
-    <div class="pinfig" id="pins-p1"><img src="images/04_patrol_hero.png" alt="SQY-P1 部件"></div>
-    <ol class="parts"><li>柔光照明灯</li><li>360° 全景相机</li><li>伸缩桅杆<span>980 ↔ 1450 mm</span></li><li>显示屏</li><li>状态光环</li><li>热成像窗 · 扬声器</li><li>应急物资舱</li><li>Ø250 全地形胎</li></ol>
-  </div>
-  <div class="card" style="margin-top:16px">
-    <img class="shot" style="border:0;border-radius:0" src="images/05_patrol_states.png" alt="SQY-P1 四种状态">
-    <div class="states"><div><i class="dot" style="background:var(--st-blue);--g:var(--st-blue)"></i>巡查中</div><div><i class="dot" style="background:var(--st-amber);--g:var(--st-amber)"></i>发现异常</div><div><i class="dot" style="background:var(--st-white);--g:#cfcbbf"></i>照明陪同</div><div><i class="dot" style="background:var(--st-cyan);--g:var(--st-cyan)"></i>充电</div></div>
-  </div>
-  <div class="env" id="env-p1"></div>
 </section>
 
-<!-- ================= C1 ================= -->
-<section id="c1">
-  <div class="model-hd"><span class="code" style="background:var(--sage)">SQY-C1</span><h2>随行关怀款</h2><span class="tier t3">试点</span>
-    <span class="need">随行需求 <b>60.9%</b></span></div>
-  <div class="intro">
-    <img class="shot" src="images/09_care_scene.png" alt="SQY-C1 户门口送药">
-    <div>
-      <p class="role">带路随行、送药提醒、一键求助；<b>不做聊天陪伴，不推轮椅</b>。</p>
-      <div class="kpis">
-        <div class="kpi"><div class="l">外形 W×L×H</div><div class="v">480×560×950<small>mm</small></div></div>
-        <div class="kpi"><div class="l">药品抽屉离地</div><div class="v">380–530<small>mm 坐姿可取</small></div></div>
-        <div class="kpi"><div class="l">屏幕</div><div class="v">13<small>英寸 · 上仰 15°</small></div></div>
-        <div class="kpi"><div class="l">靠近人时速度</div><div class="v">≤ 0.3<small>m/s</small></div></div>
-      </div>
-      <div class="why">
-        <div><span class="p">74.1%</span><span>带路随行可无人陪同 → 保留随行</span></div>
-        <div><span class="p">51.8%</span><span>推轮椅要工作人员在场 → 不做身体支撑</span></div>
-        <div><span class="p cut">31.4%</span><span>交流陪伴最低 → 默认安静，不主打聊天</span></div>
-        <div><span class="p">住户建议</span><span>健康监测、紧急联系、广场活动提醒 → 试点功能</span></div>
-      </div>
-    </div>
-  </div>
-  <div class="anno">
-    <div class="pinfig" id="pins-c1"><img src="images/07_care_hero.png" alt="SQY-C1 部件"></div>
-    <ol class="parts"><li>SOS 求助键</li><li>13 英寸大屏</li><li>状态光环</li><li>扶手环<span>仅扶靠，不承重</span></li><li>药品抽屉<span>带锁</span></li><li>织物面板 · 扬声器</li><li>全包裙边</li></ol>
-  </div>
-  <div class="card" style="margin-top:16px">
-    <img class="shot" style="border:0;border-radius:0" src="images/08_care_states.png" alt="SQY-C1 四种状态">
-    <div class="states"><div><i class="dot" style="background:var(--st-green);--g:var(--st-green)"></i>待命</div><div><i class="dot" style="background:var(--st-yellow);--g:var(--st-yellow)"></i>服药提醒</div><div><i class="dot" style="background:var(--st-red);--g:var(--st-red)"></i>紧急求助</div><div><i class="dot" style="background:var(--st-cyan);--g:var(--st-cyan)"></i>充电</div></div>
-  </div>
-  <div class="env" id="env-c1"></div>
+<!-- ================= 共用接口 ================= -->
+<section id="ifaces">
+  <div class="sec-hd"><span class="no">05</span><h2>共用接口</h2><span class="en">Shared interfaces</span></div>
+  <p class="lede">机器人与社区空间之间只有这几个固定接口；具体位置以现场踏勘为准。</p>
+  <div class="ifaces" id="ifaceGrid"></div>
 </section>
 
 <!-- ================= 排班 ================= -->
 <section id="schedule">
-  <div class="sec-hd"><span class="no">02</span><h2>一天怎么排班</h2><span class="en">Daily schedule</span></div>
+  <div class="sec-hd"><span class="no">06</span><h2>一天怎么排班</h2><span class="en">Daily schedule</span></div>
   <div class="card">
     <div class="gantt" id="gantt"></div>
-    <div class="g-legend"><span><i style="background:rgba(224,69,58,.18)"></i>早高峰 / 午休 / 下班高峰（尽量避开）</span><span><i style="background:#9a968c;opacity:.55"></i>浅色 = 按需 / 低强度</span><span>其余时间回站充电</span></div>
+    <div class="g-legend"><span><i style="background:rgba(224,69,58,.18)"></i>早高峰 / 午休 / 下班高峰</span><span><i style="background:#9a968c;opacity:.5"></i>浅色 = 按需或待核实</span><span>其余时间回物业库充电</span></div>
   </div>
-  <div class="takeaway">依据 Q4 各时段接受率：<b>清扫避开三个高峰与午休</b>；夜间只安排静音的垃圾转运与巡查；配送在用餐高峰运行但<b>错峰乘梯</b>。</div>
+  <div class="takeaway"><b>清扫只在非高峰白天、有人监管时作业</b>；夜间作业需实测噪声、核对住户作息后再定。配送按预约时段运行，<b>高峰时居民优先乘梯</b>。</div>
 </section>
 
 <!-- ================= 灯语 ================= -->
 <section id="lights">
-  <div class="sec-hd"><span class="no">03</span><h2>统一灯语</h2><span class="en">Body color = who · Ring color = what</span></div>
+  <div class="sec-hd"><span class="no">07</span><h2>统一灯语</h2><span class="en">Body color = who · Ring color = what</span></div>
   <div class="lights">
     <div class="light"><i class="dot" style="background:var(--st-green);--g:var(--st-green)"></i><div><b>绿 · 常亮</b><span>待命、可装货</span></div></div>
     <div class="light"><i class="dot" style="background:var(--st-blue);--g:var(--st-blue)"></i><div><b>蓝 · 常亮</b><span>行进、清扫、巡查</span></div></div>
     <div class="light"><i class="dot" style="background:var(--st-amber);--g:var(--st-amber)"></i><div><b>琥珀 · 慢闪</b><span>让行、等电梯、发现异常</span></div></div>
     <div class="light"><i class="dot" style="background:var(--st-orange);--g:var(--st-orange)"></i><div><b>橙 · 常亮</b><span>到达，请取件</span></div></div>
     <div class="light"><i class="dot" style="background:var(--st-yellow);--g:var(--st-yellow)"></i><div><b>暖黄 · 呼吸</b><span>服药提醒</span></div></div>
-    <div class="light"><i class="dot" style="background:var(--st-white);--g:#cfcbbf"></i><div><b>白 · 低亮</b><span>夜间静音、照明陪同</span></div></div>
+    <div class="light"><i class="dot" style="background:var(--st-white);--g:#cfcbbf"></i><div><b>白 · 低亮</b><span>静音待命、照明陪同</span></div></div>
     <div class="light"><i class="dot" style="background:var(--st-cyan);--g:var(--st-cyan)"></i><div><b>青 · 呼吸</b><span>回站、充电</span></div></div>
     <div class="light"><i class="dot" style="background:var(--st-red);--g:var(--st-red)"></i><div><b>红 · 快闪</b><span>求助、故障、急停</span></div></div>
   </div>
+  <div class="takeaway"><b>开哪个舱，亮哪个舱。</b>交付时只点亮当前解锁的舱门边框；对接、作业时也只点亮正在使用的接口或部件，其余保持安静。</div>
 </section>
 
 <!-- ================= 规格 ================= -->
 <section id="specs">
-  <div class="sec-hd"><span class="no">04</span><h2>规格速览</h2><span class="en">Design targets</span></div>
+  <div class="sec-hd"><span class="no">08</span><h2>规格速览</h2><span class="en">Design targets</span></div>
   <div class="tbl"><table class="spec">
     <thead><tr><th></th><th>D1 配送</th><th>S1 清扫</th><th>P1 巡查</th><th>C1 随行关怀</th></tr></thead>
     <tbody>
-      <tr><th>阶段</th><td><span class="tier t1">一期</span></td><td><span class="tier t1">一期</span></td><td><span class="tier t2">二期</span></td><td><span class="tier t3">试点</span></td></tr>
-      <tr><th>W × L × H（mm）</th><td class="num">500 × 600 × 1080</td><td class="num">560 × 860 × 980</td><td class="num">540 × 650 × 980（升杆 1450）</td><td class="num">480 × 560 × 950</td></tr>
+      <tr><th>外形 W × L × H（mm）</th><td class="num">宽 ≤ 500，长高随设计统一</td><td class="num">560 × 860 × 980</td><td class="num">540 × 650 × 980（升杆 1450）</td><td class="num">480 × 560 × 950</td></tr>
+      <tr><th>关键功能尺寸</th><td>托盘面 ≈ 650 mm · 独立舱 2–4</td><td>清扫幅宽 680 mm</td><td>视点 1450 mm</td><td>药品抽屉 380–530 mm</td></tr>
       <tr><th>最小通行净宽</th><td class="num">700 mm</td><td class="num">760 mm</td><td class="num">740 mm</td><td class="num">680 mm</td></tr>
-      <tr><th>原地转向包络</th><td class="num">Ø800 mm</td><td class="num">Ø1050 mm</td><td class="num">Ø860 mm</td><td class="num">Ø760 mm</td></tr>
       <tr><th>轮组</th><td>Ø220 + 悬挂</td><td>Ø220 + 悬挂</td><td>Ø250 全地形</td><td>Ø200 裙边全包</td></tr>
-      <tr><th>主要区域</th><td>步道 → 单元门 → 电梯 → 户门</td><td>步道、门厅、走廊</td><td>室外公共区域</td><td>楼内走廊、户门口</td></tr>
-      <tr><th>续航 / 充电</th><td>8 h / 4 h</td><td>6 h / 4 h</td><td>10 h / 5 h</td><td>10 h / 4 h</td></tr>
+      <tr><th>运行方式</th><td>预约时段 · 楼层侧湾 / 户门短停</td><td>有人监管 · 非高峰短段</td><td>定时巡查 · 事件上报</td><td>按计划随行 · 送药</td></tr>
+      <tr><th>补能与归库</th><td colspan="4">物业库一格一车，对接头充电；门厅不充电；故障车由物业接管</td></tr>
       <tr><th>主色</th><td>暖白 + 赤陶橙</td><td>暖白 + 天空蓝</td><td>深灰蓝</td><td>米白 + 鼠尾草绿</td></tr>
     </tbody>
   </table></div>
+  <p class="foot">均为设计目标值；外形为概念示意，以样机实测与现场踏勘为准。</p>
 </section>
 
 <!-- ================= 附录 ================= -->
 <section id="appendix">
-  <div class="sec-hd"><span class="no">05</span><h2>附录</h2><span class="en">Appendix</span></div>
+  <div class="sec-hd"><span class="no">09</span><h2>附录</h2><span class="en">Appendix</span></div>
   <details>
-    <summary>样本与加权方法</summary>
+    <summary>依据</summary>
     <div class="in"><ul>
-      <li>双清苑问卷 4 份（本社区，权重 60%）；跨地区问卷 22 份（权重 40%），题目相同。</li>
-      <li>加权选择率 = 0.6 × 双清苑选择率 + 0.4 × 跨地区选择率；与问卷复核报告的“60% 主情景”一致。</li>
-      <li>双清苑样本仅 4 份，单票影响 15 个百分点，结论用于排序与取舍，不代表精确比例。</li>
-      <li>开放题：双清苑一条建议“尽量在地面开展”，一条明确反对；跨地区建议健康监测与紧急联系。</li>
+      <li>《双清苑社区机器人服务体系研究》（2026-11-04）：居民问卷、运营访谈、多智能体推演与空间方案。本页的十条原则均取自该报告。</li>
+      <li>居民问卷：双清苑 4 份、跨地区 22 份；文中百分比为双清苑权重 60% 的加权选择率，与报告主情景一致。</li>
+      <li><a href="../1028/双清苑社区配送机器人_PRD.html">配送机器人 PRD</a>（2026-10-28）：尺度、限速、取物高度等约束。</li>
+      <li>形态原型：擎朗 BUTLERBOT W3、普渡 FlashBot Max（参数转引自 PRD）。</li>
     </ul></div>
   </details>
   <details>
-    <summary>与 v0.1 相比改了什么</summary>
+    <summary>本版调整</summary>
     <div class="in"><ul>
-      <li>新增 <b>SQY-S1 社区清扫款</b>（一期）。</li>
-      <li>巡检款改名“巡查报修款”，列为二期，增加“巡查其他机器人是否滞留”。</li>
-      <li>适老关怀款改为“随行关怀款（试点）”：去掉聊天陪伴定位，明确不推轮椅。</li>
-      <li>配送款增加错峰乘梯、两舱合并放大件；通知方式改为小程序 + 到门语音。</li>
-      <li>精简文字：去掉运维长表，改为图表、数字和状态色块。</li>
+      <li>新增 SQY-S1 社区清扫款，运行方式为有人监管、非高峰短段、湿滑即停、人工补做。</li>
+      <li>D1 外形保留为概念示意，功能按交件口、稳袋托盘、侧湾短停、失能可通行等原则补齐。</li>
+      <li>巡查、随行改为简版说明；随行款去掉健康监测，身体支撑列为待验证。</li>
+      <li>删除问卷图表的重复内容，改为“原则 → 部件”对照；新增共用接口。</li>
     </ul></div>
   </details>
   <details>
-    <summary>设计原型与依据</summary>
+    <summary>图片清单（AI 生成 13 张）</summary>
     <div class="in"><ul>
-      <li>原型：擎朗 BUTLERBOT W3（459×549×1081 mm）、普渡 FlashBot Max（534×538×1052 mm），保留舱体 + 表情屏，加大轮径与悬挂。</li>
-      <li>尺度、限速、取物高度 650–1000 mm 等约束见 <a href="../1028/双清苑社区配送机器人_PRD.html">配送机器人 PRD</a>。</li>
-      <li>C1 药品抽屉（380–530 mm）低于 PRD 推荐取物高度，坐姿可取、站立需弯腰，下一版建议与扶手环对调。</li>
-    </ul></div>
-  </details>
-  <details>
-    <summary>图片清单（AI 生成 12 张）</summary>
-    <div class="in"><ul>
-      <li>D1：01 主视图 · 02 状态 · 03 场景；P1：04 · 05 · 06；C1：07 · 08 · 09；S1：10 · 11 · 12。</li>
+      <li>D1：01 主视图 · 02 状态 · 03 场景；P1：04 · 05 · 06；C1：07 · 08 · 09；S1：10 主视图 · 11 状态 · 12 场景 · 13 监管作业场景。</li>
       <li>ChatGPT「创建图像」生成，提示词见 <a href="prompts.md">prompts.md</a>。外观为原创概念，不代表任何厂商产品。</li>
     </ul></div>
   </details>
-  <footer>社区服务机器人家族 · v0.2 问卷修订版 · 2026-11-04 · 效果图为 AI 概念图，参数为设计目标值。</footer>
+  <footer>社区服务机器人家族 · v0.3 · 2026-11-04 · 效果图为 AI 概念图，参数为设计目标值。</footer>
 </section>
 </div>
 
 <script>
 "use strict";
-/* ===================== 问卷数据（60% 双清苑 + 40% 跨地区） ===================== */
-const COLOR = { D1: "#d97757", S1: "#6a9bcc", P1: "#3b4a5c", C1: "#788c5d", none: "#c9c4b6" };
-const SERVICES = [
-  ["物品配送", 92.7, "4/4", "18/22", "D1"], ["公共清洁", 92.7, "4/4", "18/22", "S1"],
-  ["公共巡查与报修", 74.1, "3/4", "16/22", "P1"], ["辅助随行", 60.9, "2/4", "17/22", "C1"],
-  ["垃圾收集转运", 59.1, "2/4", "16/22", "S1"], ["社区信息指引", 51.8, "2/4", "12/22", "none"],
-  ["交流陪伴文娱", 31.4, "1/4", "9/22", "none"],
-];
-const SLOTS = ["早高峰", "午休", "下班高峰", "夜间", "其它时段"];
-const HEAT = [
-  ["物品配送", "D1", [39.1, 46.4, 27.7, 25.9, 51.8]],
-  ["公共清洁", "S1", [5.5, 10.9, 3.6, 46.4, 61.4]],
-  ["垃圾转运", "S1", [24.1, 14.5, 7.3, 51.8, 31.4]],
-  ["公共巡查", "P1", [16.4, 35.0, 18.2, 35.0, 53.6]],
-  ["辅助随行", "C1", [38.6, 31.4, 33.2, 9.1, 44.5]],
-];
-const PAIRS_ALL = [
-  ["占用电梯、等候变长", 66.8, "错峰乘梯 · 满梯不进 · 一梯一台", "D1 · C1"],
-  ["运行噪声影响休息", 65.0, "夜间只做静音作业 · ≤ 45 dB(A)", "全部"],
-  ["故障滞留堵塞通道", 59.1, "靠边停车 · 巡查款发现并上报", "P1"],
-  ["错送或取件复杂", 57.3, "独立舱 · 小程序通知 · 到门语音", "D1"],
-  ["隐私与门禁安全", 53.6, "本机脱敏 · 不尾随进门", "全部"],
-];
-const PAIRS_CLEAN = [
-  ["地面残留污水打滑", 79.5, "干扫为主 · 湿洗后刮水吸干", "S1"],
-  ["清洁不到位要补做", 74.1, "边刷贴边 · 漏扫点推送保洁员", "S1"],
-  ["作业声音影响休息", 72.3, "避开高峰午休 · 夜间静音转运", "S1"],
-  ["垃圾箱不密闭有异味", 57.3, "密闭箱 · 除味滤网 · 回站倾倒", "S1"],
-  ["作业挡路要绕行", 25.5, "有人靠近停刷让行", "S1"],
-];
-const FAMILY = [
-  ["d1", "SQY-D1", "到户配送", "一期", "t1", 92.7, "images/01_delivery_hero.png", "D1"],
-  ["s1", "SQY-S1", "社区清扫", "一期 · 新增", "t1", 92.7, "images/10_clean_hero.png", "S1"],
-  ["p1", "SQY-P1", "巡查报修", "二期", "t2", 74.1, "images/04_patrol_hero.png", "P1"],
-  ["c1", "SQY-C1", "随行关怀", "试点", "t3", 60.9, "images/07_care_hero.png", "C1"],
-];
-// 排班：[开始, 结束, 标签, 浅色?]
-const GANTT = [
-  ["D1 配送", "D1", [[9, 10.5, "生鲜快递", true], [10.5, 13.5, "午餐"], [14, 16.5, "按需", true], [16.5, 20, "晚餐 · 错峰乘梯"]]],
-  ["S1 清扫", "S1", [[9, 11, "清扫"], [14.5, 16.5, "清扫"], [20.5, 22.5, "垃圾转运"]]],
-  ["P1 巡查", "P1", [[10, 11.5, "巡查"], [15, 16.5, "巡查"], [22, 24, "夜巡 · 静音"], [0, 6, "夜巡 · 静音"]]],
-  ["C1 随行关怀", "C1", [[8.5, 11.5, "随行 · 送药"], [15, 17, "随行 · 送药"]]],
-];
-const PEAKS = [[7, 9], [12, 14], [17, 19]];
-
+const COLOR = { D1: "#d97757", S1: "#6a9bcc", P1: "#3b4a5c", C1: "#788c5d" };
 const $ = (id) => document.getElementById(id);
-$("family").innerHTML = FAMILY.map(([id, code, name, tier, cls, need, img, key]) => `
+const tag = (k) => `<span class="code" style="background:${COLOR[k]}">${k}</span>`;
+
+/* ===================== 封面 ===================== */
+const FAMILY = [
+  ["d1", "SQY-D1", "到户配送", 92.7, "images/01_delivery_hero.png", "D1", "居民需求"],
+  ["s1", "SQY-S1", "社区清扫", 92.7, "images/10_clean_hero.png", "S1", "居民需求"],
+  ["others", "SQY-P1", "巡查报修", 74.1, "images/04_patrol_hero.png", "P1", "居民需求"],
+  ["others", "SQY-C1", "随行关怀", 60.9, "images/07_care_hero.png", "C1", "随行需求"],
+];
+$("family").innerHTML = FAMILY.map(([id, code, name, need, img, key, lbl]) => `
   <a class="fam card" href="#${id}">
     <img src="${img}" alt="${code} ${name}">
     <div class="cap">
-      <div class="name"><span class="code" style="background:${COLOR[key]}">${code}</span>${name}<span class="tier ${cls}" style="margin-left:auto">${tier}</span></div>
+      <div class="name"><span class="code" style="background:${COLOR[key]}">${code}</span>${name}</div>
       <div class="meter"><i style="width:${need}%;background:${COLOR[key]}"></i></div>
-      <div class="row"><span>${key === "C1" ? "随行需求" : "居民需求"}</span><b>${need}%</b></div>
+      <div class="row"><span>${lbl}</span><b>${need}%</b></div>
     </div>
   </a>`).join("");
 
-$("svcBars").innerHTML = SERVICES.map(([name, v, hi, lo, key]) => `
-  <div class="bar"><span>${name}</span>
-    <span class="track"><i style="width:${v}%;background:${COLOR[key]}"></i></span>
-    <span class="v">${v}%</span>
-    <span class="n">${hi} · ${lo}</span>
-    <span class="who" style="color:${key === "none" ? "#85827a" : COLOR[key]}">${key === "none" ? "不单做" : key}</span></div>`).join("");
+/* ===================== 十条原则 ===================== */
+const RULES = [
+  ["地面运行，软角轮式外形", "双清苑 <b>3/4</b> 不接受无人机；开放题建议地面作业", ["D1", "S1", "P1", "C1"], "全部机型"],
+  ["一单一舱，只开对应舱", "<b>74.1%</b> 有独立舱才接受合送", ["D1"], "独立舱 · 舱门边框灯"],
+  ["稳袋托盘，垂直提袋", "报告 · 稳袋舱", ["D1"], "托盘内胆 · 托盘面 ≈ 650 mm"],
+  ["齐平交件，停稳才开", "报告 · 入口交接", ["D1"], "门岗交件口对位"],
+  ["侧湾 / 楼道短停，车坏了人也能过", "报告 · 楼层交接", ["D1"], "车宽 ≤ 500 · 包络校核"],
+  ["遇人让行、侧位被占跳站、核验失败改约", "<b>66.8%</b> 担心占用电梯", ["D1", "S1"], "让行与异常行为"],
+  ["有人监管清洁 + 人工补做，湿滑即停", "<b>79.5%</b> 担心地面湿滑", ["S1"], "监管终端 · 湿滑检测"],
+  ["集中归库，门厅不充电", "<b>55.5%</b> 选物业服务用房", ["D1", "S1", "P1", "C1"], "物业库 · 对接头"],
+  ["提示与核验分开", "小程序 <b>60.9%</b> · 语音 <b>54.1%</b>", ["D1", "C1"], "低音量提示 + 一次性取件码"],
+  ["健康功能另行研究，身体支撑待验证", "报告 · 开放题与陪同条件", ["C1"], "扶手只作扶靠"],
+];
+$("rulesBody").innerHTML = RULES.map(([p, e, ks, part], i) => `
+  <tr><td class="k">${String(i + 1).padStart(2, "0")}</td><td class="p">${p}</td><td class="e">${e}</td>
+    <td class="t">${ks.length === 4 ? "" : ks.map(tag).join("")}<span class="part">${part}</span></td></tr>`).join("");
 
-const heatColor = (v) => { const a = Math.min(1, v / 65); return `rgba(120,140,93,${0.08 + a * 0.78})`; };
-$("heat").innerHTML = `<tr><th></th>${SLOTS.map(s => `<th>${s}</th>`).join("")}</tr>` +
-  HEAT.map(([name, key, vals]) => `<tr><th class="l"><span class="code" style="background:${COLOR[key]};margin-right:6px">${key}</span>${name}</th>${
-    vals.map(v => `<td style="background:${heatColor(v)};color:${v > 40 ? "#fff" : "#3d3d3a"}">${v}%</td>`).join("")}</tr>`).join("");
+/* ===================== 功能卡 ===================== */
+const FUNCS = {
+  "funcs-d1": ["D1", [
+    ["一单一舱", "只解锁本单的舱门，边框亮起提示"],
+    ["稳袋托盘", "凹托、隔片、杯孔限位；内胆可取出冲洗"],
+    ["齐平交件", "与门岗交件口对位锁止后才开舱，骑手扫码直装"],
+    ["侧湾短停", "停在楼层侧湾或楼道端部，托盘不伸出车身"],
+    ["垂直提袋", "托盘面约 650 mm，站着直接把袋子提出来"],
+    ["让行 · 跳站 · 改约", "遇人退侧位；侧位被占跳过；核验失败转人工"],
+    ["回站对接", "对接头固定在泊位；电量低停止接单"],
+    ["失能可通行", "停住时人仍能通过；可手动推离或拖回"],
+  ]],
+  "funcs-s1": ["S1", [
+    ["有人监管", "监管员手持终端，可随时暂停或接管；无人在场不作业"],
+    ["短段作业", "一次只清一段，旁边保留连续干燥的通行带"],
+    ["湿滑即停", "检测到湿滑立即停机，提示人工清理"],
+    ["干扫为主", "湿洗后刮水条吸干，地面不留水"],
+    ["漏扫标记", "未覆盖的区域推送给保洁员补做"],
+    ["停刷让行", "有人靠近时边刷抬起，暂停等候"],
+    ["密闭垃圾箱", "除味滤网；回站倾倒，污水回到清洁后场"],
+    ["回站对接", "与配送款共用物业库与对接方式"],
+  ]],
+};
+for (const [id, [key, list]] of Object.entries(FUNCS)) {
+  $(id).innerHTML = list.map(([t, d], i) => `<div class="func"><span class="n" style="background:${COLOR[key]}">${i + 1}</span><b>${t}</b><span>${d}</span></div>`).join("");
+}
 
-const pairHtml = (rows) => rows.map(([c, v, r, who]) => `
-  <div class="pair"><div class="c"><span>${c}</span><b>${v}%</b><span class="track"><i style="width:${v}%"></i></span></div>
-    <span class="arrow">→</span><div class="r"><small>${who}</small>${r}</div></div>`).join("");
-$("pairsAll").innerHTML = pairHtml(PAIRS_ALL);
-$("pairsClean").innerHTML = pairHtml(PAIRS_CLEAN);
+/* ===================== 共用接口 ===================== */
+const ICON = (body) => `<svg viewBox="0 0 54 54" fill="none" stroke="#141413" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const IFACES = [
+  ["门岗交件口", "车舱与交件口齐平对位，停稳锁止才开；骑手扫码直装", ["D1"],
+    ICON(`<path d="M6 6v42M6 18h14v16H6"/><rect x="24" y="22" width="24" height="18" rx="5" fill="#f6e5df"/><path d="M10 26h20" stroke="#d97757"/><path d="M26 23l4 3-4 3" stroke="#d97757"/><circle cx="30" cy="44" r="3"/><circle cx="43" cy="44" r="3"/>`)],
+  ["稳袋托盘内胆", "同一只内胆从门口随车到楼层；可取出冲洗", ["D1"],
+    ICON(`<rect x="6" y="30" width="42" height="10" rx="3" fill="#f6e5df"/><path d="M14 30V18h14v12M17 18v-4h8v4"/><path d="M34 30v-8h6v8M42 30v-8h4v8"/>`)],
+  ["回站对接头", "固定在泊位；电量低停止接单，满位时延后发车", ["D1", "S1"],
+    ICON(`<path d="M48 8v38"/><rect x="40" y="20" width="8" height="12" rx="2" fill="#e6eef6"/><rect x="6" y="18" width="30" height="18" rx="6"/><path d="M36 26h4"/><path d="M22 21l-4 6h5l-3 6" stroke="#35c6c9"/><circle cx="13" cy="40" r="3"/><circle cx="29" cy="40" r="3"/>`)],
+  ["物业库", "一格一车，独立进退；故障车用低位转运车拖离；门厅不充电", ["D1", "S1", "P1", "C1"],
+    ICON(`<path d="M6 10h42M6 10v34M48 10v34M20 10v18M34 10v18"/><rect x="9" y="14" width="8" height="12" rx="2" fill="#f6e5df"/><rect x="23" y="14" width="8" height="12" rx="2" fill="#e6eef6"/><path d="M6 44h42"/><path d="M38 36h8v6h-8z" fill="#edf1e6"/>`)],
+  ["清洁后场", "清洁工具、污水回收与配送暂存分开存放", ["S1"],
+    ICON(`<path d="M27 8c-6 8-9 13-9 17a9 9 0 0 0 18 0c0-4-3-9-9-17z" fill="#e6eef6"/><path d="M8 46h38M14 46V36h10v10M30 46V32h10v14"/>`)],
+];
+$("ifaceGrid").innerHTML = IFACES.map(([t, d, ks, svg]) => `<div class="iface">${svg}<b>${t}</b><span>${d}</span>
+  <div class="who">${ks.map(tag).join("")}</div></div>`).join("");
 
+/* ===================== 排班 ===================== */
+const GANTT = [
+  ["D1", "配送", [[9, 10.5, "生鲜快递", true], [10.5, 13.5, "午餐 · 预约时段"], [14, 16.5, "按需", true], [16.5, 20, "晚餐 · 居民优先乘梯"]]],
+  ["S1", "清扫", [[9, 11, "监管清扫 · 短段"], [14.5, 16.5, "监管清扫 · 短段"]]],
+  ["P1", "巡查", [[10, 11.5, "巡查"], [15, 16.5, "巡查"], [22, 24, "夜巡", true], [0, 6, "夜巡 · 待核实作息", true]]],
+  ["C1", "随行关怀", [[8.5, 11.5, "随行 · 送药"], [15, 17, "随行 · 送药"]]],
+];
+const PEAKS = [[7, 9], [12, 14], [17, 19]];
 const pct = (h) => (h / 24 * 100).toFixed(3) + "%";
-$("gantt").innerHTML = GANTT.map(([name, key, blocks]) => `
-  <div class="g-row"><span><span class="code" style="background:${COLOR[key]}">${key}</span> ${name.split(" ")[1]}</span>
+$("gantt").innerHTML = GANTT.map(([key, name, blocks]) => `
+  <div class="g-row"><span>${tag(key)} ${name}</span>
     <div class="g-track">
       ${PEAKS.map(([a, b]) => `<i class="g-band" style="left:${pct(a)};width:${pct(b - a)}"></i>`).join("")}
       ${blocks.map(([a, b, label, soft]) => `<span class="g-blk${soft ? " soft" : ""}" style="left:${pct(a)};width:${pct(b - a)};background:${COLOR[key]}" title="${label}">${label}</span>`).join("")}
@@ -565,8 +511,6 @@ $("gantt").innerHTML = GANTT.map(([name, key, blocks]) => `
 /* ===================== 部件编号 ===================== */
 const PINS = {
   "pins-d1": [[50, 11], [42.5, 18.5], [47, 31], [38, 45], [38, 61], [54.2, 45.8], [43.5, 79], [32, 84]],
-  "pins-p1": [[55, 5.3], [55, 12.8], [55.4, 23.5], [46, 37], [39.5, 46.6], [44, 60], [63.5, 60], [27.3, 84]],
-  "pins-c1": [[47, 5], [41, 24], [58.8, 32.3], [33.2, 38.4], [38.3, 49.6], [51, 67.4], [49.7, 87]],
   "pins-s1": [[35, 18], [57, 28.5], [65.8, 21], [74.2, 31], [59.9, 45.9], [18.2, 89.8], [30.6, 86], [67.5, 83], [39, 72.8], [56, 80]],
 };
 for (const [id, pts] of Object.entries(PINS)) {
@@ -583,19 +527,12 @@ const INK = "#141413", MUTED = "#85827a", LINE = "#d9d5c8", ORANGE = "#d97757", 
 const FONT = "Poppins, 'PingFang SC', 'Microsoft YaHei', sans-serif";
 const R = {
   d1: { W: 500, L: 600, H: 1080, wheel: 220, chassisTop: 300, bodyTop: 880, headW: 300, accent: "#d97757", shell: "#f3efe6",
-        comps: [[700, 860, "常温舱"], [520, 680, "保温舱"], [340, 500, "冷藏舱"]], reach: [650, 1000],
+        comps: [[700, 860, "舱 1"], [520, 680, "舱 2"], [340, 500, "舱 3"]], reach: [650, 1000],
         turn: 800, margin: 100, front: { kind: "door", w: 420 },
-        checks: [["ok", "直行通道 ≥ 700 mm"], ["ok", "转向 Ø800，电梯前室可满足"], ["warn", "下舱 340–500 mm 低于推荐取物高度"]] },
+        checks: [["ok", "车宽 500，直行通道 ≥ 700 mm"], ["warn", "楼道短停：须实测车辆失能时仍留连续通行带"], ["warn", "概念下舱偏低；统一设计时托盘面取 ≈ 650 mm"]] },
   s1: { W: 560, L: 860, H: 980, wheel: 220, chassisTop: 330, bodyTop: 720, headW: 380, accent: "#6a9bcc", shell: "#f3efe6",
         turn: 1050, margin: 100, brush: { r: 110 }, squeegee: 640,
-        checks: [["ok", "直行通道 ≥ 760 mm"], ["ok", "清扫幅宽 680 mm，过窄处边刷抬起"], ["warn", "转向 Ø1050，走廊掉头需选点"]] },
-  p1: { W: 540, L: 650, H: 980, mast: 1450, wheel: 250, chassisTop: 320, bodyTop: 700, headW: 360, accent: "#3b4a5c", shell: "#dfe4ea",
-        turn: 860, margin: 100, side: { w: 300 },
-        checks: [["ok", "直行通道 ≥ 740 mm"], ["ok", "过门洞前桅杆收回 980 mm"], ["ok", "应急舱侧开 300 mm，靠边开启"]] },
-  c1: { W: 480, L: 560, H: 950, wheel: 200, chassisTop: 110, bodyTop: 650, headW: 400, accent: "#788c5d", shell: "#f3efe6", skirt: true, sos: true,
-        drawer: [380, 530], rail: 620, reach: [650, 1000], turn: 760, margin: 100,
-        front: { kind: "drawer", d: 300 }, approach: { w: 800, d: 1300 },
-        checks: [["ok", "直行通道 ≥ 680 mm（家族最窄）"], ["ok", "轮椅正面接近区 800 × 1300"], ["warn", "抽屉 380–530 mm：坐姿可取，站立需弯腰"]] },
+        checks: [["ok", "直行通道 ≥ 760 mm"], ["ok", "作业段旁保留连续干燥通行带"], ["warn", "转向 Ø1050，掉头需选点"]] },
 };
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 function text(x, y, s, o = {}) {
@@ -621,44 +558,32 @@ function frontView(r, ox, gy, s) {
   let g = "";
   if (r.reach) g += `<rect x="${X(-r.W / 2 - 120)}" y="${Y(r.reach[1])}" width="${(r.W + 240) * s}" height="${(r.reach[1] - r.reach[0]) * s}" fill="rgba(63,143,232,.08)"/>`;
   const tireW = 80, d = r.wheel;
-  if (!r.skirt) {
-    g += rrect(X(-r.W / 2), Y(d), tireW * s, d * s, 10 * s, "#3a3a38", INK, 1);
-    g += rrect(X(r.W / 2 - tireW), Y(d), tireW * s, d * s, 10 * s, "#3a3a38", INK, 1);
-  }
-  const cw = r.skirt ? r.W : r.W - 2 * tireW + 20;
-  g += rrect(X(-cw / 2), Y(r.chassisTop), cw * s, (r.chassisTop - (r.skirt ? 30 : 60)) * s, 14 * s, r.skirt ? r.shell : "#55524c");
+  g += rrect(X(-r.W / 2), Y(d), tireW * s, d * s, 10 * s, "#3a3a38", INK, 1);
+  g += rrect(X(r.W / 2 - tireW), Y(d), tireW * s, d * s, 10 * s, "#3a3a38", INK, 1);
+  const cw = r.W - 2 * tireW + 20;
+  g += rrect(X(-cw / 2), Y(r.chassisTop), cw * s, (r.chassisTop - 60) * s, 14 * s, "#55524c");
   const bw = r.W - 40;
   g += rrect(X(-bw / 2), Y(r.bodyTop), bw * s, (r.bodyTop - r.chassisTop + 20) * s, 70 * s, r.shell);
   (r.comps || []).forEach(([z0, z1, name]) => {
     g += rrect(X(-bw / 2 + 30), Y(z1), (bw - 60) * s, (z1 - z0) * s, 14 * s, "#fff", r.accent, 1);
     g += text(ox, Y((z0 + z1) / 2) + 4, name, { size: 10, fill: INK });
   });
-  if (r.drawer) {
-    g += rrect(X(-bw / 2 + 50), Y(r.drawer[1]), (bw - 100) * s, (r.drawer[1] - r.drawer[0]) * s, 10 * s, "#fff", r.accent, 1);
-    g += text(ox, Y((r.drawer[0] + r.drawer[1]) / 2) + 4, "药品抽屉", { size: 10, fill: INK });
-  }
   if (r.brush) {
     for (const sx of [-1, 1]) g += `<ellipse cx="${X(sx * (r.W / 2 - 50))}" cy="${Y(14)}" rx="${r.brush.r * s}" ry="${14 * s}" fill="#9a968c" stroke="${INK}" stroke-width="1"/>`;
     g += rrect(X(-bw / 2 + 10), Y(r.chassisTop - 40), (bw - 20) * s, 40 * s, 6 * s, "#d7e3ef", r.accent, 1);
   }
-  if (r.rail) g += `<line x1="${X(-bw / 2 - 12)}" y1="${Y(r.rail)}" x2="${X(bw / 2 + 12)}" y2="${Y(r.rail)}" stroke="${r.accent}" stroke-width="${30 * s}" stroke-linecap="round"/>`;
   g += `<line x1="${X(-bw / 2 + 20)}" y1="${Y(r.bodyTop)}" x2="${X(bw / 2 - 20)}" y2="${Y(r.bodyTop)}" stroke="${BLUE}" stroke-width="${18 * s}" stroke-linecap="round"/>`;
   g += rrect(X(-r.headW / 2), Y(r.H), r.headW * s, (r.H - r.bodyTop - 10) * s, 40 * s, r.shell);
   g += rrect(X(-r.headW / 2 + 30), Y(r.H - 30), (r.headW - 60) * s, (r.H - r.bodyTop - 70) * s, 24 * s, "#1d1d1b", "#1d1d1b", 1);
-  if (r.sos) g += `<rect x="${X(-45)}" y="${Y(r.H + 22)}" width="${90 * s}" height="${26 * s}" rx="${8 * s}" fill="#d9483b" stroke="${INK}" stroke-width="1"/>`;
-  if (r.mast) {
-    g += `<rect x="${X(-18)}" y="${Y(r.mast - 90)}" width="${36 * s}" height="${(r.mast - 90 - r.H) * s}" fill="#b9bdc2" stroke="${INK}" stroke-width="1" stroke-dasharray="3 2"/>`;
-    g += `<circle cx="${ox}" cy="${Y(r.mast - 70)}" r="${55 * s}" fill="#2b2f35" stroke="${INK}"/>`;
-    g += rrect(X(-55), Y(r.mast), 110 * s, 40 * s, 6 * s, "#e9e9e6");
-  }
   g += `<line x1="${X(-r.W / 2 - 160)}" y1="${gy}" x2="${X(r.W / 2 + 160)}" y2="${gy}" stroke="${INK}" stroke-width="1.2"/>`;
   if (r.reach) {
     g += text(X(r.W / 2 + 128), Y(r.reach[1]) + 12, "取物高度", { anchor: "start", fill: BLUE, size: 10 });
     g += text(X(r.W / 2 + 128), Y(r.reach[1]) + 25, `${r.reach[0]}–${r.reach[1]}`, { anchor: "start", fill: BLUE, size: 10 });
+    g += `<line x1="${X(-r.W / 2 - 120)}" y1="${Y(650)}" x2="${X(r.W / 2 + 120)}" y2="${Y(650)}" stroke="${ORANGE}" stroke-dasharray="4 3"/>`;
+    g += text(X(r.W / 2 + 128), Y(650) + 4, "托盘面 ≈ 650", { anchor: "start", fill: ORANGE, size: 10, weight: 600 });
   }
   g += dimH(X(-r.W / 2), X(r.W / 2), gy + 26, `${r.W}`);
   g += dimV(Y(r.H), gy, X(-r.W / 2 - 60), `${r.H}`);
-  if (r.mast) g += dimV(Y(r.mast), gy, X(r.W / 2 + 70), `${r.mast}（升杆）`, MUTED);
   g += text(ox, gy + 58, "正视图", { fill: INK, weight: 600, size: 12 });
   return g;
 }
@@ -666,16 +591,15 @@ function sideView(r, ox, gy, s) {
   const X = (mm) => ox + mm * s, Y = (mm) => gy - mm * s, d = r.wheel;
   let g = "";
   const bl = r.L - 30;
-  g += rrect(X(-bl / 2), Y(r.chassisTop), bl * s, (r.chassisTop - (r.skirt ? 30 : 60)) * s, 16 * s, r.skirt ? r.shell : "#55524c");
-  if (!r.skirt) for (const cx of [-r.L / 2 + d / 2, r.L / 2 - d / 2]) {
+  g += rrect(X(-bl / 2), Y(r.chassisTop), bl * s, (r.chassisTop - 60) * s, 16 * s, "#55524c");
+  for (const cx of [-r.L / 2 + d / 2, r.L / 2 - d / 2]) {
     g += `<circle cx="${X(cx)}" cy="${Y(d / 2)}" r="${d / 2 * s}" fill="#3a3a38" stroke="${INK}"/>`;
     g += `<circle cx="${X(cx)}" cy="${Y(d / 2)}" r="${d / 4.5 * s}" fill="#9a968c"/>`;
   }
   g += rrect(X(-bl / 2 + 10), Y(r.bodyTop), (bl - 20) * s, (r.bodyTop - r.chassisTop + 20) * s, 80 * s, r.shell);
   if (r.comps) r.comps.forEach(([z0, z1]) => { g += `<line x1="${X(bl / 2 - 10)}" y1="${Y(z1)}" x2="${X(bl / 2 - 10)}" y2="${Y(z0)}" stroke="${r.accent}" stroke-width="4"/>`; });
-  if (r.drawer) g += `<rect x="${X(bl / 2 - 10)}" y="${Y(r.drawer[1])}" width="${26 * s}" height="${(r.drawer[1] - r.drawer[0]) * s}" fill="${r.accent}"/>`;
   let headX = 30;
-  if (r.brush) {   // 清扫款：头部在前，垃圾箱在后
+  if (r.brush) {
     headX = r.L * 0.18;
     g += rrect(X(-bl / 2 + 20), Y(r.bodyTop + 50), (bl * 0.45) * s, 60 * s, 10 * s, "#d7e3ef", r.accent, 1);
     g += text(X(-bl / 2 + 20 + bl * 0.225), Y(r.bodyTop + 50) - 6, "密闭垃圾箱", { size: 9.5, fill: INK });
@@ -686,10 +610,6 @@ function sideView(r, ox, gy, s) {
   const hl = r.brush ? r.headW : r.L * 0.62;
   g += rrect(X(-hl / 2 + headX), Y(r.H), hl * s, (r.H - r.bodyTop - 10) * s, 46 * s, r.shell);
   g += `<line x1="${X(hl / 2 + headX)}" y1="${Y(r.H - 30)}" x2="${X(hl / 2 + headX + 20)}" y2="${Y(r.bodyTop + 30)}" stroke="#1d1d1b" stroke-width="${30 * s}" stroke-linecap="round"/>`;
-  if (r.mast) {
-    g += `<rect x="${X(-40)}" y="${Y(r.mast - 90)}" width="${36 * s}" height="${(r.mast - 90 - r.H) * s}" fill="#b9bdc2" stroke="${INK}" stroke-dasharray="3 2"/>`;
-    g += `<circle cx="${X(-22)}" cy="${Y(r.mast - 70)}" r="${55 * s}" fill="#2b2f35" stroke="${INK}"/>`;
-  }
   g += text(X(r.L / 2 + 30), Y(r.H) + 4, "前 →", { anchor: "start", size: 10 });
   g += `<line x1="${X(-r.L / 2 - 120)}" y1="${gy}" x2="${X(r.L / 2 + 120)}" y2="${gy}" stroke="${INK}" stroke-width="1.2"/>`;
   g += dimH(X(-r.L / 2), X(r.L / 2), gy + 26, `${r.L}`);
@@ -702,13 +622,6 @@ function topView(r, ox, oy, s) {
   let g = "";
   const m = r.margin;
   g += `<rect x="${X(-r.W / 2 - m)}" y="${Y(-r.L / 2 - 40)}" width="${(r.W + 2 * m) * s}" height="${(r.L + 80) * s}" fill="rgba(120,140,93,.08)" stroke="#788c5d" stroke-dasharray="5 4"/>`;
-  if (r.approach) {
-    const a = r.approach, y0 = -r.L / 2 - r.front.d - a.d;
-    g += `<rect x="${X(-a.w / 2)}" y="${Y(y0)}" width="${a.w * s}" height="${a.d * s}" fill="rgba(63,143,232,.07)" stroke="${BLUE}" stroke-dasharray="4 3"/>`;
-    g += rrect(X(-300), Y(y0 + 120), 600 * s, 1000 * s, 60 * s, "rgba(63,143,232,.10)", BLUE, 1);
-    g += text(ox, Y(y0 + 620), "轮椅接近区", { fill: BLUE, size: 10.5, weight: 600 });
-    g += text(ox, Y(y0 + 620) + 14, `${a.w} × ${a.d}`, { fill: BLUE, size: 10 });
-  }
   g += `<circle cx="${ox}" cy="${oy}" r="${r.turn / 2 * s}" fill="none" stroke="${ORANGE}" stroke-width="1.3" stroke-dasharray="6 4"/>`;
   g += rrect(X(-r.W / 2), Y(-r.L / 2), r.W * s, r.L * s, Math.min(r.W, r.L) * 0.28 * s, r.shell, INK, 1.4);
   g += `<line x1="${X(-r.W / 2 + 60)}" y1="${Y(-r.L / 2 + 12)}" x2="${X(r.W / 2 - 60)}" y2="${Y(-r.L / 2 + 12)}" stroke="${BLUE}" stroke-width="3" stroke-linecap="round"/>`;
@@ -724,15 +637,6 @@ function topView(r, ox, oy, s) {
     g += `<line x1="${X(hx)}" y1="${Y(-r.L / 2)}" x2="${X(hx)}" y2="${Y(-r.L / 2 - w)}" stroke="${INK}" stroke-width="3"/>`;
     g += dimV(Y(-r.L / 2 - w), Y(-r.L / 2), X(r.W / 2 + m + 40), `${w}`);
   }
-  if (r.front && r.front.kind === "drawer") {
-    g += rrect(X(-150), Y(-r.L / 2 - r.front.d), 300 * s, r.front.d * s, 4, "rgba(120,140,93,.18)", r.accent, 1.2);
-    g += dimV(Y(-r.L / 2 - r.front.d), Y(-r.L / 2), X(r.W / 2 + m + 40), `${r.front.d}`);
-  }
-  if (r.side) {
-    const w = r.side.w, hy = r.L / 2 - 100;
-    g += `<path d="M ${X(r.W / 2)} ${Y(hy)} L ${X(r.W / 2 + w)} ${Y(hy)} A ${w * s} ${w * s} 0 0 0 ${X(r.W / 2)} ${Y(hy - w)}" fill="rgba(217,119,87,.10)" stroke="${ORANGE}" stroke-width="1.2"/>`;
-    g += dimH(X(r.W / 2), X(r.W / 2 + w), Y(hy) + 22, `${w}`);
-  }
   g += dimH(X(-r.W / 2 - m), X(r.W / 2 + m), Y(r.L / 2 + 40) + 34, `通行净宽 ≥ ${r.W + 2 * m}`, "#5f7046");
   g += dimH(X(-r.W / 2), X(r.W / 2), Y(r.L / 2 + 40) + 12, `${r.W}`);
   g += dimV(Y(-r.L / 2), Y(r.L / 2), X(-r.W / 2 - m - 34), `${r.L}`);
@@ -742,9 +646,8 @@ function topView(r, ox, oy, s) {
 }
 function drawEnv(key) {
   const r = R[key], sF = 0.25, sT = r.brush ? 0.17 : 0.2;
-  const H = Math.max(r.mast || r.H, 1100), gy = 40 + H * sF;
-  const frontExt = r.approach ? r.L / 2 + r.front.d + r.approach.d
-                 : Math.max(r.turn / 2, r.L / 2 + (r.front ? (r.front.w || r.front.d || 0) : 0) + (r.brush ? 160 : 0));
+  const H = Math.max(r.H, 1100), gy = 40 + H * sF;
+  const frontExt = Math.max(r.turn / 2, r.L / 2 + (r.front ? r.front.w : 0) + (r.brush ? 160 : 0));
   const vbH = Math.max(gy + 76, 60 + (frontExt + Math.max(r.L / 2, r.turn / 2) + 160) * sT + 40);
   const oyTop = 50 + frontExt * sT;
   const svg = `<svg viewBox="0 0 980 ${Math.round(vbH)}" role="img" aria-label="${key.toUpperCase()} 包络图">
@@ -755,10 +658,10 @@ function drawEnv(key) {
     ${text(806, Math.round(vbH) - 14, "俯视动作包络", { fill: INK, weight: 600, size: 12 })}
   </svg>`.replace(/url\(#arw\)/g, `url(#arw-${key})`);
   const checks = `<div class="checks">${r.checks.map(([k, t]) => `<span class="chip ${k}">${k === "warn" ? "⚠" : "✓"} ${t}</span>`).join("")}
-    <span class="chip" style="margin-left:auto;border:0;background:none;color:var(--muted)">单位 mm · 示意非定型</span></div>`;
-  document.getElementById("env-" + key).innerHTML = svg + checks;
+    <span class="chip" style="margin-left:auto;border:0;background:none;color:var(--muted)">单位 mm · 概念外形 · 示意非定型</span></div>`;
+  $("env-" + key).innerHTML = svg + checks;
 }
-["d1", "s1", "p1", "c1"].forEach(drawEnv);
+["d1", "s1"].forEach(drawEnv);
 </script>
 </body>
 </html>

@@ -102,3 +102,15 @@ Generate a new image: a product STATE SHEET of the exact same cleaning robot fro
 ```
 Generate a new image: the exact same cleaning robot (identical design to the previous images, LED ring glowing blue, screen showing the blue sparkle pictogram, side brushes lowered and spinning) sweeping fallen autumn leaves along a red-brick pedestrian path inside an older Chinese residential community on a quiet mid-morning: six-storey red-brick apartment blocks, mature trees, a few parked bicycles at the side; behind the robot a clearly visible clean, completely dry swept strip of brick, in front of it scattered leaves; an elderly resident walking past at a comfortable distance on the cleaned side. Soft morning sunlight, realistic documentary photography, eye-level camera about 1.2 m high, the robot sharp and occupying about one third of the frame. No text, no readable signs, no logos, no puddles. Landscape 3:2.
 ```
+
+---
+
+## 第三轮（2026-11-04）：对齐《双清苑社区机器人服务体系研究》
+
+研究报告推演结论为“有人监管的机器清洁 + 人工补做”，原场景图（#12，无人作业）与之不符，补一张监管作业场景。图片额度不再设上限，按需生成。
+
+### #13 · 社区清扫款 · 有人监管作业场景（同一对话，接 #12）
+
+```
+Generate a new image: the exact same cleaning robot (identical design to the previous images, LED ring glowing blue, screen showing the blue sparkle pictogram, side brushes lowered) doing SUPERVISED cleaning of one short marked-off segment of a red-brick path inside an older Chinese residential community in the late morning. A property-management staff member in a plain grey work vest stands a few meters behind the robot holding a small handheld tablet, watching it and ready to pause or take over. Two low, light portable fold-out barriers (plain, no text) mark the short work segment on one half of the path, leaving a continuous, completely dry walking lane for residents on the other half, where a young mother pushes a stroller past without slowing down. The strip the robot has already cleaned is dry; no puddles anywhere. Six-storey red-brick apartment blocks, mature trees, soft daylight, realistic documentary photography, eye-level camera about 1.2 m high, the robot sharp and occupying about one third of the frame. No text, no readable signs, no logos. Landscape 3:2.
+```
