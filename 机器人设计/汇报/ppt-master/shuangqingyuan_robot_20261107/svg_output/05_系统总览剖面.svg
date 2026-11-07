@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-pptx-page-role="content" font-family="'Times New Roman', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <defs>
+    <marker id="arrowAccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#8A4FA3"/>
+    </marker>
+  </defs>
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 40 1152 152">
+    <line x1="64" y1="58" x2="96" y2="58" stroke="#8A4FA3" stroke-width="2"/>
+    <text x="108" y="64" font-size="18" fill="#8A4FA3">二 · 节点设计</text>
+    <text x="64" y="120" font-size="50" font-weight="bold" fill="#3B1F4A">四座门站，两种交付，一车三用</text>
+    <text x="64" y="174" font-size="38" fill="#6E6A72">柜体代替围栏，外侧人工存取，内侧由机器人送到入户门外</text>
+  </g>
+
+  <g id="section-diagram" data-pptx-bounds="64 200 1152 364">
+  <g id="zones">
+      <rect x="64" y="268" width="296" height="292" fill="#F5F4F2"/>
+      <rect x="440" y="268" width="260" height="292" fill="#F7F3F8"/>
+      <g font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">
+        <text x="212" y="230">外侧</text>
+        <text x="400" y="230">边界</text>
+        <text x="570" y="230">内侧</text>
+        <text x="800" y="230">社区道路</text>
+        <text x="1068" y="230">楼栋</text>
+      </g>
+      <g font-size="18" fill="#6E6A72" text-anchor="middle">
+        <text x="212" y="256">骑手存件 · 居民取件</text>
+        <text x="400" y="256">柜体代替围栏</text>
+        <text x="570" y="256">机器人专用后场</text>
+        <text x="1068" y="256">乘梯到户</text>
+      </g>
+      <line x1="64" y1="560" x2="1216" y2="560" stroke="#6E6A72" stroke-width="1.5"/>
+    </g>
+
+    <g id="outside-people">
+      <g fill="none" stroke="#6E6A72" stroke-width="2">
+        <circle cx="96" cy="538" r="18"/>
+        <circle cx="160" cy="538" r="18"/>
+        <polyline points="96,538 120,508 160,538"/>
+        <line x1="120" y1="508" x2="140" y2="500"/>
+      </g>
+      <rect x="76" y="494" width="34" height="24" fill="#C8B7D2"/>
+      <g fill="none" stroke="#6E6A72" stroke-width="2">
+        <circle cx="216" cy="414" r="10" fill="#FFFFFF"/>
+        <line x1="216" y1="424" x2="216" y2="490"/>
+        <line x1="216" y1="490" x2="206" y2="558"/>
+        <line x1="216" y1="490" x2="226" y2="558"/>
+        <line x1="216" y1="440" x2="232" y2="474"/>
+        <circle cx="300" cy="414" r="10" fill="#6E6A72"/>
+        <line x1="300" y1="424" x2="300" y2="490"/>
+        <line x1="300" y1="490" x2="290" y2="558"/>
+        <line x1="300" y1="490" x2="310" y2="558"/>
+        <line x1="300" y1="440" x2="346" y2="452"/>
+      </g>
+      <rect x="228" y="472" width="18" height="18" fill="#C8B7D2"/>
+      <rect x="334" y="444" width="16" height="18" fill="#C8B7D2"/>
+      <g font-size="18" fill="#6E6A72" text-anchor="middle">
+        <text x="216" y="392">居民取件</text>
+        <text x="300" y="392">骑手装车</text>
+      </g>
+    </g>
+
+    <g id="station">
+      <rect x="326" y="280" width="154" height="8" fill="#C8B7D2"/>
+      <rect x="360" y="300" width="80" height="260" fill="#E9E5EC" stroke="#9A969C" stroke-width="1"/>
+      <line x1="360" y1="350" x2="440" y2="350" stroke="#9A969C" stroke-width="1"/>
+      <rect x="360" y="400" width="80" height="124" fill="#FFFFFF" stroke="#8A4FA3" stroke-width="1.5"/>
+      <text x="400" y="332" font-size="18" fill="#6E6A72" text-anchor="middle">柜体</text>
+      <text x="400" y="548" font-size="18" font-weight="bold" fill="#8A4FA3" text-anchor="middle">洞口</text>
+      <g id="robot-docked">
+        <rect x="444" y="404" width="72" height="144" rx="6" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.5"/>
+        <line x1="445" y1="436" x2="445" y2="544" stroke="#8A4FA3" stroke-width="4"/>
+        <rect x="442" y="410" width="7" height="22" fill="#3B1F4A"/>
+        <circle cx="460" cy="552" r="7" fill="#6E6A72"/>
+        <circle cx="500" cy="552" r="7" fill="#6E6A72"/>
+      </g>
+      <g id="robot-charging">
+        <rect x="600" y="404" width="72" height="144" rx="6" fill="#FFFFFF" stroke="#9A969C" stroke-width="1.5"/>
+        <line x1="601" y1="436" x2="601" y2="544" stroke="#C8B7D2" stroke-width="4"/>
+        <rect x="598" y="410" width="7" height="22" fill="#9A969C"/>
+        <circle cx="616" cy="552" r="7" fill="#9A969C"/>
+        <circle cx="656" cy="552" r="7" fill="#9A969C"/>
+      </g>
+      <text x="636" y="392" font-size="18" fill="#6E6A72" text-anchor="middle">东墙充电候车</text>
+    </g>
+
+    <g id="route">
+      <line x1="520" y1="352" x2="868" y2="352" stroke="#8A4FA3" stroke-width="2" marker-end="url(#arrowAccent)"/>
+      <text x="694" y="340" font-size="18" font-weight="bold" fill="#8A4FA3" text-anchor="middle">出站</text>
+      <rect x="770" y="488" width="44" height="62" rx="5" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.5"/>
+      <line x1="771" y1="506" x2="771" y2="547" stroke="#8A4FA3" stroke-width="3"/>
+      <circle cx="780" cy="553" r="5" fill="#6E6A72"/>
+      <circle cx="804" cy="553" r="5" fill="#6E6A72"/>
+    </g>
+
+    <g id="building">
+      <rect x="920" y="290" width="280" height="270" fill="#FFFFFF" stroke="#6E6A72" stroke-width="1.5"/>
+      <line x1="920" y1="380" x2="1200" y2="380" stroke="#DCD8DE" stroke-width="1"/>
+      <line x1="920" y1="470" x2="1200" y2="470" stroke="#DCD8DE" stroke-width="1"/>
+      <rect x="940" y="290" width="48" height="270" fill="#F5F4F2" stroke="#9A969C" stroke-width="1"/>
+      <rect x="944" y="306" width="40" height="66" fill="#F3EEF5" stroke="#8A4FA3" stroke-width="1.5"/>
+      <line x1="964" y1="548" x2="964" y2="388" stroke="#8A4FA3" stroke-width="2" stroke-dasharray="6,5" marker-end="url(#arrowAccent)"/>
+      <text x="998" y="520" font-size="18" fill="#8A4FA3">乘梯</text>
+      <rect x="1048" y="320" width="34" height="56" rx="4" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.5"/>
+      <line x1="1082" y1="334" x2="1082" y2="372" stroke="#8A4FA3" stroke-width="3"/>
+      <circle cx="1056" cy="378" r="3" fill="#6E6A72"/>
+      <circle cx="1074" cy="378" r="3" fill="#6E6A72"/>
+      <rect x="1120" y="314" width="30" height="66" fill="#F5F4F2" stroke="#6E6A72" stroke-width="1.2"/>
+      <g fill="none" stroke="#6E6A72" stroke-width="1.8">
+        <circle cx="1176" cy="324" r="7" fill="#FFFFFF"/>
+        <line x1="1176" y1="331" x2="1176" y2="356"/>
+        <line x1="1176" y1="356" x2="1170" y2="380"/>
+        <line x1="1176" y1="356" x2="1182" y2="380"/>
+        <line x1="1176" y1="340" x2="1160" y2="350"/>
+      </g>
+      <text x="1104" y="306" font-size="18" font-weight="bold" fill="#8A4FA3" text-anchor="middle">入户门外交付</text>
+    </g>
+  </g>
+
+  <g id="statements" data-pptx-bounds="64 590 1152 64">
+    <line x1="64" y1="596" x2="1216" y2="596" stroke="#DCD8DE" stroke-width="1"/>
+    <text x="64" y="640" font-size="28" fill="#222222"><tspan font-weight="bold" fill="#3B1F4A">不在家</tspan>：存柜，居民外侧自取</text>
+    <line x1="448" y1="616" x2="448" y2="648" stroke="#DCD8DE" stroke-width="1"/>
+    <line x1="852" y1="616" x2="852" y2="648" stroke="#DCD8DE" stroke-width="1"/>
+    <text x="650" y="640" font-size="28" fill="#222222" text-anchor="middle"><tspan font-weight="bold" fill="#3B1F4A">一车三用</tspan>：配送 · 随行 · 巡逻</text>
+    <text x="1216" y="640" font-size="28" fill="#222222" text-anchor="end"><tspan font-weight="bold" fill="#3B1F4A">在家</tspan>：机器人送到入户门外</text>
+  </g>
+
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="64 684 1152 24">
+    <text x="1216" y="702" font-size="18" fill="#8A4FA3" text-anchor="end">05</text>
+  </g>
+</svg>

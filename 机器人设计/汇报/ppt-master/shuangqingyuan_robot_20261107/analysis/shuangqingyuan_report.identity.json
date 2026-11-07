@@ -1,0 +1,160 @@
+{
+  "source": "/Users/talon/Desktop/bot_demo/机器人设计/汇报/ppt-master/shuangqingyuan_robot_20261107/sources/shuangqingyuan_report.pptx",
+  "slide_count": 16,
+  "canvas": {
+    "width_px": 1280,
+    "height_px": 720,
+    "aspect": 1.7778
+  },
+  "theme": {
+    "palette": {
+      "background": "#FFFFFF",
+      "background_alt": "#F7F7F7",
+      "text": "#222222",
+      "text_alt": "#27182B",
+      "hyperlink": "#660774",
+      "accent1": "#660774",
+      "accent2": "#9B6FA3",
+      "accent3": "#D8BCDC",
+      "accent4": "#E7D7EA",
+      "accent5": "#1D1D24",
+      "accent6": "#717171",
+      "primary": "#660774"
+    },
+    "fonts": {
+      "title": {
+        "latin": "Times New Roman",
+        "ea": "Microsoft YaHei",
+        "scripts": {
+          "Jpan": "游ゴシック Light",
+          "Hang": "맑은 고딕",
+          "Hans": "等线 Light",
+          "Hant": "新細明體"
+        }
+      },
+      "body": {
+        "latin": "Times New Roman",
+        "ea": "Microsoft YaHei",
+        "scripts": {
+          "Jpan": "游ゴシック",
+          "Hang": "맑은 고딕",
+          "Hans": "等线",
+          "Hant": "新細明體"
+        }
+      }
+    },
+    "sizes": {
+      "title": 44.0,
+      "body": 32.0,
+      "body_levels": [
+        32.0,
+        28.0,
+        24.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0
+      ]
+    }
+  },
+  "observed": {
+    "fonts": {
+      "latin": [
+        {
+          "value": "Times New Roman",
+          "count": 469
+        }
+      ],
+      "ea": [
+        {
+          "value": "Microsoft YaHei",
+          "count": 469
+        }
+      ]
+    },
+    "sizes_pt": [
+      {
+        "value": 14.0,
+        "count": 15,
+        "chars": 368
+      },
+      {
+        "value": 9.0,
+        "count": 21,
+        "chars": 312
+      },
+      {
+        "value": 28.0,
+        "count": 15,
+        "chars": 228
+      },
+      {
+        "value": 10.64,
+        "count": 26,
+        "chars": 155
+      },
+      {
+        "value": 12.48,
+        "count": 12,
+        "chars": 134
+      },
+      {
+        "value": 8.56,
+        "count": 20,
+        "chars": 131
+      },
+      {
+        "value": 13.31,
+        "count": 24,
+        "chars": 107
+      },
+      {
+        "value": 10.12,
+        "count": 4,
+        "chars": 103
+      }
+    ],
+    "colors": [
+      {
+        "value": "#FFFFFF",
+        "count": 344
+      },
+      {
+        "value": "#660774",
+        "count": 247
+      },
+      {
+        "value": "#27182B",
+        "count": 110
+      },
+      {
+        "value": "#555555",
+        "count": 99
+      },
+      {
+        "value": "#9B6FA3",
+        "count": 81
+      },
+      {
+        "value": "#777777",
+        "count": 61
+      },
+      {
+        "value": "#666666",
+        "count": 58
+      },
+      {
+        "value": "#999999",
+        "count": 40
+      }
+    ]
+  },
+  "layout_sizes_pt": [
+    {
+      "value": 14.0,
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,7216 @@
+{
+  "schema": "pptx_intake_slide_library.v1",
+  "source_pptx": "/Users/talon/Desktop/bot_demo/机器人设计/汇报/ppt-master/shuangqingyuan_robot_20261107/sources/shuangqingyuan_report.pptx",
+  "slide_count": 16,
+  "canvas_px": {
+    "width": 1280,
+    "height": 720
+  },
+  "slides": [
+    {
+      "slide_index": 1,
+      "page_type": "cover_candidate",
+      "text_summary": "四座门站与\n一车三用的\n配送机器人\n双清苑社区配送机器人服务系统\n汇报人：\n指导老师：\n日期：",
+      "slots": [
+        {
+          "slot_id": "s01_sh2",
+          "role": "title_candidate",
+          "text": "四座门站与\n一车三用的\n配送机器人",
+          "paragraph_count": 3,
+          "geometry": {
+            "x": 59,
+            "y": 182,
+            "width": 424,
+            "height": 180
+          },
+          "text_metrics": {
+            "font_size_px": 46.08,
+            "paragraph_count": 3
+          }
+        },
+        {
+          "slot_id": "s01_sh3",
+          "role": "label_candidate",
+          "text": "双清苑社区配送机器人服务系统",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 59,
+            "y": 377,
+            "width": 439,
+            "height": 31
+          },
+          "text_metrics": {
+            "font_size_px": 19.2,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s01_sh4",
+          "role": "label_candidate",
+          "text": "汇报人：\n指导老师：\n日期：",
+          "paragraph_count": 3,
+          "geometry": {
+            "x": 59,
+            "y": 451,
+            "width": 424,
+            "height": 88
+          },
+          "text_metrics": {
+            "font_size_px": 15.36,
+            "paragraph_count": 3
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [],
+      "diagrams": []
+    },
+    {
+      "slide_index": 2,
+      "page_type": "content_candidate",
+      "text_summary": "从调度沙盘到四座门站\n先验证调度，再调研现场与居民，最后落到门站与机器人设计\n10.19\n调度沙盘\n空车在门口待命\n10.21\n现场调研与系统框架\n4 号门单站\n10.28\n室内调研深化\n入口到户门的节点\n11.04\n问卷与访谈\n服务体系研究\n11.07\n四座门站\n一车三用的配送机器人\n开场\n2",
+      "slots": [
+        {
+          "slot_id": "s02_sh2",
+          "role": "title_candidate",
+          "text": "从调度沙盘到四座门站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh3",
+          "role": "title_candidate",
+          "text": "先验证调度，再调研现场与居民，最后落到门站与机器人设计",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh8",
+          "role": "label_candidate",
+          "text": "10.19",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 131,
+            "y": 544,
+            "width": 73,
+            "height": 30
+          },
+          "text_metrics": {
+            "font_size_px": 23.65,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh9",
+          "role": "label_candidate",
+          "text": "调度沙盘",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 120,
+            "y": 581,
+            "width": 95,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh10",
+          "role": "label_candidate",
+          "text": "空车在门口待命",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 98,
+            "y": 609,
+            "width": 138,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh14",
+          "role": "label_candidate",
+          "text": "10.21",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 367,
+            "y": 544,
+            "width": 73,
+            "height": 30
+          },
+          "text_metrics": {
+            "font_size_px": 23.65,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh15",
+          "role": "label_candidate",
+          "text": "现场调研与系统框架",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 304,
+            "y": 581,
+            "width": 199,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh16",
+          "role": "label_candidate",
+          "text": "4 号门单站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 355,
+            "y": 609,
+            "width": 97,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh20",
+          "role": "label_candidate",
+          "text": "10.28",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 604,
+            "y": 544,
+            "width": 73,
+            "height": 30
+          },
+          "text_metrics": {
+            "font_size_px": 23.65,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh21",
+          "role": "label_candidate",
+          "text": "室内调研深化",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 572,
+            "y": 581,
+            "width": 136,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh22",
+          "role": "label_candidate",
+          "text": "入口到户门的节点",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 562,
+            "y": 609,
+            "width": 156,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh26",
+          "role": "label_candidate",
+          "text": "11.04",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 841,
+            "y": 544,
+            "width": 71,
+            "height": 30
+          },
+          "text_metrics": {
+            "font_size_px": 23.65,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh27",
+          "role": "label_candidate",
+          "text": "问卷与访谈",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 819,
+            "y": 581,
+            "width": 116,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh28",
+          "role": "label_candidate",
+          "text": "服务体系研究",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 817,
+            "y": 609,
+            "width": 120,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh32",
+          "role": "label_candidate",
+          "text": "11.07",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1077,
+            "y": 544,
+            "width": 71,
+            "height": 30
+          },
+          "text_metrics": {
+            "font_size_px": 23.65,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh33",
+          "role": "label_candidate",
+          "text": "四座门站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1066,
+            "y": 581,
+            "width": 95,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh34",
+          "role": "label_candidate",
+          "text": "一车三用的配送机器人",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1017,
+            "y": 609,
+            "width": 192,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh35",
+          "role": "label_candidate",
+          "text": "开场",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s02_sh25",
+          "role": "label_candidate",
+          "text": "2",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [],
+      "diagrams": []
+    },
+    {
+      "slide_index": 3,
+      "page_type": "content_candidate",
+      "text_summary": "四个人行门，是外卖进入小区的必经节点\n七个出入口中①–④为人行门，现状外卖骑手需换车或步行进入\n区位：八家东西线、双清路、大华电子厂中路、双清西一路围合\n紫圈：人行门　灰圈：消防通道、车库口\n来源：1021 汇报框架（区位图、总平面）\n开场\n3",
+      "slots": [
+        {
+          "slot_id": "s03_sh2",
+          "role": "title_candidate",
+          "text": "四个人行门，是外卖进入小区的必经节点",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s03_sh3",
+          "role": "title_candidate",
+          "text": "七个出入口中①–④为人行门，现状外卖骑手需换车或步行进入",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s03_sh5",
+          "role": "label_candidate",
+          "text": "区位：八家东西线、双清路、大华电子厂中路、双清西一路围合",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 657,
+            "width": 668,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 13.44,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s03_sh14",
+          "role": "label_candidate",
+          "text": "紫圈：人行门　灰圈：消防通道、车库口",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 737,
+            "y": 657,
+            "width": 495,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 13.44,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s03_sh15",
+          "role": "label_candidate",
+          "text": "来源：1021 汇报框架（区位图、总平面）",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 687,
+            "width": 912,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s03_sh16",
+          "role": "label_candidate",
+          "text": "开场",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s03_sh25",
+          "role": "label_candidate",
+          "text": "3",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [],
+      "diagrams": []
+    },
+    {
+      "slide_index": 4,
+      "page_type": "content_candidate",
+      "text_summary": "送到哪里、送什么，决定交付方式与舱门\n居民问卷 26 份（双清苑 4 份、跨地区 22 份），另访谈安保、物业、居委会\n送到哪里？\nQ16 · Q16b\n●●●●● 选“社区指定点”的 5 人，全部希望配取件柜\n结论\n在家：机器人送到入户门外\n不在家：存门口外卖柜\n能接受一车多户吗？\nQ18\n74.1%\n独立舱才接受\n完全接受 25.9%\n结论\n不同住户不混舱\n一单可以占多个舱\n送什么、多重？\nQ11 · Q12\n65.0% 单份重量在 2–5 kg\n结论\n舱门只分大、小两种\n大舱装生鲜、日用品，小舱装外卖\n来源：社区机器人服务体系调研问卷（2026.11），加权 = 双清苑 60% + 跨地区 40%\n一 · 问卷分析\n4",
+      "slots": [
+        {
+          "slot_id": "s04_sh2",
+          "role": "title_candidate",
+          "text": "送到哪里、送什么，决定交付方式与舱门",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh3",
+          "role": "title_candidate",
+          "text": "居民问卷 26 份（双清苑 4 份、跨地区 22 份），另访谈安保、物业、居委会",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh5",
+          "role": "title_candidate",
+          "text": "送到哪里？",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 65,
+            "y": 150,
+            "width": 112,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 19.2,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh6",
+          "role": "title_candidate",
+          "text": "Q16 · Q16b",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 355,
+            "y": 159,
+            "width": 72,
+            "height": 15
+          },
+          "text_metrics": {
+            "font_size_px": 12.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh8",
+          "role": "label_candidate",
+          "text": "●●●●● 选“社区指定点”的 5 人，全部希望配取件柜",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 65,
+            "y": 512,
+            "width": 348,
+            "height": 61
+          },
+          "text_metrics": {
+            "font_size_px": 14.72,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh9",
+          "role": "label_candidate",
+          "text": "结论\n在家：机器人送到入户门外\n不在家：存门口外卖柜",
+          "paragraph_count": 3,
+          "geometry": {
+            "x": 50,
+            "y": 586,
+            "width": 379,
+            "height": 90
+          },
+          "text_metrics": {
+            "font_size_px": 16.64,
+            "paragraph_count": 3
+          }
+        },
+        {
+          "slot_id": "s04_sh11",
+          "role": "title_candidate",
+          "text": "能接受一车多户吗？",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 466,
+            "y": 150,
+            "width": 190,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 19.2,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh12",
+          "role": "title_candidate",
+          "text": "Q18",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 793,
+            "y": 159,
+            "width": 35,
+            "height": 15
+          },
+          "text_metrics": {
+            "font_size_px": 12.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh14",
+          "role": "label_candidate",
+          "text": "74.1%",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 472,
+            "y": 361,
+            "width": 191,
+            "height": 38
+          },
+          "text_metrics": {
+            "font_size_px": 26.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh16",
+          "role": "label_candidate",
+          "text": "独立舱才接受",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 695,
+            "y": 352,
+            "width": 119,
+            "height": 23
+          },
+          "text_metrics": {
+            "font_size_px": 14.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh18",
+          "role": "label_candidate",
+          "text": "完全接受 25.9%",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 695,
+            "y": 386,
+            "width": 119,
+            "height": 23
+          },
+          "text_metrics": {
+            "font_size_px": 14.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh19",
+          "role": "label_candidate",
+          "text": "结论\n不同住户不混舱\n一单可以占多个舱",
+          "paragraph_count": 3,
+          "geometry": {
+            "x": 451,
+            "y": 586,
+            "width": 379,
+            "height": 90
+          },
+          "text_metrics": {
+            "font_size_px": 16.64,
+            "paragraph_count": 3
+          }
+        },
+        {
+          "slot_id": "s04_sh21",
+          "role": "title_candidate",
+          "text": "送什么、多重？",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 867,
+            "y": 150,
+            "width": 151,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 19.2,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh22",
+          "role": "title_candidate",
+          "text": "Q11 · Q12",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1163,
+            "y": 159,
+            "width": 66,
+            "height": 15
+          },
+          "text_metrics": {
+            "font_size_px": 12.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh24",
+          "role": "label_candidate",
+          "text": "65.0% 单份重量在 2–5 kg",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 867,
+            "y": 533,
+            "width": 348,
+            "height": 39
+          },
+          "text_metrics": {
+            "font_size_px": 28.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh26",
+          "role": "label_candidate",
+          "text": "结论\n舱门只分大、小两种\n大舱装生鲜、日用品，小舱装外卖",
+          "paragraph_count": 3,
+          "geometry": {
+            "x": 852,
+            "y": 586,
+            "width": 379,
+            "height": 90
+          },
+          "text_metrics": {
+            "font_size_px": 16.64,
+            "paragraph_count": 3
+          }
+        },
+        {
+          "slot_id": "s04_sh27",
+          "role": "label_candidate",
+          "text": "来源：社区机器人服务体系调研问卷（2026.11），加权 = 双清苑 60% + 跨地区 40%",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 687,
+            "width": 912,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh28",
+          "role": "label_candidate",
+          "text": "一 · 问卷分析",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s04_sh25",
+          "role": "label_candidate",
+          "text": "4",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [
+        {
+          "chart_id": "s04_ch7",
+          "chart_type": "barChart",
+          "category_count": 0,
+          "series_count": 1,
+          "categories": [],
+          "series": [
+            {
+              "name": "Q16",
+              "values": [
+                0.795,
+                0.336,
+                0.091,
+                0.091
+              ],
+              "chart_type": "barChart"
+            }
+          ],
+          "title": "",
+          "chart_kind": "classic",
+          "plot_types": [
+            "barChart"
+          ],
+          "edit_capability": {
+            "supported": true,
+            "code": "chart_edit_category_single_plot",
+            "message": "single classic plot uses c:cat/c:val series",
+            "plot_type": "barChart",
+            "plot_count": 1,
+            "data_model": "category",
+            "warnings": [
+              {
+                "code": "chart_edit_multilevel_categories_flattened",
+                "message": "OOXML chart editing will flatten multi-level categories to the replacement single-level category cache"
+              }
+            ]
+          }
+        },
+        {
+          "chart_id": "s04_ch13",
+          "chart_type": "doughnutChart",
+          "category_count": 2,
+          "series_count": 1,
+          "categories": [
+            "独立舱才接受",
+            "完全接受"
+          ],
+          "series": [
+            {
+              "name": "Q18",
+              "values": [
+                74.1,
+                25.9
+              ],
+              "chart_type": "doughnutChart"
+            }
+          ],
+          "title": "",
+          "chart_kind": "classic",
+          "plot_types": [
+            "doughnutChart"
+          ],
+          "edit_capability": {
+            "supported": true,
+            "code": "chart_edit_category_single_plot",
+            "message": "single classic plot uses c:cat/c:val series",
+            "plot_type": "doughnutChart",
+            "plot_count": 1,
+            "data_model": "category",
+            "warnings": []
+          }
+        },
+        {
+          "chart_id": "s04_ch23",
+          "chart_type": "barChart",
+          "category_count": 0,
+          "series_count": 1,
+          "categories": [],
+          "series": [
+            {
+              "name": "Q11",
+              "values": [
+                0.836,
+                0.627,
+                0.536,
+                0.24100000000000002,
+                0.18600000000000003
+              ],
+              "chart_type": "barChart"
+            }
+          ],
+          "title": "",
+          "chart_kind": "classic",
+          "plot_types": [
+            "barChart"
+          ],
+          "edit_capability": {
+            "supported": true,
+            "code": "chart_edit_category_single_plot",
+            "message": "single classic plot uses c:cat/c:val series",
+            "plot_type": "barChart",
+            "plot_count": 1,
+            "data_model": "category",
+            "warnings": [
+              {
+                "code": "chart_edit_multilevel_categories_flattened",
+                "message": "OOXML chart editing will flatten multi-level categories to the replacement single-level category cache"
+              }
+            ]
+          }
+        }
+      ],
+      "diagrams": [],
+      "fill_risk": {
+        "has_non_text_content": true,
+        "kinds": [
+          "chart"
+        ],
+        "reason": "has non-text content (chart) that text-fill does not replace automatically; cover tables/charts with explicit edits"
+      }
+    },
+    {
+      "slide_index": 5,
+      "page_type": "content_candidate",
+      "text_summary": "要什么服务、何时运行、担心什么，决定分工与运行规则\n配送与清洁并列第一，巡查、随行由配送车错峰承担\n要哪些服务？\nQ3\n结论\n配送车兼做巡查、随行\n清扫车独立\n什么时段可以运行？\nQ4 · 加权 %\n■ 接受度高　□ 本方案采用的时段　配送按订单运行\n结论\n平峰随行 · 夜间巡逻 · 清扫在平峰\n配送按订单量运行\n担心什么？\nQ6 · Q8\n充电与存放选在哪里（Q8）\n结论\n居民先乘梯 · 低噪运行 · 异常回门卫\n集中充电，不进单元门厅\n来源：社区机器人服务体系调研问卷（2026.11），加权 = 双清苑 60% + 跨地区 40%\n一 · 问卷分析\n5\n早高峰\n午休\n晚高峰\n夜间\n平峰\n巡查\n16\n35\n18\n35\n54\n随行\n39\n31\n33\n9\n45\n清洁\n5\n11\n4\n46\n61",
+      "slots": [
+        {
+          "slot_id": "s05_sh2",
+          "role": "title_candidate",
+          "text": "要什么服务、何时运行、担心什么，决定分工与运行规则",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s05_sh3",
+          "role": "title_candidate",
+          "text": "配送与清洁并列第一，巡查、随行由配送车错峰承担",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s05_sh5",
+          "role": "title_candidate",
+          "text": "要哪些服务？",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 65,
+            "y": 150,
+            "width": 132,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 19.2,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s05_sh6",
+          "role": "title_candidate",
+          "text": "Q3",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 383,
+            "y": 159,
+            "width": 29,
+            "height": 15
+          },
+          "text_metrics": {
+            "font_size_px": 12.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s05_sh8",
+          "role": "label_candidate",
+          "text": "结论\n配送车兼做巡查、随行\n清扫车独立",
+          "paragraph_count": 3,
+          "geometry": {
+            "x": 50,
+            "y": 586,
+            "width": 364,
+            "height": 90
+          },
+          "text_metrics": {
+            "font_size_px": 16.64,
+            "paragraph_count": 3
+          }
+        },
+        {
+          "slot_id": "s05_sh10",
+          "role": "title_candidate",
+          "text": "什么时段可以运行？",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 451,
+            "y": 150,
+            "width": 190,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 19.2,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s05_sh11",
+          "role": "title_candidate",
+          "text": "Q4 · 加权 %",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 766,
+            "y": 157,
+            "width": 77,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 12.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s05_sh13",
+          "role": "body_candidate",
+          "text": "■ 接受度高　□ 本方案采用的时段　配送按订单运行",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 451,
+            "y": 462,
+            "width": 377,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 12.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s05_sh14",
+          "role": "label_candidate",
+          "text": "结论\n平峰随行 · 夜间巡逻 · 清扫在平峰\n配送按订单量运行",
+          "paragraph_count": 3,
+          "geometry": {
+            "x": 436,
+            "y": 586,
+            "width": 408,
+            "height": 90
+          },
+          "text_metrics": {
+            "font_size_px": 16.64,
+            "paragraph_count": 3
+          }
+        },
+        {
+          "slot_id": "s05_sh16",
+          "role": "title_candidate",
+          "text": "担心什么？",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 882,
+            "y": 150,
+            "width": 112,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 19.2,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s05_sh17",
+          "role": "title_candidate",
+          "text": "Q6 · Q8",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1175,
+            "y": 159,
+            "width": 54,
+            "height": 15
+          },
+          "text_metrics": {
+            "font_size_px": 12.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s05_sh19",
+          "role": "label_candidate",
+          "text": "充电与存放选在哪里（Q8）",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 882,
+            "y": 388,
+            "width": 348,
+            "height": 28
+          },
+          "text_metrics": {
+            "font_size_px": 13.44,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s05_sh22",
+          "role": "label_candidate",
+          "text": "结论\n居民先乘梯 · 低噪运行 · 异常回门卫\n集中充电，不进单元门厅",
+          "paragraph_count": 3,
+          "geometry": {
+            "x": 866,
+            "y": 586,
+            "width": 364,
+            "height": 90
+          },
+          "text_metrics": {
+            "font_size_px": 16.64,
+            "paragraph_count": 3
+          }
+        },
+        {
+          "slot_id": "s05_sh23",
+          "role": "label_candidate",
+          "text": "来源：社区机器人服务体系调研问卷（2026.11），加权 = 双清苑 60% + 跨地区 40%",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 687,
+            "width": 912,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s05_sh24",
+          "role": "label_candidate",
+          "text": "一 · 问卷分析",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s05_sh25",
+          "role": "label_candidate",
+          "text": "5",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s05_sh6",
+          "role": "body_candidate",
+          "text": "早高峰\n午休\n晚高峰\n夜间\n平峰\n巡查\n16\n35\n18\n35\n54\n随行\n39\n31\n33\n9\n45\n清洁\n5\n11\n4\n46\n61",
+          "paragraph_count": 23,
+          "geometry": {
+            "x": 451,
+            "y": 282,
+            "width": 377,
+            "height": 96
+          },
+          "text_metrics": {
+            "font_size_px": 15.33,
+            "paragraph_count": 23
+          }
+        }
+      ],
+      "tables": [
+        {
+          "table_id": "s05_tbl6",
+          "row_count": 4,
+          "column_count": 6,
+          "rows": [
+            {
+              "row": 0,
+              "cells": [
+                {
+                  "row": 0,
+                  "col": 0,
+                  "text": "",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 0,
+                  "anchor_col": 0
+                },
+                {
+                  "row": 0,
+                  "col": 1,
+                  "text": "早高峰",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 0,
+                  "anchor_col": 1
+                },
+                {
+                  "row": 0,
+                  "col": 2,
+                  "text": "午休",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 0,
+                  "anchor_col": 2
+                },
+                {
+                  "row": 0,
+                  "col": 3,
+                  "text": "晚高峰",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 0,
+                  "anchor_col": 3
+                },
+                {
+                  "row": 0,
+                  "col": 4,
+                  "text": "夜间",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 0,
+                  "anchor_col": 4
+                },
+                {
+                  "row": 0,
+                  "col": 5,
+                  "text": "平峰",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 0,
+                  "anchor_col": 5
+                }
+              ]
+            },
+            {
+              "row": 1,
+              "cells": [
+                {
+                  "row": 1,
+                  "col": 0,
+                  "text": "巡查",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 1,
+                  "anchor_col": 0
+                },
+                {
+                  "row": 1,
+                  "col": 1,
+                  "text": "16",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 1,
+                  "anchor_col": 1
+                },
+                {
+                  "row": 1,
+                  "col": 2,
+                  "text": "35",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 1,
+                  "anchor_col": 2
+                },
+                {
+                  "row": 1,
+                  "col": 3,
+                  "text": "18",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 1,
+                  "anchor_col": 3
+                },
+                {
+                  "row": 1,
+                  "col": 4,
+                  "text": "35",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 1,
+                  "anchor_col": 4
+                },
+                {
+                  "row": 1,
+                  "col": 5,
+                  "text": "54",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 1,
+                  "anchor_col": 5
+                }
+              ]
+            },
+            {
+              "row": 2,
+              "cells": [
+                {
+                  "row": 2,
+                  "col": 0,
+                  "text": "随行",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 2,
+                  "anchor_col": 0
+                },
+                {
+                  "row": 2,
+                  "col": 1,
+                  "text": "39",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 2,
+                  "anchor_col": 1
+                },
+                {
+                  "row": 2,
+                  "col": 2,
+                  "text": "31",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 2,
+                  "anchor_col": 2
+                },
+                {
+                  "row": 2,
+                  "col": 3,
+                  "text": "33",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 2,
+                  "anchor_col": 3
+                },
+                {
+                  "row": 2,
+                  "col": 4,
+                  "text": "9",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 2,
+                  "anchor_col": 4
+                },
+                {
+                  "row": 2,
+                  "col": 5,
+                  "text": "45",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 2,
+                  "anchor_col": 5
+                }
+              ]
+            },
+            {
+              "row": 3,
+              "cells": [
+                {
+                  "row": 3,
+                  "col": 0,
+                  "text": "清洁",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 3,
+                  "anchor_col": 0
+                },
+                {
+                  "row": 3,
+                  "col": 1,
+                  "text": "5",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 3,
+                  "anchor_col": 1
+                },
+                {
+                  "row": 3,
+                  "col": 2,
+                  "text": "11",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 3,
+                  "anchor_col": 2
+                },
+                {
+                  "row": 3,
+                  "col": 3,
+                  "text": "4",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 3,
+                  "anchor_col": 3
+                },
+                {
+                  "row": 3,
+                  "col": 4,
+                  "text": "46",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 3,
+                  "anchor_col": 4
+                },
+                {
+                  "row": 3,
+                  "col": 5,
+                  "text": "61",
+                  "merge_role": "none",
+                  "is_merge_anchor": false,
+                  "is_merge_slave": false,
+                  "row_span": 1,
+                  "col_span": 1,
+                  "h_merge": false,
+                  "v_merge": false,
+                  "anchor_row": 3,
+                  "anchor_col": 5
+                }
+              ]
+            }
+          ],
+          "merge_topology": {
+            "has_merges": false,
+            "anchors": [],
+            "slave_cells": []
+          }
+        }
+      ],
+      "charts": [
+        {
+          "chart_id": "s05_ch7",
+          "chart_type": "barChart",
+          "category_count": 0,
+          "series_count": 1,
+          "categories": [],
+          "series": [
+            {
+              "name": "Q3",
+              "values": [
+                0.927,
+                0.927,
+                0.741,
+                0.609,
+                0.591,
+                0.518,
+                0.314
+              ],
+              "chart_type": "barChart"
+            }
+          ],
+          "title": "",
+          "chart_kind": "classic",
+          "plot_types": [
+            "barChart"
+          ],
+          "edit_capability": {
+            "supported": true,
+            "code": "chart_edit_category_single_plot",
+            "message": "single classic plot uses c:cat/c:val series",
+            "plot_type": "barChart",
+            "plot_count": 1,
+            "data_model": "category",
+            "warnings": [
+              {
+                "code": "chart_edit_multilevel_categories_flattened",
+                "message": "OOXML chart editing will flatten multi-level categories to the replacement single-level category cache"
+              }
+            ]
+          }
+        },
+        {
+          "chart_id": "s05_ch18",
+          "chart_type": "barChart",
+          "category_count": 0,
+          "series_count": 1,
+          "categories": [],
+          "series": [
+            {
+              "name": "Q6",
+              "values": [
+                0.6679999999999999,
+                0.65,
+                0.591,
+                0.573,
+                0.536
+              ],
+              "chart_type": "barChart"
+            }
+          ],
+          "title": "",
+          "chart_kind": "classic",
+          "plot_types": [
+            "barChart"
+          ],
+          "edit_capability": {
+            "supported": true,
+            "code": "chart_edit_category_single_plot",
+            "message": "single classic plot uses c:cat/c:val series",
+            "plot_type": "barChart",
+            "plot_count": 1,
+            "data_model": "category",
+            "warnings": [
+              {
+                "code": "chart_edit_multilevel_categories_flattened",
+                "message": "OOXML chart editing will flatten multi-level categories to the replacement single-level category cache"
+              }
+            ]
+          }
+        },
+        {
+          "chart_id": "s05_ch21",
+          "chart_type": "barChart",
+          "category_count": 0,
+          "series_count": 1,
+          "categories": [],
+          "series": [
+            {
+              "name": "Q8",
+              "values": [
+                0.555,
+                0.16399999999999998
+              ],
+              "chart_type": "barChart"
+            }
+          ],
+          "title": "",
+          "chart_kind": "classic",
+          "plot_types": [
+            "barChart"
+          ],
+          "edit_capability": {
+            "supported": true,
+            "code": "chart_edit_category_single_plot",
+            "message": "single classic plot uses c:cat/c:val series",
+            "plot_type": "barChart",
+            "plot_count": 1,
+            "data_model": "category",
+            "warnings": [
+              {
+                "code": "chart_edit_multilevel_categories_flattened",
+                "message": "OOXML chart editing will flatten multi-level categories to the replacement single-level category cache"
+              }
+            ]
+          }
+        }
+      ],
+      "diagrams": [],
+      "fill_risk": {
+        "has_non_text_content": true,
+        "kinds": [
+          "table",
+          "chart"
+        ],
+        "reason": "has non-text content (table/chart) that text-fill does not replace automatically; cover tables/charts with explicit edits"
+      }
+    },
+    {
+      "slide_index": 6,
+      "page_type": "content_candidate",
+      "text_summary": "四座门站，两种交付，一车三用\n柜体代替围栏，外侧人工存取，内侧由机器人送到入户门外\n外侧\n骑手存件 · 居民取件\n边界\n柜体代替围栏\n内侧\n机器人专用后场\n社区道路\n楼栋\n乘梯到户\n四座门站\n①\n②\n③\n④\n居民取件\n骑手装车\n柜体\n洞口\n东墙充电候车\n出站\n乘梯\n入户门外交付\n不在家：存柜，居民外侧自取\n在家：机器人送到入户门外\n配送车一车三用\n配送\n随行\n巡逻\n二 · 节点设计\n6",
+      "slots": [
+        {
+          "slot_id": "s06_sh2",
+          "role": "title_candidate",
+          "text": "四座门站，两种交付，一车三用",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh3",
+          "role": "title_candidate",
+          "text": "柜体代替围栏，外侧人工存取，内侧由机器人送到入户门外",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh5",
+          "role": "label_candidate",
+          "text": "外侧",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 164,
+            "y": 200,
+            "width": 53,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh6",
+          "role": "label_candidate",
+          "text": "骑手存件 · 居民取件",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 111,
+            "y": 227,
+            "width": 158,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh8",
+          "role": "label_candidate",
+          "text": "边界",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 341,
+            "y": 200,
+            "width": 53,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh9",
+          "role": "label_candidate",
+          "text": "柜体代替围栏",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 312,
+            "y": 227,
+            "width": 111,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh11",
+          "role": "label_candidate",
+          "text": "内侧",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 495,
+            "y": 200,
+            "width": 53,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh12",
+          "role": "label_candidate",
+          "text": "机器人专用后场",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 458,
+            "y": 227,
+            "width": 128,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh14",
+          "role": "label_candidate",
+          "text": "社区道路",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 711,
+            "y": 200,
+            "width": 95,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh16",
+          "role": "label_candidate",
+          "text": "楼栋",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1027,
+            "y": 200,
+            "width": 53,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh17",
+          "role": "label_candidate",
+          "text": "乘梯到户",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1015,
+            "y": 227,
+            "width": 78,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh20",
+          "role": "label_candidate",
+          "text": "四座门站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 75,
+            "y": 268,
+            "width": 84,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh23",
+          "role": "label_candidate",
+          "text": "①",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 216,
+            "y": 313,
+            "width": 29,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh25",
+          "role": "label_candidate",
+          "text": "②",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 113,
+            "y": 313,
+            "width": 29,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh27",
+          "role": "label_candidate",
+          "text": "③",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 104,
+            "y": 392,
+            "width": 29,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh29",
+          "role": "label_candidate",
+          "text": "④",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 152,
+            "y": 394,
+            "width": 29,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh39",
+          "role": "label_candidate",
+          "text": "居民取件",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 163,
+            "y": 433,
+            "width": 78,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh46",
+          "role": "label_candidate",
+          "text": "骑手装车",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 251,
+            "y": 433,
+            "width": 78,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh50",
+          "role": "label_candidate",
+          "text": "柜体",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 346,
+            "y": 286,
+            "width": 45,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh51",
+          "role": "label_candidate",
+          "text": "洞口",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 346,
+            "y": 436,
+            "width": 45,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh62",
+          "role": "label_candidate",
+          "text": "东墙充电候车",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 507,
+            "y": 350,
+            "width": 111,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh64",
+          "role": "label_candidate",
+          "text": "出站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 635,
+            "y": 311,
+            "width": 48,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh77",
+          "role": "label_candidate",
+          "text": "乘梯",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 966,
+            "y": 430,
+            "width": 45,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh88",
+          "role": "label_candidate",
+          "text": "入户门外交付",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1030,
+            "y": 313,
+            "width": 120,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh90",
+          "role": "label_candidate",
+          "text": "不在家：存柜，居民外侧自取",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 61,
+            "y": 579,
+            "width": 264,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh92",
+          "role": "label_candidate",
+          "text": "在家：机器人送到入户门外",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 929,
+            "y": 579,
+            "width": 244,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh93",
+          "role": "label_candidate",
+          "text": "配送车一车三用",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 403,
+            "y": 579,
+            "width": 138,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh95",
+          "role": "label_candidate",
+          "text": "配送",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 547,
+            "y": 579,
+            "width": 50,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh97",
+          "role": "label_candidate",
+          "text": "随行",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 633,
+            "y": 579,
+            "width": 50,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh99",
+          "role": "label_candidate",
+          "text": "巡逻",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 718,
+            "y": 579,
+            "width": 50,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh100",
+          "role": "label_candidate",
+          "text": "二 · 节点设计",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s06_sh25",
+          "role": "label_candidate",
+          "text": "6",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [],
+      "diagrams": []
+    },
+    {
+      "slide_index": 7,
+      "page_type": "content_candidate",
+      "text_summary": "四个人行门各设一座门站\n同一标准模块，按各门宽度与岗亭位置适配\n门站 ①\n门站 ②\n门站 ③\n门站 ④\n① 东北口\n② 西北口\n③ 西南口\n④ 东南口\n来源：总平面引自 1021 汇报框架；现状照片为 2026.11 调研\n二 · 节点设计\n7",
+      "slots": [
+        {
+          "slot_id": "s07_sh2",
+          "role": "title_candidate",
+          "text": "四个人行门各设一座门站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s07_sh3",
+          "role": "title_candidate",
+          "text": "同一标准模块，按各门宽度与岗亭位置适配",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s07_sh10",
+          "role": "label_candidate",
+          "text": "门站 ①",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 354,
+            "y": 195,
+            "width": 55,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s07_sh13",
+          "role": "label_candidate",
+          "text": "门站 ②",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 134,
+            "y": 195,
+            "width": 55,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s07_sh16",
+          "role": "label_candidate",
+          "text": "门站 ③",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 115,
+            "y": 600,
+            "width": 55,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s07_sh19",
+          "role": "label_candidate",
+          "text": "门站 ④",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 217,
+            "y": 607,
+            "width": 55,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s07_sh21",
+          "role": "title_candidate",
+          "text": "① 东北口",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 537,
+            "y": 136,
+            "width": 95,
+            "height": 31
+          },
+          "text_metrics": {
+            "font_size_px": 14.72,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s07_sh23",
+          "role": "title_candidate",
+          "text": "② 西北口",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 889,
+            "y": 136,
+            "width": 95,
+            "height": 31
+          },
+          "text_metrics": {
+            "font_size_px": 14.72,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s07_sh25",
+          "role": "label_candidate",
+          "text": "③ 西南口",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 537,
+            "y": 412,
+            "width": 95,
+            "height": 31
+          },
+          "text_metrics": {
+            "font_size_px": 14.72,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s07_sh27",
+          "role": "label_candidate",
+          "text": "④ 东南口",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 889,
+            "y": 412,
+            "width": 95,
+            "height": 31
+          },
+          "text_metrics": {
+            "font_size_px": 14.72,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s07_sh28",
+          "role": "label_candidate",
+          "text": "来源：总平面引自 1021 汇报框架；现状照片为 2026.11 调研",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 687,
+            "width": 912,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s07_sh29",
+          "role": "label_candidate",
+          "text": "二 · 节点设计",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s07_sh25",
+          "role": "label_candidate",
+          "text": "7",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [],
+      "diagrams": []
+    },
+    {
+      "slide_index": 8,
+      "page_type": "content_candidate",
+      "text_summary": "外侧存取，内侧全部留给机器人\n柜体代替原围栏作为边界，充电候车位沿东墙竖排\n街侧（外）\n骑手短停\n存取区：骑手存件 · 居民取件\n人行门\n原围栏\n东\n墙\n柜\n柜\n柜\n柜\n洞口1\n洞口2\n洞口3\n柜体代替原围栏作为边界\n停靠位（对准洞口）\n充电候车\n沿东墙竖排\n机器人专用 · 居民不进入\n补位\n门卫\n异常位\n小区内部道路\n出站\n回站\n居民\n取件后进门回家\n骑手\n图例\n骑手\n居民\n机器人出站、补位\n机器人回站\n异常件\n机器人（紫边为屏幕与舱门）\n充电触点\n柜体操作屏\n人（尺度）\n0\n1 m\n二 · 节点设计\n8",
+      "slots": [
+        {
+          "slot_id": "s08_sh2",
+          "role": "title_candidate",
+          "text": "外侧存取，内侧全部留给机器人",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh3",
+          "role": "title_candidate",
+          "text": "柜体代替原围栏作为边界，充电候车位沿东墙竖排",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh5",
+          "role": "title_candidate",
+          "text": "街侧（外）",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 137,
+            "y": 153,
+            "width": 82,
+            "height": 15
+          },
+          "text_metrics": {
+            "font_size_px": 11.95,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh14",
+          "role": "label_candidate",
+          "text": "骑手短停",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 835,
+            "y": 163,
+            "width": 60,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.36,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh16",
+          "role": "label_candidate",
+          "text": "存取区：骑手存件 · 居民取件",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 636,
+            "y": 232,
+            "width": 191,
+            "height": 15
+          },
+          "text_metrics": {
+            "font_size_px": 11.95,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh26",
+          "role": "label_candidate",
+          "text": "人行门",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 190,
+            "y": 267,
+            "width": 48,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.36,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh27",
+          "role": "label_candidate",
+          "text": "原围栏",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 870,
+            "y": 265,
+            "width": 45,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh29",
+          "role": "label_candidate",
+          "text": "东",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 901,
+            "y": 369,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh30",
+          "role": "label_candidate",
+          "text": "墙",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 901,
+            "y": 385,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh36",
+          "role": "label_candidate",
+          "text": "柜",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 374,
+            "y": 280,
+            "width": 23,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh37",
+          "role": "label_candidate",
+          "text": "柜",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 453,
+            "y": 280,
+            "width": 23,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh38",
+          "role": "label_candidate",
+          "text": "柜",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 732,
+            "y": 280,
+            "width": 23,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh39",
+          "role": "label_candidate",
+          "text": "柜",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 812,
+            "y": 280,
+            "width": 23,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh43",
+          "role": "label_candidate",
+          "text": "洞口1",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 504,
+            "y": 280,
+            "width": 41,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.96,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh45",
+          "role": "label_candidate",
+          "text": "洞口2",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 584,
+            "y": 280,
+            "width": 41,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.96,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh47",
+          "role": "label_candidate",
+          "text": "洞口3",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 664,
+            "y": 280,
+            "width": 41,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.96,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh49",
+          "role": "label_candidate",
+          "text": "柜体代替原围栏作为边界",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 375,
+            "y": 319,
+            "width": 145,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.36,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh70",
+          "role": "label_candidate",
+          "text": "停靠位（对准洞口）",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 544,
+            "y": 376,
+            "width": 121,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.36,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh71",
+          "role": "label_candidate",
+          "text": "充电候车",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 761,
+            "y": 453,
+            "width": 60,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.36,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh72",
+          "role": "label_candidate",
+          "text": "沿东墙竖排",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 753,
+            "y": 468,
+            "width": 68,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh73",
+          "role": "label_candidate",
+          "text": "机器人专用 · 居民不进入",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 533,
+            "y": 514,
+            "width": 143,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.36,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh75",
+          "role": "label_candidate",
+          "text": "补位",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 738,
+            "y": 388,
+            "width": 36,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.36,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh79",
+          "role": "label_candidate",
+          "text": "门卫",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 298,
+            "y": 326,
+            "width": 40,
+            "height": 15
+          },
+          "text_metrics": {
+            "font_size_px": 11.95,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh81",
+          "role": "label_candidate",
+          "text": "异常位",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 293,
+            "y": 443,
+            "width": 48,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.36,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh84",
+          "role": "label_candidate",
+          "text": "小区内部道路",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 559,
+            "y": 618,
+            "width": 90,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh87",
+          "role": "label_candidate",
+          "text": "出站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 395,
+            "y": 659,
+            "width": 36,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.36,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh88",
+          "role": "label_candidate",
+          "text": "回站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 777,
+            "y": 659,
+            "width": 36,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.36,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh90",
+          "role": "label_candidate",
+          "text": "居民",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 228,
+            "y": 185,
+            "width": 36,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.36,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh92",
+          "role": "label_candidate",
+          "text": "取件后进门回家",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 223,
+            "y": 450,
+            "width": 93,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.96,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh94",
+          "role": "label_candidate",
+          "text": "骑手",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 548,
+            "y": 195,
+            "width": 36,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.36,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh95",
+          "role": "title_candidate",
+          "text": "图例",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 955,
+            "y": 150,
+            "width": 40,
+            "height": 15
+          },
+          "text_metrics": {
+            "font_size_px": 11.95,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh97",
+          "role": "label_candidate",
+          "text": "骑手",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1004,
+            "y": 182,
+            "width": 38,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh99",
+          "role": "label_candidate",
+          "text": "居民",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1004,
+            "y": 207,
+            "width": 38,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh101",
+          "role": "label_candidate",
+          "text": "机器人出站、补位",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1004,
+            "y": 233,
+            "width": 116,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh103",
+          "role": "label_candidate",
+          "text": "机器人回站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1004,
+            "y": 258,
+            "width": 77,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh105",
+          "role": "label_candidate",
+          "text": "异常件",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1004,
+            "y": 284,
+            "width": 51,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh108",
+          "role": "label_candidate",
+          "text": "机器人（紫边为屏幕与舱门）",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1004,
+            "y": 311,
+            "width": 182,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh110",
+          "role": "label_candidate",
+          "text": "充电触点",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1004,
+            "y": 338,
+            "width": 64,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh112",
+          "role": "label_candidate",
+          "text": "柜体操作屏",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1004,
+            "y": 364,
+            "width": 77,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh115",
+          "role": "label_candidate",
+          "text": "人（尺度）",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1004,
+            "y": 389,
+            "width": 77,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.16,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh120",
+          "role": "label_candidate",
+          "text": "0",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 955,
+            "y": 441,
+            "width": 17,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh121",
+          "role": "label_candidate",
+          "text": "1 m",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1006,
+            "y": 441,
+            "width": 28,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh122",
+          "role": "label_candidate",
+          "text": "二 · 节点设计",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s08_sh25",
+          "role": "label_candidate",
+          "text": "8",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [],
+      "diagrams": []
+    },
+    {
+      "slide_index": 9,
+      "page_type": "content_candidate",
+      "text_summary": "街侧是一面取件墙，院内是机器人后场\n外侧骑手与居民存取，内侧机器人停靠、补位与充电\n二 · 节点设计\n9",
+      "slots": [
+        {
+          "slot_id": "s09_sh2",
+          "role": "title_candidate",
+          "text": "街侧是一面取件墙，院内是机器人后场",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s09_sh3",
+          "role": "title_candidate",
+          "text": "外侧骑手与居民存取，内侧机器人停靠、补位与充电",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s09_sh6",
+          "role": "label_candidate",
+          "text": "二 · 节点设计",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s09_sh25",
+          "role": "label_candidate",
+          "text": "9",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [],
+      "diagrams": []
+    },
+    {
+      "slide_index": 10,
+      "page_type": "content_candidate",
+      "text_summary": "外侧一面墙：骑手存件、居民取件、机器人装车\n柜格用两翼操作屏，装车用机器人自带屏幕，闸板只在车停稳锁定后打开\n柜体屏\n存件 · 取件\n柜体屏\n存件 · 取件\n双清苑门站 · 外卖柜与机器人交接\n门牌号 · 舱型\n小舱\n小舱\n大舱\n洞口 1\n门牌号 · 舱型\n小舱\n小舱\n大舱\n洞口 2\n洞口 3\n居民\n骑手\nA\nB\nC\nD\nE\nF\nA\n小格 · 外卖\nB\n大格 · 生鲜、日用品\nC\n柜体操作屏（两翼各一）\nD\n洞口：机器人自带屏幕与舱门\nE\n闸板（无车时关闭）\nF\n雨棚\n外\n内\n外\n内\n外\n内\n外\n内\n① 无车\n闸板关闭\n② 车到位锁定\n闸板打开，屏幕朝外\n③ 在机器人屏幕上操作\n选门牌号、舱型，放入\n④ 装载完毕\n闸板关闭，出站，下一台补位\n二 · 节点设计\n10",
+      "slots": [
+        {
+          "slot_id": "s10_sh2",
+          "role": "title_candidate",
+          "text": "外侧一面墙：骑手存件、居民取件、机器人装车",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh3",
+          "role": "title_candidate",
+          "text": "柜格用两翼操作屏，装车用机器人自带屏幕，闸板只在车停稳锁定后打开",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh27",
+          "role": "label_candidate",
+          "text": "柜体屏",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 392,
+            "y": 272,
+            "width": 41,
+            "height": 10
+          },
+          "text_metrics": {
+            "font_size_px": 8.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh28",
+          "role": "label_candidate",
+          "text": "存件 · 取件",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 385,
+            "y": 284,
+            "width": 54,
+            "height": 9
+          },
+          "text_metrics": {
+            "font_size_px": 7.52,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh56",
+          "role": "label_candidate",
+          "text": "柜体屏",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 832,
+            "y": 272,
+            "width": 41,
+            "height": 10
+          },
+          "text_metrics": {
+            "font_size_px": 8.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh57",
+          "role": "label_candidate",
+          "text": "存件 · 取件",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 826,
+            "y": 284,
+            "width": 54,
+            "height": 9
+          },
+          "text_metrics": {
+            "font_size_px": 7.52,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh69",
+          "role": "label_candidate",
+          "text": "双清苑门站 · 外卖柜与机器人交接",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 542,
+            "y": 208,
+            "width": 182,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.79,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh74",
+          "role": "label_candidate",
+          "text": "门牌号 · 舱型",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 503,
+            "y": 265,
+            "width": 63,
+            "height": 9
+          },
+          "text_metrics": {
+            "font_size_px": 7.52,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh78",
+          "role": "label_candidate",
+          "text": "小舱",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 519,
+            "y": 286,
+            "width": 31,
+            "height": 10
+          },
+          "text_metrics": {
+            "font_size_px": 8.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh79",
+          "role": "label_candidate",
+          "text": "小舱",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 519,
+            "y": 309,
+            "width": 31,
+            "height": 10
+          },
+          "text_metrics": {
+            "font_size_px": 8.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh80",
+          "role": "label_candidate",
+          "text": "大舱",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 519,
+            "y": 344,
+            "width": 31,
+            "height": 10
+          },
+          "text_metrics": {
+            "font_size_px": 8.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh81",
+          "role": "label_candidate",
+          "text": "洞口 1",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 514,
+            "y": 378,
+            "width": 40,
+            "height": 11
+          },
+          "text_metrics": {
+            "font_size_px": 9.03,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh86",
+          "role": "label_candidate",
+          "text": "门牌号 · 舱型",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 601,
+            "y": 265,
+            "width": 63,
+            "height": 9
+          },
+          "text_metrics": {
+            "font_size_px": 7.52,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh90",
+          "role": "label_candidate",
+          "text": "小舱",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 617,
+            "y": 286,
+            "width": 31,
+            "height": 10
+          },
+          "text_metrics": {
+            "font_size_px": 8.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh91",
+          "role": "label_candidate",
+          "text": "小舱",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 617,
+            "y": 309,
+            "width": 31,
+            "height": 10
+          },
+          "text_metrics": {
+            "font_size_px": 8.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh92",
+          "role": "label_candidate",
+          "text": "大舱",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 617,
+            "y": 344,
+            "width": 31,
+            "height": 10
+          },
+          "text_metrics": {
+            "font_size_px": 8.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh93",
+          "role": "label_candidate",
+          "text": "洞口 2",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 612,
+            "y": 378,
+            "width": 40,
+            "height": 11
+          },
+          "text_metrics": {
+            "font_size_px": 9.03,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh112",
+          "role": "label_candidate",
+          "text": "洞口 3",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 710,
+            "y": 378,
+            "width": 40,
+            "height": 11
+          },
+          "text_metrics": {
+            "font_size_px": 9.03,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh123",
+          "role": "label_candidate",
+          "text": "居民",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 259,
+            "y": 415,
+            "width": 33,
+            "height": 11
+          },
+          "text_metrics": {
+            "font_size_px": 9.03,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh124",
+          "role": "label_candidate",
+          "text": "骑手",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 973,
+            "y": 415,
+            "width": 33,
+            "height": 11
+          },
+          "text_metrics": {
+            "font_size_px": 9.03,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh126",
+          "role": "label_candidate",
+          "text": "A",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 354,
+            "y": 263,
+            "width": 20,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.79,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh128",
+          "role": "label_candidate",
+          "text": "B",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 354,
+            "y": 360,
+            "width": 19,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.79,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh130",
+          "role": "label_candidate",
+          "text": "C",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 403,
+            "y": 242,
+            "width": 20,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.79,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh132",
+          "role": "label_candidate",
+          "text": "D",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 488,
+            "y": 242,
+            "width": 20,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.79,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh134",
+          "role": "label_candidate",
+          "text": "E",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 721,
+            "y": 309,
+            "width": 19,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.79,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh136",
+          "role": "title_candidate",
+          "text": "F",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 897,
+            "y": 156,
+            "width": 18,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.79,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh138",
+          "role": "label_candidate",
+          "text": "A",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 337,
+            "y": 440,
+            "width": 18,
+            "height": 10
+          },
+          "text_metrics": {
+            "font_size_px": 8.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh139",
+          "role": "label_candidate",
+          "text": "小格 · 外卖",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 357,
+            "y": 439,
+            "width": 67,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.79,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh141",
+          "role": "label_candidate",
+          "text": "B",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 563,
+            "y": 440,
+            "width": 18,
+            "height": 10
+          },
+          "text_metrics": {
+            "font_size_px": 8.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh142",
+          "role": "label_candidate",
+          "text": "大格 · 生鲜、日用品",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 583,
+            "y": 439,
+            "width": 113,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.79,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh144",
+          "role": "label_candidate",
+          "text": "C",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 788,
+            "y": 440,
+            "width": 18,
+            "height": 10
+          },
+          "text_metrics": {
+            "font_size_px": 8.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh145",
+          "role": "label_candidate",
+          "text": "柜体操作屏（两翼各一）",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 809,
+            "y": 439,
+            "width": 138,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.79,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh147",
+          "role": "label_candidate",
+          "text": "D",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 337,
+            "y": 460,
+            "width": 18,
+            "height": 10
+          },
+          "text_metrics": {
+            "font_size_px": 8.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh148",
+          "role": "label_candidate",
+          "text": "洞口：机器人自带屏幕与舱门",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 357,
+            "y": 459,
+            "width": 161,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.79,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh150",
+          "role": "label_candidate",
+          "text": "E",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 563,
+            "y": 460,
+            "width": 18,
+            "height": 10
+          },
+          "text_metrics": {
+            "font_size_px": 8.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh151",
+          "role": "label_candidate",
+          "text": "闸板（无车时关闭）",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 583,
+            "y": 459,
+            "width": 115,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.79,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh153",
+          "role": "label_candidate",
+          "text": "F",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 789,
+            "y": 460,
+            "width": 17,
+            "height": 10
+          },
+          "text_metrics": {
+            "font_size_px": 8.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh154",
+          "role": "label_candidate",
+          "text": "雨棚",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 809,
+            "y": 459,
+            "width": 34,
+            "height": 12
+          },
+          "text_metrics": {
+            "font_size_px": 9.79,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh158",
+          "role": "label_candidate",
+          "text": "外",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 392,
+            "y": 501,
+            "width": 23,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.13,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh159",
+          "role": "label_candidate",
+          "text": "内",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 564,
+            "y": 501,
+            "width": 23,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.13,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh162",
+          "role": "label_candidate",
+          "text": "外",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 603,
+            "y": 501,
+            "width": 23,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.13,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh163",
+          "role": "label_candidate",
+          "text": "内",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 775,
+            "y": 501,
+            "width": 23,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.13,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh166",
+          "role": "label_candidate",
+          "text": "外",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 814,
+            "y": 501,
+            "width": 23,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.13,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh167",
+          "role": "label_candidate",
+          "text": "内",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 986,
+            "y": 501,
+            "width": 23,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.13,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh170",
+          "role": "label_candidate",
+          "text": "外",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1025,
+            "y": 501,
+            "width": 23,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.13,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh171",
+          "role": "label_candidate",
+          "text": "内",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1198,
+            "y": 501,
+            "width": 23,
+            "height": 13
+          },
+          "text_metrics": {
+            "font_size_px": 10.13,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh184",
+          "role": "label_candidate",
+          "text": "① 无车",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 458,
+            "y": 629,
+            "width": 59,
+            "height": 16
+          },
+          "text_metrics": {
+            "font_size_px": 12.68,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh185",
+          "role": "label_candidate",
+          "text": "闸板关闭",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 456,
+            "y": 647,
+            "width": 63,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 10.99,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh202",
+          "role": "label_candidate",
+          "text": "② 车到位锁定",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 647,
+            "y": 629,
+            "width": 104,
+            "height": 16
+          },
+          "text_metrics": {
+            "font_size_px": 12.68,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh203",
+          "role": "label_candidate",
+          "text": "闸板打开，屏幕朝外",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 635,
+            "y": 647,
+            "width": 127,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 10.99,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh222",
+          "role": "label_candidate",
+          "text": "③ 在机器人屏幕上操作",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 829,
+            "y": 629,
+            "width": 163,
+            "height": 16
+          },
+          "text_metrics": {
+            "font_size_px": 12.68,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh223",
+          "role": "label_candidate",
+          "text": "选门牌号、舱型，放入",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 840,
+            "y": 647,
+            "width": 140,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 10.99,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh243",
+          "role": "label_candidate",
+          "text": "④ 装载完毕",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1077,
+            "y": 629,
+            "width": 89,
+            "height": 16
+          },
+          "text_metrics": {
+            "font_size_px": 12.68,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh244",
+          "role": "label_candidate",
+          "text": "闸板关闭，出站，下一台补位",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1032,
+            "y": 647,
+            "width": 179,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 10.99,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh245",
+          "role": "label_candidate",
+          "text": "二 · 节点设计",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s10_sh25",
+          "role": "label_candidate",
+          "text": "10",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [],
+      "diagrams": []
+    },
+    {
+      "slide_index": 11,
+      "page_type": "content_candidate",
+      "text_summary": "一单的完整流程\n按备注分流，机器人一圈闭环，异常件回门卫转存外卖柜\n洞口装载\n骑手用机器人屏幕\n出站\n下一台补位\n乘梯到户\n居民先乘梯\n入户门外交付\n住户在屏幕输码\n返程\n按电量回站\n充电候车\n沿东墙竖排\n机器人一圈\n门站 → 入户门外 → 门站\n骑手到门站\n看用户在平台的备注\n在家？\n在家\n不在家\n柜体屏选格 · 存入\n系统发取件码\n居民回家\n在外侧凭码取件\n无人取件 / 超时\n交付未完成\n机器人回门卫\n停在异常位\n保安取出\n转存外卖柜\n居民回家\n在外侧凭码取件\n二 · 节点设计\n11",
+      "slots": [
+        {
+          "slot_id": "s11_sh2",
+          "role": "title_candidate",
+          "text": "一单的完整流程",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh3",
+          "role": "title_candidate",
+          "text": "按备注分流，机器人一圈闭环，异常件回门卫转存外卖柜",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh12",
+          "role": "label_candidate",
+          "text": "洞口装载",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 392,
+            "y": 396,
+            "width": 95,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh13",
+          "role": "label_candidate",
+          "text": "骑手用机器人屏幕",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 367,
+            "y": 423,
+            "width": 145,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh15",
+          "role": "label_candidate",
+          "text": "出站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 525,
+            "y": 261,
+            "width": 53,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh16",
+          "role": "label_candidate",
+          "text": "下一台补位",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 504,
+            "y": 288,
+            "width": 95,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh18",
+          "role": "label_candidate",
+          "text": "乘梯到户",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 729,
+            "y": 261,
+            "width": 95,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh19",
+          "role": "label_candidate",
+          "text": "居民先乘梯",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 729,
+            "y": 288,
+            "width": 95,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh21",
+          "role": "label_candidate",
+          "text": "入户门外交付",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 820,
+            "y": 396,
+            "width": 136,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh22",
+          "role": "label_candidate",
+          "text": "住户在屏幕输码",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 824,
+            "y": 423,
+            "width": 128,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh24",
+          "role": "label_candidate",
+          "text": "返程",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 749,
+            "y": 532,
+            "width": 53,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh25",
+          "role": "label_candidate",
+          "text": "按电量回站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 729,
+            "y": 558,
+            "width": 95,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh27",
+          "role": "label_candidate",
+          "text": "充电候车",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 504,
+            "y": 532,
+            "width": 95,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh28",
+          "role": "label_candidate",
+          "text": "沿东墙竖排",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 504,
+            "y": 558,
+            "width": 95,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh29",
+          "role": "label_candidate",
+          "text": "机器人一圈",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 596,
+            "y": 393,
+            "width": 136,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 21.29,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh30",
+          "role": "label_candidate",
+          "text": "门站 → 入户门外 → 门站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 559,
+            "y": 424,
+            "width": 209,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh32",
+          "role": "label_candidate",
+          "text": "骑手到门站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 108,
+            "y": 223,
+            "width": 116,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh33",
+          "role": "label_candidate",
+          "text": "看用户在平台的备注",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 85,
+            "y": 249,
+            "width": 161,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh35",
+          "role": "label_candidate",
+          "text": "在家？",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 129,
+            "y": 337,
+            "width": 74,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh38",
+          "role": "label_candidate",
+          "text": "在家",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 250,
+            "y": 323,
+            "width": 48,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh40",
+          "role": "label_candidate",
+          "text": "不在家",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 176,
+            "y": 401,
+            "width": 66,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh42",
+          "role": "label_candidate",
+          "text": "柜体屏选格 · 存入",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 79,
+            "y": 452,
+            "width": 174,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh43",
+          "role": "label_candidate",
+          "text": "系统发取件码",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 110,
+            "y": 479,
+            "width": 111,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh46",
+          "role": "label_candidate",
+          "text": "居民回家",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 118,
+            "y": 547,
+            "width": 95,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh47",
+          "role": "label_candidate",
+          "text": "在外侧凭码取件",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 102,
+            "y": 573,
+            "width": 128,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh49",
+          "role": "label_candidate",
+          "text": "无人取件 / 超时",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1037,
+            "y": 223,
+            "width": 152,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh50",
+          "role": "label_candidate",
+          "text": "交付未完成",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1066,
+            "y": 249,
+            "width": 95,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh52",
+          "role": "label_candidate",
+          "text": "机器人回门卫",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1045,
+            "y": 324,
+            "width": 136,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh53",
+          "role": "label_candidate",
+          "text": "停在异常位",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1066,
+            "y": 351,
+            "width": 95,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh56",
+          "role": "label_candidate",
+          "text": "保安取出",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1066,
+            "y": 426,
+            "width": 95,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh57",
+          "role": "label_candidate",
+          "text": "转存外卖柜",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1066,
+            "y": 453,
+            "width": 95,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh60",
+          "role": "label_candidate",
+          "text": "居民回家",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1066,
+            "y": 528,
+            "width": 95,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.75,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh61",
+          "role": "label_candidate",
+          "text": "在外侧凭码取件",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1049,
+            "y": 555,
+            "width": 128,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh64",
+          "role": "label_candidate",
+          "text": "二 · 节点设计",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s11_sh25",
+          "role": "label_candidate",
+          "text": "11",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [],
+      "diagrams": []
+    },
+    {
+      "slide_index": 12,
+      "page_type": "content_candidate",
+      "text_summary": "三个舱、一块屏，全部在同一面\n下方大舱装生鲜，上方两个小舱装外卖，骑手装车与住户取件都在这一面完成\n1.70 m\n取件码\n小舱\n小舱\n大舱\n屏幕\n正面\n≈600\n舱门面\n侧面\n≈700\n背面：靠东墙充电\n≈1570\n舱内剖面\n餐袋杯托\n餐袋\n生鲜\n二 · 节点设计\n12",
+      "slots": [
+        {
+          "slot_id": "s12_sh2",
+          "role": "title_candidate",
+          "text": "三个舱、一块屏，全部在同一面",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh3",
+          "role": "title_candidate",
+          "text": "下方大舱装生鲜，上方两个小舱装外卖，骑手装车与住户取件都在这一面完成",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh10",
+          "role": "label_candidate",
+          "text": "1.70 m",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 397,
+            "y": 554,
+            "width": 53,
+            "height": 16
+          },
+          "text_metrics": {
+            "font_size_px": 13.05,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh18",
+          "role": "label_candidate",
+          "text": "取件码",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 531,
+            "y": 314,
+            "width": 55,
+            "height": 15
+          },
+          "text_metrics": {
+            "font_size_px": 12.24,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh23",
+          "role": "label_candidate",
+          "text": "小舱",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 459,
+            "y": 352,
+            "width": 44,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 13.87,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh25",
+          "role": "label_candidate",
+          "text": "小舱",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 459,
+            "y": 391,
+            "width": 44,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 13.87,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh27",
+          "role": "label_candidate",
+          "text": "大舱",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 459,
+            "y": 448,
+            "width": 44,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 13.87,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh28",
+          "role": "label_candidate",
+          "text": "屏幕",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 459,
+            "y": 315,
+            "width": 44,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 13.87,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh29",
+          "role": "label_candidate",
+          "text": "正面",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 534,
+            "y": 244,
+            "width": 48,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.49,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh30",
+          "role": "label_candidate",
+          "text": "≈600",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 537,
+            "y": 554,
+            "width": 42,
+            "height": 16
+          },
+          "text_metrics": {
+            "font_size_px": 13.05,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh40",
+          "role": "label_candidate",
+          "text": "舱门面",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 612,
+            "y": 390,
+            "width": 60,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 13.87,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh41",
+          "role": "label_candidate",
+          "text": "侧面",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 714,
+            "y": 244,
+            "width": 48,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.49,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh42",
+          "role": "label_candidate",
+          "text": "≈700",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 717,
+            "y": 554,
+            "width": 42,
+            "height": 16
+          },
+          "text_metrics": {
+            "font_size_px": 13.05,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh55",
+          "role": "label_candidate",
+          "text": "背面：靠东墙充电",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 827,
+            "y": 244,
+            "width": 157,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.49,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh56",
+          "role": "label_candidate",
+          "text": "≈1570",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 962,
+            "y": 404,
+            "width": 50,
+            "height": 16
+          },
+          "text_metrics": {
+            "font_size_px": 13.05,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh57",
+          "role": "label_candidate",
+          "text": "舱内剖面",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1051,
+            "y": 244,
+            "width": 84,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.49,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh76",
+          "role": "label_candidate",
+          "text": "餐袋杯托",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1156,
+            "y": 352,
+            "width": 73,
+            "height": 16
+          },
+          "text_metrics": {
+            "font_size_px": 13.05,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh77",
+          "role": "label_candidate",
+          "text": "餐袋",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1156,
+            "y": 391,
+            "width": 42,
+            "height": 16
+          },
+          "text_metrics": {
+            "font_size_px": 13.05,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh78",
+          "role": "label_candidate",
+          "text": "生鲜",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1156,
+            "y": 448,
+            "width": 42,
+            "height": 16
+          },
+          "text_metrics": {
+            "font_size_px": 13.05,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh79",
+          "role": "label_candidate",
+          "text": "二 · 节点设计",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s12_sh25",
+          "role": "label_candidate",
+          "text": "12",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [],
+      "diagrams": []
+    },
+    {
+      "slide_index": 13,
+      "page_type": "content_candidate",
+      "text_summary": "同一台车按排班切换配送、随行、巡逻\n外形不变，屏幕显示当前任务，清扫车沿用现有设计\n巡逻 · 轮流充电\n平峰：随行 + 配送\n午餐：全员配送\n平峰：随行 + 配送\n晚餐：全员配送\n平峰配送\n巡逻\n0:00\n6:00\n12:00\n18:00\n24:00\n配送 · 骑手装车\n门牌号 3-2-501\n小舱　大舱\n配送 · 住户取件\n请输入取件码\n小舱 1 已到门\n随行\n随行中\n↑ 前往 16 号楼\n巡逻\n巡逻中\n路线 3/8 · 异常即上报\n二 · 节点设计\n13",
+      "slots": [
+        {
+          "slot_id": "s13_sh2",
+          "role": "title_candidate",
+          "text": "同一台车按排班切换配送、随行、巡逻",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh3",
+          "role": "title_candidate",
+          "text": "外形不变，屏幕显示当前任务，清扫车沿用现有设计",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh5",
+          "role": "title_candidate",
+          "text": "巡逻 · 轮流充电",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 102,
+            "y": 148,
+            "width": 103,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh7",
+          "role": "title_candidate",
+          "text": "平峰：随行 + 配送",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 272,
+            "y": 148,
+            "width": 119,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh9",
+          "role": "title_candidate",
+          "text": "午餐：全员配送",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 406,
+            "y": 148,
+            "width": 105,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh11",
+          "role": "title_candidate",
+          "text": "平峰：随行 + 配送",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 510,
+            "y": 148,
+            "width": 119,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh13",
+          "role": "title_candidate",
+          "text": "晚餐：全员配送",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 635,
+            "y": 148,
+            "width": 105,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh15",
+          "role": "title_candidate",
+          "text": "平峰配送",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 740,
+            "y": 148,
+            "width": 65,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh17",
+          "role": "title_candidate",
+          "text": "巡逻",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 813,
+            "y": 148,
+            "width": 38,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh18",
+          "role": "label_candidate",
+          "text": "0:00",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 51,
+            "y": 177,
+            "width": 35,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh19",
+          "role": "label_candidate",
+          "text": "6:00",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 238,
+            "y": 177,
+            "width": 35,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh20",
+          "role": "label_candidate",
+          "text": "12:00",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 438,
+            "y": 177,
+            "width": 41,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh21",
+          "role": "label_candidate",
+          "text": "18:00",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 642,
+            "y": 177,
+            "width": 41,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh22",
+          "role": "label_candidate",
+          "text": "24:00",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 825,
+            "y": 177,
+            "width": 41,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh24",
+          "role": "label_candidate",
+          "text": "配送 · 骑手装车",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 64,
+            "y": 213,
+            "width": 103,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh25",
+          "role": "label_candidate",
+          "text": "门牌号 3-2-501",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 64,
+            "y": 243,
+            "width": 127,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh26",
+          "role": "label_candidate",
+          "text": "小舱　大舱",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 64,
+            "y": 280,
+            "width": 78,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh28",
+          "role": "label_candidate",
+          "text": "配送 · 住户取件",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 270,
+            "y": 213,
+            "width": 103,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh29",
+          "role": "label_candidate",
+          "text": "请输入取件码",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 270,
+            "y": 243,
+            "width": 120,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh30",
+          "role": "label_candidate",
+          "text": "小舱 1 已到门",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 270,
+            "y": 280,
+            "width": 92,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh32",
+          "role": "label_candidate",
+          "text": "随行",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 475,
+            "y": 213,
+            "width": 38,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh33",
+          "role": "label_candidate",
+          "text": "随行中",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 475,
+            "y": 243,
+            "width": 66,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh34",
+          "role": "label_candidate",
+          "text": "↑ 前往 16 号楼",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 475,
+            "y": 280,
+            "width": 95,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh36",
+          "role": "label_candidate",
+          "text": "巡逻",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 681,
+            "y": 213,
+            "width": 38,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh37",
+          "role": "label_candidate",
+          "text": "巡逻中",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 681,
+            "y": 243,
+            "width": 66,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh38",
+          "role": "label_candidate",
+          "text": "路线 3/8 · 异常即上报",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 681,
+            "y": 280,
+            "width": 136,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.41,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh41",
+          "role": "label_candidate",
+          "text": "二 · 节点设计",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s13_sh25",
+          "role": "label_candidate",
+          "text": "13",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [],
+      "diagrams": []
+    },
+    {
+      "slide_index": 14,
+      "page_type": "content_candidate",
+      "text_summary": "四站就近分区\n按总图路网距离，每栋楼归最近的门站\n5\n6\n7\n8\n9\n2\n3\n4\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n①\n②\n③\n④\n各门站服务楼栋数\n门站 ①\n5 栋\n5号楼、6号楼、7号楼、8号楼、9号楼\n门站 ②\n6 栋\n2号楼、3号楼、4号楼、10号楼、11号楼、12号楼\n门站 ③\n4 栋\n13号楼、14号楼、15号楼、16号楼\n门站 ④\n8 栋\n17号楼、18号楼、19号楼、20号楼、21号楼、22号楼、23号楼、24号楼\n依据：1021 汇报框架总平面，沿图中道路计算各楼到四站的距离\n三 · 辐射范围与调度\n14",
+      "slots": [
+        {
+          "slot_id": "s14_sh2",
+          "role": "title_candidate",
+          "text": "四站就近分区",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh3",
+          "role": "title_candidate",
+          "text": "按总图路网距离，每栋楼归最近的门站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh6",
+          "role": "label_candidate",
+          "text": "5",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 353,
+            "y": 229,
+            "width": 18,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh8",
+          "role": "label_candidate",
+          "text": "6",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 468,
+            "y": 227,
+            "width": 18,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh10",
+          "role": "label_candidate",
+          "text": "7",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 481,
+            "y": 288,
+            "width": 18,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh12",
+          "role": "label_candidate",
+          "text": "8",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 437,
+            "y": 349,
+            "width": 18,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh14",
+          "role": "label_candidate",
+          "text": "9",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 346,
+            "y": 335,
+            "width": 18,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh16",
+          "role": "label_candidate",
+          "text": "2",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 155,
+            "y": 203,
+            "width": 18,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh18",
+          "role": "label_candidate",
+          "text": "3",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 128,
+            "y": 271,
+            "width": 18,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh20",
+          "role": "label_candidate",
+          "text": "4",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 242,
+            "y": 229,
+            "width": 18,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh22",
+          "role": "label_candidate",
+          "text": "10",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 248,
+            "y": 337,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh24",
+          "role": "label_candidate",
+          "text": "11",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 152,
+            "y": 311,
+            "width": 24,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh26",
+          "role": "label_candidate",
+          "text": "12",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 125,
+            "y": 379,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh28",
+          "role": "label_candidate",
+          "text": "13",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 152,
+            "y": 418,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh30",
+          "role": "label_candidate",
+          "text": "14",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 125,
+            "y": 477,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh32",
+          "role": "label_candidate",
+          "text": "15",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 166,
+            "y": 501,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh34",
+          "role": "label_candidate",
+          "text": "16",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 238,
+            "y": 441,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh36",
+          "role": "label_candidate",
+          "text": "17",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 321,
+            "y": 441,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh38",
+          "role": "label_candidate",
+          "text": "18",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 434,
+            "y": 416,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh40",
+          "role": "label_candidate",
+          "text": "19",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 390,
+            "y": 455,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh42",
+          "role": "label_candidate",
+          "text": "20",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 399,
+            "y": 514,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh44",
+          "role": "label_candidate",
+          "text": "21",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 329,
+            "y": 546,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh46",
+          "role": "label_candidate",
+          "text": "22",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 240,
+            "y": 551,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh48",
+          "role": "label_candidate",
+          "text": "23",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 242,
+            "y": 610,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh50",
+          "role": "label_candidate",
+          "text": "24",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 339,
+            "y": 583,
+            "width": 25,
+            "height": 14
+          },
+          "text_metrics": {
+            "font_size_px": 11.48,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh52",
+          "role": "label_candidate",
+          "text": "①",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 424,
+            "y": 163,
+            "width": 27,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 13.51,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh54",
+          "role": "label_candidate",
+          "text": "②",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 205,
+            "y": 163,
+            "width": 27,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 13.51,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh56",
+          "role": "label_candidate",
+          "text": "③",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 186,
+            "y": 627,
+            "width": 27,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 13.51,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh58",
+          "role": "label_candidate",
+          "text": "④",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 288,
+            "y": 633,
+            "width": 27,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 13.51,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh59",
+          "role": "label_candidate",
+          "text": "各门站服务楼栋数",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 671,
+            "y": 186,
+            "width": 187,
+            "height": 23
+          },
+          "text_metrics": {
+            "font_size_px": 18.68,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh61",
+          "role": "label_candidate",
+          "text": "门站 ①",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 671,
+            "y": 270,
+            "width": 78,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.64,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh62",
+          "role": "label_candidate",
+          "text": "5 栋",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1047,
+            "y": 270,
+            "width": 47,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.64,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh63",
+          "role": "label_candidate",
+          "text": "5号楼、6号楼、7号楼、8号楼、9号楼",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 764,
+            "y": 316,
+            "width": 272,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 13.49,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh65",
+          "role": "label_candidate",
+          "text": "门站 ②",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 671,
+            "y": 365,
+            "width": 78,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.64,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh66",
+          "role": "label_candidate",
+          "text": "6 栋",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1101,
+            "y": 365,
+            "width": 47,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.64,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh67",
+          "role": "label_candidate",
+          "text": "2号楼、3号楼、4号楼、10号楼、11号楼、12号楼",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 764,
+            "y": 411,
+            "width": 350,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 13.49,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh69",
+          "role": "label_candidate",
+          "text": "门站 ③",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 671,
+            "y": 461,
+            "width": 78,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.64,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh70",
+          "role": "label_candidate",
+          "text": "4 栋",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 993,
+            "y": 461,
+            "width": 47,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.64,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh71",
+          "role": "label_candidate",
+          "text": "13号楼、14号楼、15号楼、16号楼",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 764,
+            "y": 507,
+            "width": 248,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 13.49,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh73",
+          "role": "label_candidate",
+          "text": "门站 ④",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 671,
+            "y": 556,
+            "width": 78,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.64,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh74",
+          "role": "label_candidate",
+          "text": "8 栋",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1209,
+            "y": 556,
+            "width": 47,
+            "height": 22
+          },
+          "text_metrics": {
+            "font_size_px": 17.64,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh75",
+          "role": "label_candidate",
+          "text": "17号楼、18号楼、19号楼、20号楼、21号楼、22号楼、23号楼、24号楼",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 764,
+            "y": 602,
+            "width": 500,
+            "height": 17
+          },
+          "text_metrics": {
+            "font_size_px": 13.49,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh76",
+          "role": "label_candidate",
+          "text": "依据：1021 汇报框架总平面，沿图中道路计算各楼到四站的距离",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 687,
+            "width": 912,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh77",
+          "role": "label_candidate",
+          "text": "三 · 辐射范围与调度",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s14_sh25",
+          "role": "label_candidate",
+          "text": "14",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [],
+      "diagrams": []
+    },
+    {
+      "slide_index": 15,
+      "page_type": "content_candidate",
+      "text_summary": "排班层决定车做什么，订单层决定四件事\n在调度沙盘基础上接入真实总图与门站流程\n排班层\n按时段分配\n订单层\n每一单的四个决策\n夜间\n早间平峰\n午餐\n午后平峰\n晚餐\n晚间\n配送\n随行\n巡逻\n充电\n柱高表示各模式占全站车辆的比例\n1\n谁来装\n队首、电量够的车补位\n2\n何时走\n满舱、等待到上限或顺路\n3\n怎么走\n按楼栋顺路，居民先乘梯\n4\n回哪里\n①\n④\n⇄\n电量低充电，余缺跨站调拨\n基础：调度沙盘（门站待命、按需求份额调拨）\n三 · 辐射范围与调度\n15",
+      "slots": [
+        {
+          "slot_id": "s15_sh2",
+          "role": "title_candidate",
+          "text": "排班层决定车做什么，订单层决定四件事",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh3",
+          "role": "title_candidate",
+          "text": "在调度沙盘基础上接入真实总图与门站流程",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh5",
+          "role": "title_candidate",
+          "text": "排班层",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 68,
+            "y": 154,
+            "width": 78,
+            "height": 24
+          },
+          "text_metrics": {
+            "font_size_px": 18.92,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh6",
+          "role": "label_candidate",
+          "text": "按时段分配",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 68,
+            "y": 184,
+            "width": 95,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh8",
+          "role": "label_candidate",
+          "text": "订单层",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 68,
+            "y": 416,
+            "width": 78,
+            "height": 24
+          },
+          "text_metrics": {
+            "font_size_px": 18.92,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh9",
+          "role": "label_candidate",
+          "text": "每一单的四个决策",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 68,
+            "y": 447,
+            "width": 145,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh12",
+          "role": "label_candidate",
+          "text": "夜间",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 225,
+            "y": 356,
+            "width": 48,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh16",
+          "role": "label_candidate",
+          "text": "早间平峰",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 301,
+            "y": 356,
+            "width": 84,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh18",
+          "role": "label_candidate",
+          "text": "午餐",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 414,
+            "y": 356,
+            "width": 48,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh22",
+          "role": "label_candidate",
+          "text": "午后平峰",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 491,
+            "y": 356,
+            "width": 84,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh24",
+          "role": "label_candidate",
+          "text": "晚餐",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 603,
+            "y": 356,
+            "width": 48,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh27",
+          "role": "label_candidate",
+          "text": "晚间",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 698,
+            "y": 356,
+            "width": 48,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 15.37,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh29",
+          "role": "label_candidate",
+          "text": "配送",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 858,
+            "y": 186,
+            "width": 50,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh31",
+          "role": "label_candidate",
+          "text": "随行",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 858,
+            "y": 221,
+            "width": 50,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh33",
+          "role": "label_candidate",
+          "text": "巡逻",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 858,
+            "y": 257,
+            "width": 50,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh35",
+          "role": "label_candidate",
+          "text": "充电",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 858,
+            "y": 292,
+            "width": 50,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh36",
+          "role": "label_candidate",
+          "text": "柱高表示各模式占全站车辆的比例",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 829,
+            "y": 336,
+            "width": 261,
+            "height": 18
+          },
+          "text_metrics": {
+            "font_size_px": 14.19,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh39",
+          "role": "label_candidate",
+          "text": "1",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 233,
+            "y": 434,
+            "width": 26,
+            "height": 33
+          },
+          "text_metrics": {
+            "font_size_px": 26.03,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh40",
+          "role": "label_candidate",
+          "text": "谁来装",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 266,
+            "y": 437,
+            "width": 86,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 21.29,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh48",
+          "role": "label_candidate",
+          "text": "队首、电量够的车补位",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 230,
+            "y": 613,
+            "width": 206,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh51",
+          "role": "label_candidate",
+          "text": "2",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 489,
+            "y": 434,
+            "width": 26,
+            "height": 33
+          },
+          "text_metrics": {
+            "font_size_px": 26.03,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh52",
+          "role": "label_candidate",
+          "text": "何时走",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 522,
+            "y": 437,
+            "width": 86,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 21.29,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh60",
+          "role": "label_candidate",
+          "text": "满舱、等待到上限或顺路",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 475,
+            "y": 613,
+            "width": 225,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh63",
+          "role": "label_candidate",
+          "text": "3",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 744,
+            "y": 434,
+            "width": 26,
+            "height": 33
+          },
+          "text_metrics": {
+            "font_size_px": 26.03,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh64",
+          "role": "label_candidate",
+          "text": "怎么走",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 777,
+            "y": 437,
+            "width": 86,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 21.29,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh70",
+          "role": "label_candidate",
+          "text": "按楼栋顺路，居民先乘梯",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 731,
+            "y": 613,
+            "width": 225,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh73",
+          "role": "label_candidate",
+          "text": "4",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1000,
+            "y": 434,
+            "width": 26,
+            "height": 33
+          },
+          "text_metrics": {
+            "font_size_px": 26.03,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh74",
+          "role": "label_candidate",
+          "text": "回哪里",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1033,
+            "y": 437,
+            "width": 86,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 21.29,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh80",
+          "role": "label_candidate",
+          "text": "①",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1091,
+            "y": 518,
+            "width": 31,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh81",
+          "role": "label_candidate",
+          "text": "④",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1162,
+            "y": 518,
+            "width": 31,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh82",
+          "role": "label_candidate",
+          "text": "⇄",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1122,
+            "y": 514,
+            "width": 39,
+            "height": 30
+          },
+          "text_metrics": {
+            "font_size_px": 23.65,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh83",
+          "role": "label_candidate",
+          "text": "电量低充电，余缺跨站调拨",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 977,
+            "y": 613,
+            "width": 244,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.56,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh84",
+          "role": "label_candidate",
+          "text": "基础：调度沙盘（门站待命、按需求份额调拨）",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 687,
+            "width": 912,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh85",
+          "role": "label_candidate",
+          "text": "三 · 辐射范围与调度",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s15_sh25",
+          "role": "label_candidate",
+          "text": "15",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [],
+      "diagrams": []
+    },
+    {
+      "slide_index": 16,
+      "page_type": "ending_candidate",
+      "text_summary": "接下来把门站、机器人、调度各做深一层\n五项细化设计及其成果\n01\n门站\n四门适配的平立剖\n柜体、闸板、东墙充电\n02\n机器人与交互\n三视图与屏幕界面\n舱体尺寸按餐袋、生鲜袋定\n03\n楼内段\n门禁、梯控与停靠\n单元门、电梯、入户门外\n04\n调度\n四站分区与车数\n真实总图路网，重写代码\n05\n清扫\n清扫路线与排班\n与配送车错峰\n收尾\n16",
+      "slots": [
+        {
+          "slot_id": "s16_sh2",
+          "role": "title_candidate",
+          "text": "接下来把门站、机器人、调度各做深一层",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 33,
+            "width": 1184,
+            "height": 56
+          },
+          "text_metrics": {
+            "font_size_px": 37.33,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh3",
+          "role": "title_candidate",
+          "text": "五项细化设计及其成果",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 49,
+            "y": 89,
+            "width": 1184,
+            "height": 32
+          },
+          "text_metrics": {
+            "font_size_px": 18.67,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh6",
+          "role": "label_candidate",
+          "text": "01",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 73,
+            "y": 226,
+            "width": 42,
+            "height": 33
+          },
+          "text_metrics": {
+            "font_size_px": 26.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh28",
+          "role": "label_candidate",
+          "text": "门站",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 132,
+            "y": 470,
+            "width": 62,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 21.51,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh29",
+          "role": "label_candidate",
+          "text": "四门适配的平立剖",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 79,
+            "y": 510,
+            "width": 168,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.72,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh30",
+          "role": "label_candidate",
+          "text": "柜体、闸板、东墙充电",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 70,
+            "y": 540,
+            "width": 187,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 14.93,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh33",
+          "role": "label_candidate",
+          "text": "02",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 309,
+            "y": 226,
+            "width": 42,
+            "height": 33
+          },
+          "text_metrics": {
+            "font_size_px": 26.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh41",
+          "role": "label_candidate",
+          "text": "机器人与交互",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 319,
+            "y": 470,
+            "width": 163,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 21.51,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh42",
+          "role": "label_candidate",
+          "text": "三视图与屏幕界面",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 316,
+            "y": 510,
+            "width": 168,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.72,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh43",
+          "role": "label_candidate",
+          "text": "舱体尺寸按餐袋、生鲜袋定",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 289,
+            "y": 540,
+            "width": 222,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 14.93,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh46",
+          "role": "label_candidate",
+          "text": "03",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 546,
+            "y": 226,
+            "width": 42,
+            "height": 33
+          },
+          "text_metrics": {
+            "font_size_px": 26.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh53",
+          "role": "label_candidate",
+          "text": "楼内段",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 593,
+            "y": 470,
+            "width": 87,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 21.51,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh54",
+          "role": "label_candidate",
+          "text": "门禁、梯控与停靠",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 552,
+            "y": 510,
+            "width": 168,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.72,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh55",
+          "role": "label_candidate",
+          "text": "单元门、电梯、入户门外",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 534,
+            "y": 540,
+            "width": 204,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 14.93,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh58",
+          "role": "label_candidate",
+          "text": "04",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 782,
+            "y": 226,
+            "width": 42,
+            "height": 33
+          },
+          "text_metrics": {
+            "font_size_px": 26.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh75",
+          "role": "label_candidate",
+          "text": "调度",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 842,
+            "y": 470,
+            "width": 62,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 21.51,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh76",
+          "role": "label_candidate",
+          "text": "四站分区与车数",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 799,
+            "y": 510,
+            "width": 149,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.72,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh77",
+          "role": "label_candidate",
+          "text": "真实总图路网，重写代码",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 771,
+            "y": 540,
+            "width": 204,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 14.93,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh80",
+          "role": "label_candidate",
+          "text": "05",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1019,
+            "y": 226,
+            "width": 42,
+            "height": 33
+          },
+          "text_metrics": {
+            "font_size_px": 26.28,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh87",
+          "role": "label_candidate",
+          "text": "清扫",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1079,
+            "y": 470,
+            "width": 62,
+            "height": 27
+          },
+          "text_metrics": {
+            "font_size_px": 21.51,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh88",
+          "role": "label_candidate",
+          "text": "清扫路线与排班",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1035,
+            "y": 510,
+            "width": 149,
+            "height": 21
+          },
+          "text_metrics": {
+            "font_size_px": 16.72,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh89",
+          "role": "label_candidate",
+          "text": "与配送车错峰",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1051,
+            "y": 540,
+            "width": 117,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 14.93,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh90",
+          "role": "label_candidate",
+          "text": "收尾",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 950,
+            "y": 687,
+            "width": 235,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        },
+        {
+          "slot_id": "s16_sh25",
+          "role": "label_candidate",
+          "text": "16",
+          "paragraph_count": 1,
+          "geometry": {
+            "x": 1193,
+            "y": 687,
+            "width": 38,
+            "height": 19
+          },
+          "text_metrics": {
+            "font_size_px": 12.0,
+            "paragraph_count": 1
+          }
+        }
+      ],
+      "tables": [],
+      "charts": [],
+      "diagrams": []
+    }
+  ]
+}

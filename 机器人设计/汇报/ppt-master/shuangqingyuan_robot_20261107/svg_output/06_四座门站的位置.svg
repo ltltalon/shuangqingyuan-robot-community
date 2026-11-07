@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-pptx-page-role="content" font-family="'Times New Roman', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 40 1152 152">
+    <line x1="64" y1="58" x2="96" y2="58" stroke="#8A4FA3" stroke-width="2"/>
+    <text x="108" y="64" font-size="18" fill="#8A4FA3">二 · 节点设计</text>
+    <text x="64" y="120" font-size="50" font-weight="bold" fill="#3B1F4A">四个人行门各设一座门站</text>
+    <text x="64" y="174" font-size="38" fill="#6E6A72">同一标准模块，按各门宽度与岗亭位置适配</text>
+  </g>
+  <g id="site-plan" data-pptx-bounds="64 196 405 468">
+    <image href="../images/site_plan.jpg" x="64" y="196" width="405" height="468" preserveAspectRatio="xMidYMid meet"/>
+    <circle cx="352.1" cy="226.1" r="15" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="352.1" y="232.4" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+    <circle cx="162" cy="226.1" r="15" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="162" y="232.4" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+    <circle cx="145.3" cy="628.3" r="15" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="145.3" y="634.6" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+    <circle cx="233.6" cy="634.2" r="15" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="233.6" y="640.5" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+  </g>
+  <g id="gate-2" data-pptx-bounds="520 206 336 230">
+    <rect x="520" y="206" width="336" height="190" fill="#F5F4F2"/>
+    <text x="688" y="307" font-size="18" fill="#9A969C" text-anchor="middle">现状照片（待补）</text>
+    <text x="520" y="428" font-size="22" font-weight="bold" fill="#222222">② 西北口</text>
+  </g>
+  <g id="gate-1" data-pptx-bounds="880 206 336 230">
+    <image href="../images/gate1_ne.jpg" x="880" y="206" width="336" height="190" preserveAspectRatio="xMidYMid slice"/>
+    <text x="880" y="428" font-size="22" font-weight="bold" fill="#222222">① 东北口</text>
+  </g>
+  <g id="gate-3" data-pptx-bounds="520 444 336 230">
+    <image href="../images/gate3_sw.jpg" x="520" y="444" width="336" height="190" preserveAspectRatio="xMidYMid slice"/>
+    <text x="520" y="666" font-size="22" font-weight="bold" fill="#222222">③ 西南口</text>
+  </g>
+  <g id="gate-4" data-pptx-bounds="880 444 336 230">
+    <image href="../images/gate4_se.jpg" x="880" y="444" width="336" height="190" preserveAspectRatio="xMidYMid slice"/>
+    <text x="880" y="666" font-size="22" font-weight="bold" fill="#222222">④ 东南口</text>
+  </g>
+
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="64 684 1152 24">
+    <text x="64" y="702" font-size="18" fill="#6E6A72">来源：总平面引自 1021 汇报框架；现状照片为 2026.11 调研</text>
+    <text x="1216" y="702" font-size="18" fill="#8A4FA3" text-anchor="end">06</text>
+  </g>
+</svg>

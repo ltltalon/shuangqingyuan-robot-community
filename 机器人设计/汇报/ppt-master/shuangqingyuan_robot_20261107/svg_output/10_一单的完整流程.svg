@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-pptx-page-role="content" font-family="'Times New Roman', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <defs>
+    <marker id="arrowAccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#8A4FA3"/>
+    </marker>
+    <marker id="arrowGrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#9A969C"/>
+    </marker>
+    <marker id="arrowPrimary" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#3B1F4A"/>
+    </marker>
+  </defs>
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 40 1152 152">
+    <line x1="64" y1="58" x2="96" y2="58" stroke="#8A4FA3" stroke-width="2"/>
+    <text x="108" y="64" font-size="18" fill="#8A4FA3">二 · 节点设计</text>
+    <text x="64" y="120" font-size="50" font-weight="bold" fill="#3B1F4A">一单的完整流程</text>
+    <text x="64" y="174" font-size="38" fill="#6E6A72">按备注分流，机器人一圈闭环，异常件回门卫转存外卖柜</text>
+  </g>
+  <g id="flow-split" data-pptx-bounds="64 206 312 424">
+    <g id="n-start" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="flowChartTerminator" data-pptx-frame="64 212 280 64" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.5">
+<path d="M 109.05 212 L 298.95 212 A 45.05 32 0 0 1 298.95 276 L 109.05 276 A 45.05 32 0 0 1 109.05 212 Z"/>
+</g>
+    <text x="204" y="240" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">骑手到门站</text><text x="204" y="266" font-size="18" fill="#6E6A72" text-anchor="middle">看用户在平台的备注</text>
+    <g id="n-home" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="flowChartDecision" data-pptx-frame="114 302 180 84" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.5">
+<path d="M 114 344 L 204 302 L 294 344 L 204 386 Z"/>
+</g>
+    <text x="204" y="352" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">在家？</text>
+    <g id="n-store" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="flowChartProcess" data-pptx-frame="64 432 280 64" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.5">
+<path d="M 64 432 L 344 432 L 344 496 L 64 496 Z"/>
+</g>
+    <text x="204" y="460" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">柜体屏选格 · 存入</text><text x="204" y="486" font-size="18" fill="#6E6A72" text-anchor="middle">系统发取件码</text>
+    <g id="n-pick" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="flowChartTerminator" data-pptx-frame="64 560 280 64" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.5">
+<path d="M 109.05 560 L 298.95 560 A 45.05 32 0 0 1 298.95 624 L 109.05 624 A 45.05 32 0 0 1 109.05 560 Z"/>
+</g>
+    <text x="204" y="588" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">居民回家</text><text x="204" y="614" font-size="18" fill="#6E6A72" text-anchor="middle">在外侧凭码取件</text>
+    <line x1="204" y1="276" x2="204" y2="300" stroke="#3B1F4A" stroke-width="1.5" marker-end="url(#arrowPrimary)"/>
+    <line x1="204" y1="386" x2="204" y2="430" stroke="#3B1F4A" stroke-width="1.5" marker-end="url(#arrowPrimary)"/>
+    <line x1="204" y1="496" x2="204" y2="558" stroke="#3B1F4A" stroke-width="1.5" marker-end="url(#arrowPrimary)"/>
+    <path d="M294 344 L350 344 L350 436 L374 436" fill="none" stroke="#8A4FA3" stroke-width="2" marker-end="url(#arrowAccent)"/>
+    <text x="216" y="416" font-size="18" fill="#6E6A72">不在家</text>
+    <text x="306" y="334" font-size="18" font-weight="bold" fill="#8A4FA3">在家</text>
+  </g>
+  <g id="flow-loop" data-pptx-bounds="377 206 628 424">
+    <g id="n-load" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="flowChartProcess" data-pptx-frame="376 405 180 62" fill="#3B1F4A" stroke="none">
+<path d="M 376 405 L 556 405 L 556 467 L 376 467 Z"/>
+</g>
+    <text x="466" y="432" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">洞口装载</text><text x="466" y="458" font-size="18" fill="#E8E0EC" text-anchor="middle">骑手用机器人屏幕</text>
+    <g id="n-out" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="flowChartProcess" data-pptx-frame="488 259.5 180 62" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.5">
+<path d="M 488 259.5 L 668 259.5 L 668 321.5 L 488 321.5 Z"/>
+</g>
+    <text x="578" y="286.5" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">出站</text><text x="578" y="312.5" font-size="18" fill="#6E6A72" text-anchor="middle">下一台补位</text>
+    <g id="n-lift" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="flowChartProcess" data-pptx-frame="712 259.5 180 62" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.5">
+<path d="M 712 259.5 L 892 259.5 L 892 321.5 L 712 321.5 Z"/>
+</g>
+    <text x="802" y="286.5" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">乘梯到户</text><text x="802" y="312.5" font-size="18" fill="#6E6A72" text-anchor="middle">居民先乘梯</text>
+    <g id="n-door" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="flowChartProcess" data-pptx-frame="824 405 180 62" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.5">
+<path d="M 824 405 L 1004 405 L 1004 467 L 824 467 Z"/>
+</g>
+    <text x="914" y="432" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">入户门外交付</text><text x="914" y="458" font-size="18" fill="#6E6A72" text-anchor="middle">住户在屏幕输码</text>
+    <g id="n-back" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="flowChartProcess" data-pptx-frame="712 550.5 180 62" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.5">
+<path d="M 712 550.5 L 892 550.5 L 892 612.5 L 712 612.5 Z"/>
+</g>
+    <text x="802" y="577.5" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">返程</text><text x="802" y="603.5" font-size="18" fill="#6E6A72" text-anchor="middle">按电量回站</text>
+    <g id="n-charge" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="flowChartProcess" data-pptx-frame="488 550.5 180 62" fill="#3B1F4A" stroke="none">
+<path d="M 488 550.5 L 668 550.5 L 668 612.5 L 488 612.5 Z"/>
+</g>
+    <text x="578" y="577.5" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">充电候车</text><text x="578" y="603.5" font-size="18" fill="#E8E0EC" text-anchor="middle">沿东墙竖排</text>
+    <path d="M472.2 396.8 A224 168 0 0 1 515.9 330.3" fill="none" stroke="#8A4FA3" stroke-width="2" marker-end="url(#arrowAccent)"/>
+    <path d="M676.3 268.3 A224 168 0 0 1 703.7 268.3" fill="none" stroke="#8A4FA3" stroke-width="2" marker-end="url(#arrowAccent)"/>
+    <path d="M864.1 330.3 A224 168 0 0 1 907.8 396.8" fill="none" stroke="#8A4FA3" stroke-width="2" marker-end="url(#arrowAccent)"/>
+    <path d="M907.8 475.2 A224 168 0 0 1 864.1 541.7" fill="none" stroke="#8A4FA3" stroke-width="2" marker-end="url(#arrowAccent)"/>
+    <path d="M703.7 603.7 A224 168 0 0 1 676.3 603.7" fill="none" stroke="#8A4FA3" stroke-width="2" marker-end="url(#arrowAccent)"/>
+    <path d="M515.9 541.7 A224 168 0 0 1 472.2 475.2" fill="none" stroke="#8A4FA3" stroke-width="2" marker-end="url(#arrowAccent)"/>
+    <text x="690" y="438" font-size="28" font-weight="bold" fill="#3B1F4A" text-anchor="middle">机器人一圈</text>
+    <text x="690" y="468" font-size="18" fill="#6E6A72" text-anchor="middle">门站 → 入户门外 → 门站</text>
+  </g>
+  <g id="flow-exception" data-pptx-bounds="1006 206 210 424">
+    <g id="e-1" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="flowChartProcess" data-pptx-frame="1028 212 188 64" fill="#FFFFFF" stroke="#9A969C" stroke-width="1.5">
+<path d="M 1028 212 L 1216 212 L 1216 276 L 1028 276 Z"/>
+</g>
+    <text x="1122" y="240" font-size="22" font-weight="bold" fill="#6E6A72" text-anchor="middle">无人取件 / 超时</text><text x="1122" y="266" font-size="18" fill="#6E6A72" text-anchor="middle">交付未完成</text>
+    <g id="e-2" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="flowChartProcess" data-pptx-frame="1028 320 188 64" fill="#FFFFFF" stroke="#9A969C" stroke-width="1.5">
+<path d="M 1028 320 L 1216 320 L 1216 384 L 1028 384 Z"/>
+</g>
+    <text x="1122" y="348" font-size="22" font-weight="bold" fill="#6E6A72" text-anchor="middle">机器人回门卫</text><text x="1122" y="374" font-size="18" fill="#6E6A72" text-anchor="middle">停在异常位</text>
+    <g id="e-3" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="flowChartProcess" data-pptx-frame="1028 428 188 64" fill="#FFFFFF" stroke="#9A969C" stroke-width="1.5">
+<path d="M 1028 428 L 1216 428 L 1216 492 L 1028 492 Z"/>
+</g>
+    <text x="1122" y="456" font-size="22" font-weight="bold" fill="#6E6A72" text-anchor="middle">保安取出</text><text x="1122" y="482" font-size="18" fill="#6E6A72" text-anchor="middle">转存外卖柜</text>
+    <g id="e-4" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="flowChartTerminator" data-pptx-frame="1028 560 188 64" fill="#FFFFFF" stroke="#9A969C" stroke-width="1.5">
+<path d="M 1058.25 560 L 1185.75 560 A 30.25 32 0 0 1 1185.75 624 L 1058.25 624 A 30.25 32 0 0 1 1058.25 560 Z"/>
+</g>
+    <text x="1122" y="588" font-size="22" font-weight="bold" fill="#6E6A72" text-anchor="middle">居民回家</text><text x="1122" y="614" font-size="18" fill="#6E6A72" text-anchor="middle">在外侧凭码取件</text>
+    <path d="M1004 436 L1016 436 L1016 244 L1026 244" fill="none" stroke="#9A969C" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowGrey)"/>
+    <line x1="1122" y1="276" x2="1122" y2="318" stroke="#9A969C" stroke-width="1.5" marker-end="url(#arrowGrey)"/>
+    <line x1="1122" y1="384" x2="1122" y2="426" stroke="#9A969C" stroke-width="1.5" marker-end="url(#arrowGrey)"/>
+    <line x1="1122" y1="492" x2="1122" y2="558" stroke="#9A969C" stroke-width="1.5" marker-end="url(#arrowGrey)"/>
+  </g>
+
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="64 684 1152 24">
+    <text x="1216" y="702" font-size="18" fill="#8A4FA3" text-anchor="end">10</text>
+  </g>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-pptx-page-role="content" font-family="'Times New Roman', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 40 1152 152">
+    <line x1="64" y1="58" x2="96" y2="58" stroke="#8A4FA3" stroke-width="2"/>
+    <text x="108" y="64" font-size="18" fill="#8A4FA3">三 · 辐射范围与调度</text>
+    <text x="64" y="120" font-size="50" font-weight="bold" fill="#3B1F4A">排班层定车做什么，订单层定四件事</text>
+    <text x="64" y="174" font-size="38" fill="#6E6A72">在调度沙盘基础上接入真实总图与门站流程</text>
+  </g>
+  <g id="layer-schedule" data-pptx-bounds="64 206 1152 214">
+    <text x="64" y="262" font-size="28" font-weight="bold" fill="#3B1F4A">排班层</text>
+    <text x="64" y="292" font-size="18" fill="#6E6A72">按时段分配</text>
+    <rect x="260" y="341" width="64" height="40" fill="#3B1F4A"/>
+    <rect x="260" y="233" width="64" height="106" fill="#DCD8DE"/>
+    <text x="292" y="410" font-size="18" fill="#6E6A72" text-anchor="middle">夜间</text>
+    <rect x="360" y="320" width="64" height="61" fill="#8A4FA3"/>
+    <rect x="360" y="276.5" width="64" height="41.5" fill="#C8B7D2"/>
+    <rect x="360" y="233" width="64" height="41.5" fill="#DCD8DE"/>
+    <text x="392" y="410" font-size="18" fill="#6E6A72" text-anchor="middle">早间平峰</text>
+    <rect x="460" y="233" width="64" height="148" fill="#8A4FA3"/>
+    <text x="492" y="410" font-size="18" fill="#6E6A72" text-anchor="middle">午餐</text>
+    <rect x="560" y="320" width="64" height="61" fill="#8A4FA3"/>
+    <rect x="560" y="276.5" width="64" height="41.5" fill="#C8B7D2"/>
+    <rect x="560" y="233" width="64" height="41.5" fill="#DCD8DE"/>
+    <text x="592" y="410" font-size="18" fill="#6E6A72" text-anchor="middle">午后平峰</text>
+    <rect x="660" y="233" width="64" height="148" fill="#8A4FA3"/>
+    <text x="692" y="410" font-size="18" fill="#6E6A72" text-anchor="middle">晚餐</text>
+    <rect x="760" y="297.5" width="64" height="83.5" fill="#8A4FA3"/>
+    <rect x="760" y="233" width="64" height="62.5" fill="#DCD8DE"/>
+    <text x="792" y="410" font-size="18" fill="#6E6A72" text-anchor="middle">晚间</text>
+    <line x1="250" y1="382" x2="834" y2="382" stroke="#9A969C" stroke-width="1"/>
+    <rect x="900" y="238" width="16" height="16" fill="#8A4FA3"/><text x="926" y="252" font-size="18" fill="#222222">配送</text>
+    <rect x="900" y="272" width="16" height="16" fill="#C8B7D2"/><text x="926" y="286" font-size="18" fill="#222222">随行</text>
+    <rect x="900" y="306" width="16" height="16" fill="#3B1F4A"/><text x="926" y="320" font-size="18" fill="#222222">巡逻</text>
+    <rect x="900" y="340" width="16" height="16" fill="#DCD8DE"/><text x="926" y="354" font-size="18" fill="#222222">充电</text>
+    <text x="900" y="404" font-size="18" fill="#6E6A72">柱高：各模式占全站车辆的比例</text>
+    <text x="900" y="380" font-size="18" fill="#8A4FA3">情景数据 · 示意比例</text>
+  </g>
+  <g id="layer-order" data-pptx-bounds="64 436 1160 150">
+    <line x1="64" y1="440" x2="1216" y2="440" stroke="#DCD8DE" stroke-width="1"/>
+    <text x="64" y="512" font-size="28" font-weight="bold" fill="#3B1F4A">订单层</text>
+    <text x="64" y="542" font-size="18" fill="#6E6A72">每一单的四个决策</text>
+    <rect x="260" y="478" width="40" height="3" fill="#8A4FA3"/>
+    <text x="260" y="530" font-size="28" font-weight="bold" fill="#8A4FA3">1<tspan fill="#222222">  谁来装</tspan></text>
+    <text x="260" y="572" font-size="18" fill="#6E6A72">队首、电量够的车补位</text>
+    <rect x="504" y="478" width="40" height="3" fill="#8A4FA3"/>
+    <text x="504" y="530" font-size="28" font-weight="bold" fill="#8A4FA3">2<tspan fill="#222222">  何时走</tspan></text>
+    <text x="504" y="572" font-size="18" fill="#6E6A72">满舱、等待到上限或顺路</text>
+    <rect x="748" y="478" width="40" height="3" fill="#8A4FA3"/>
+    <text x="748" y="530" font-size="28" font-weight="bold" fill="#8A4FA3">3<tspan fill="#222222">  怎么走</tspan></text>
+    <text x="748" y="572" font-size="18" fill="#6E6A72">按楼栋顺路，居民先乘梯</text>
+    <rect x="992" y="478" width="40" height="3" fill="#8A4FA3"/>
+    <text x="992" y="530" font-size="28" font-weight="bold" fill="#8A4FA3">4<tspan fill="#222222">  回哪里</tspan></text>
+    <text x="992" y="572" font-size="18" fill="#6E6A72">电量低充电，余缺跨站调拨</text>
+  </g>
+
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="64 684 1152 24">
+    <text x="64" y="702" font-size="18" fill="#6E6A72">基础：调度沙盘（门站待命、按需求份额调拨）</text>
+    <text x="1216" y="702" font-size="18" fill="#8A4FA3" text-anchor="end">14</text>
+  </g>
+</svg>

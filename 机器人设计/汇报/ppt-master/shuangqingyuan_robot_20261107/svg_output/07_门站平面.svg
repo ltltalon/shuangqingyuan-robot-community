@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-pptx-page-role="content" font-family="'Times New Roman', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <defs>
+    <marker id="arrowAccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#8A4FA3"/>
+    </marker>
+    <marker id="arrowGrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#9A969C"/>
+    </marker>
+  </defs>
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 40 1152 152">
+    <line x1="64" y1="58" x2="96" y2="58" stroke="#8A4FA3" stroke-width="2"/>
+    <text x="108" y="64" font-size="18" fill="#8A4FA3">二 · 节点设计</text>
+    <text x="64" y="120" font-size="50" font-weight="bold" fill="#3B1F4A">外侧存取，内侧全部留给机器人</text>
+    <text x="64" y="174" font-size="38" fill="#6E6A72">柜体代替原围栏作为边界，充电候车位沿东墙竖排</text>
+  </g>
+  <g id="station-plan" data-pptx-bounds="64 206 720 456">
+    <rect x="64" y="210" width="700" height="105" fill="#F5F4F2"/>
+    <g fill="none" stroke="#C9C5CC" stroke-width="1" stroke-dasharray="4,3"><rect x="295" y="217" width="98" height="32.2"/><rect x="407" y="217" width="98" height="32.2"/><rect x="519" y="217" width="98" height="32.2"/><rect x="631" y="217" width="98" height="32.2"/></g>
+    <rect x="529.5" y="224.7" width="77" height="16.8" rx="7" fill="#FFFFFF" stroke="#6E6A72" stroke-width="1.2"/>
+    <line x1="554" y1="220.5" x2="554" y2="245.7" stroke="#6E6A72" stroke-width="1.5"/>
+    <rect x="274" y="274.4" width="420" height="40.6" fill="#F3EEF5"/>
+    <ellipse cx="316" cy="294.7" rx="15.4" ry="7.7" fill="#FFFFFF" stroke="#6E6A72" stroke-width="1.2"/><circle cx="316" cy="294.7" r="5.6" fill="#DCD8DE" stroke="#6E6A72" stroke-width="1"/>
+    <ellipse cx="414" cy="294.7" rx="15.4" ry="7.7" fill="#FFFFFF" stroke="#6E6A72" stroke-width="1.2"/><circle cx="414" cy="294.7" r="5.6" fill="#DCD8DE" stroke="#6E6A72" stroke-width="1"/>
+    <g stroke="#9A969C" stroke-width="3.5"><line x1="64" y1="334.6" x2="92" y2="334.6"/><line x1="190" y1="334.6" x2="274" y2="334.6"/><line x1="694" y1="334.6" x2="764" y2="334.6"/></g>
+    <g fill="none" stroke="#9A969C" stroke-width="1" stroke-dasharray="4,3"><path d="M92 334.6 A49 49 0 0 1 141 383.6"/><path d="M190 334.6 A49 49 0 0 0 141 383.6"/></g>
+    <rect x="274" y="357" width="462" height="231" fill="#F7F3F8"/>
+    <line x1="736" y1="331.8" x2="736" y2="588" stroke="#6E6A72" stroke-width="5.6"/>
+    <rect x="274" y="315" width="420" height="42" fill="#FFFFFF" stroke="#6E6A72" stroke-width="1.2"/>
+    <g stroke="#DCD8DE" stroke-width="1"><line x1="309" y1="315" x2="309" y2="357"/><line x1="344" y1="315" x2="344" y2="357"/><line x1="624" y1="315" x2="624" y2="357"/><line x1="659" y1="315" x2="659" y2="357"/></g>
+    <g fill="#3B1F4A"><rect x="320.9" y="310.8" width="11.2" height="5.6"/><rect x="635.9" y="310.8" width="11.2" height="5.6"/></g>
+    <g fill="#E8E0EC" stroke="#8A4FA3" stroke-width="1.5"><rect x="389.5" y="315" width="49" height="42"/><rect x="459.5" y="315" width="49" height="42"/><rect x="529.5" y="315" width="49" height="42"/></g>
+    <g fill="none" stroke="#C8B7D2" stroke-width="2"><polyline points="274,357 274,588 295,588"/><polyline points="337,588 631,588"/><polyline points="673,588 736,588"/></g>
+    <rect x="393" y="359.8" width="42" height="49" rx="5" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.2"/><line x1="397.2" y1="360.5" x2="430.8" y2="360.5" stroke="#8A4FA3" stroke-width="3.5"/>
+    <rect x="463" y="359.8" width="42" height="49" rx="5" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.2"/><line x1="467.2" y1="360.5" x2="500.8" y2="360.5" stroke="#8A4FA3" stroke-width="3.5"/>
+    <rect x="533" y="359.8" width="42" height="49" rx="5" fill="none" stroke="#8A4FA3" stroke-width="1.2" stroke-dasharray="4,3"/>
+    <rect x="683.5" y="369.6" width="49" height="42" rx="5" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.2"/><line x1="684.2" y1="373.8" x2="684.2" y2="407.4" stroke="#8A4FA3" stroke-width="3.5"/><rect x="729" y="382.2" width="5.6" height="16.8" fill="#8A4FA3"/>
+    <rect x="683.5" y="420" width="49" height="42" rx="5" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.2"/><line x1="684.2" y1="424.2" x2="684.2" y2="457.8" stroke="#8A4FA3" stroke-width="3.5"/><rect x="729" y="432.6" width="5.6" height="16.8" fill="#8A4FA3"/>
+    <rect x="683.5" y="470.4" width="49" height="42" rx="5" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.2"/><line x1="684.2" y1="474.6" x2="684.2" y2="508.2" stroke="#8A4FA3" stroke-width="3.5"/><rect x="729" y="483" width="5.6" height="16.8" fill="#8A4FA3"/>
+    <rect x="683.5" y="520.8" width="49" height="42" rx="5" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.2"/><line x1="684.2" y1="525" x2="684.2" y2="558.6" stroke="#8A4FA3" stroke-width="3.5"/><rect x="729" y="533.4" width="5.6" height="16.8" fill="#8A4FA3"/>
+    <rect x="197" y="337.4" width="70" height="82.6" fill="#EDEBEE" stroke="#9A969C" stroke-width="1"/>
+    <rect x="204" y="428.4" width="56" height="42" rx="4" fill="none" stroke="#9A969C" stroke-width="1" stroke-dasharray="4,3"/>
+    <rect x="64" y="609" width="700" height="49" fill="#EDEBEE"/>
+    <g fill="#DCD8DE"><rect x="295" y="592.2" width="42" height="9.8"/><rect x="631" y="592.2" width="42" height="9.8"/></g>
+    <path d="M681.4 441 L554 441 L554 413" fill="none" stroke="#8A4FA3" stroke-width="2" marker-end="url(#arrowAccent)"/>
+    <path d="M414 411.6 L414 483 L316 483 L316 619.5" fill="none" stroke="#8A4FA3" stroke-width="2" marker-end="url(#arrowAccent)"/>
+    <path d="M652 619.5 L652 541.8 L680 541.8" fill="none" stroke="#8A4FA3" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowAccent)"/>
+    <path d="M239 619.5 L235.5 473.2" fill="none" stroke="#9A969C" stroke-width="2" stroke-dasharray="2,4" marker-end="url(#arrowGrey)"/>
+    <path d="M64 263.2 L295 263.2 L295 273" fill="none" stroke="#9A969C" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowGrey)"/>
+    <path d="M288 308 L141 308 L141 602" fill="none" stroke="#9A969C" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowGrey)"/>
+    <text x="73.8" y="233.8" font-size="22" fill="#6E6A72" font-weight="bold">街侧（外）</text>
+    <text x="739.5" y="238" font-size="18" fill="#6E6A72" text-anchor="end">骑手短停</text>
+    <text x="560.3" y="299.6" font-size="18" fill="#8A4FA3" text-anchor="middle" font-weight="bold">存取区：骑手存件 · 居民取件</text>
+    <text x="169" y="252" font-size="18" fill="#6E6A72" text-anchor="middle">居民</text>
+    <text x="141" y="326.2" font-size="18" fill="#6E6A72" text-anchor="middle">人行门</text>
+    <text x="757" y="326.2" font-size="18" fill="#6E6A72" text-anchor="end">原围栏</text>
+    <text x="414" y="345.1" font-size="18" fill="#8A4FA3" text-anchor="middle" font-weight="bold">洞口1</text>
+    <text x="484" y="345.1" font-size="18" fill="#8A4FA3" text-anchor="middle" font-weight="bold">洞口2</text>
+    <text x="554" y="345.1" font-size="18" fill="#8A4FA3" text-anchor="middle" font-weight="bold">洞口3</text>
+    <text x="232" y="385" font-size="22" fill="#222222" text-anchor="middle" font-weight="bold">门卫</text>
+    <text x="232" y="454.3" font-size="18" fill="#6E6A72" text-anchor="middle">异常位</text>
+    <text x="428" y="431.2" font-size="18" fill="#8A4FA3">停靠位</text>
+    <text x="428" y="455" font-size="18" fill="#8A4FA3">对准洞口</text>
+    <text x="617" y="434" font-size="18" fill="#8A4FA3" text-anchor="middle" font-weight="bold">补位</text>
+    <text x="674.4" y="498.4" font-size="18" fill="#8A4FA3" text-anchor="end" font-weight="bold">充电候车 · 沿东墙竖排</text>
+    <text x="744.4" y="431.2" font-size="18" fill="#222222" font-weight="bold">东墙</text>
+    <text x="484" y="550.2" font-size="18" fill="#6E6A72" text-anchor="middle">机器人专用 · 居民不进入</text>
+    <text x="149.4" y="553" font-size="18" fill="#6E6A72">取件后</text>
+    <text x="149.4" y="576.8" font-size="18" fill="#6E6A72">进门回家</text>
+    <text x="484" y="641.2" font-size="18" fill="#6E6A72" text-anchor="middle">小区内部道路</text>
+    <text x="324.4" y="641.2" font-size="18" fill="#8A4FA3" font-weight="bold">出站</text>
+    <text x="643.6" y="641.2" font-size="18" fill="#8A4FA3" text-anchor="end" font-weight="bold">回站</text>
+  </g>
+  <g id="legend" data-pptx-bounds="820 214 396 344">
+    <text x="820" y="236" font-size="18" font-weight="bold" fill="#222222">图例</text>
+    <rect x="820" y="262" width="40" height="22" rx="4" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.2"/><line x1="824" y1="263" x2="856" y2="263" stroke="#8A4FA3" stroke-width="3.5"/>
+    <text x="876" y="276" font-size="18" fill="#222222">机器人（紫边为屏幕与舱门）</text>
+    <line x1="820" y1="306" x2="860" y2="306" stroke="#8A4FA3" stroke-width="2" marker-end="url(#arrowAccent)"/>
+    <text x="876" y="312" font-size="18" fill="#222222">机器人出站、补位</text>
+    <line x1="820" y1="342" x2="860" y2="342" stroke="#8A4FA3" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowAccent)"/>
+    <text x="876" y="348" font-size="18" fill="#222222">机器人回站</text>
+    <line x1="820" y1="378" x2="860" y2="378" stroke="#9A969C" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowGrey)"/>
+    <text x="876" y="384" font-size="18" fill="#222222">居民</text>
+    <line x1="820" y1="414" x2="860" y2="414" stroke="#9A969C" stroke-width="2" stroke-dasharray="2,4" marker-end="url(#arrowGrey)"/>
+    <text x="876" y="420" font-size="18" fill="#222222">异常件</text>
+    <rect x="832" y="446" width="16" height="8" fill="#3B1F4A"/>
+    <text x="876" y="456" font-size="18" fill="#222222">柜体操作屏</text>
+    <rect x="836" y="476" width="6" height="18" fill="#8A4FA3"/>
+    <text x="876" y="492" font-size="18" fill="#222222">充电触点</text>
+    <g stroke="#6E6A72" stroke-width="1.5"><line x1="820" y1="542" x2="890" y2="542"/><line x1="820" y1="537" x2="820" y2="547"/><line x1="855" y1="537" x2="855" y2="547"/><line x1="890" y1="537" x2="890" y2="547"/></g>
+    <text x="906" y="548" font-size="18" fill="#6E6A72">0–1 m</text>
+  </g>
+
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="64 684 1152 24">
+    <text x="1216" y="702" font-size="18" fill="#8A4FA3" text-anchor="end">07</text>
+  </g>
+</svg>

@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-pptx-page-role="content" font-family="'Times New Roman', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 40 1152 152">
+    <line x1="64" y1="58" x2="96" y2="58" stroke="#8A4FA3" stroke-width="2"/>
+    <text x="108" y="64" font-size="18" fill="#8A4FA3">一 · 问卷分析</text>
+    <text x="64" y="120" font-size="50" font-weight="bold" fill="#3B1F4A">服务、时段与顾虑，决定分工和运行规则</text>
+    <text x="64" y="174" font-size="38" fill="#6E6A72">配送与清洁并列第一，巡查、随行由配送车错峰承担</text>
+  </g>
+
+  <g id="col-q3" data-pptx-bounds="64 200 368 482">
+    <line x1="64" y1="204" x2="432" y2="204" stroke="#DCD8DE" stroke-width="1"/>
+    <text x="64" y="232" font-size="18" fill="#8A4FA3">Q3</text>
+    <text x="64" y="268" font-size="28" font-weight="bold" fill="#222222">要哪些服务？</text>
+    <g id="q3-bar" data-pptx-replace-with="chart" data-pptx-fallback-sha256="583c93094f1ebf3dd2cf3689b0a87b1605cb1341585e62d786877510247ce072">
+      <metadata type="application/json">{"x": 64, "y": 286, "width": 368, "height": 208, "name": "q3-bar", "type": "bar", "categories": ["物品配送", "公共清洁", "巡查与报修", "辅助随行", "垃圾转运", "信息指引", "交流陪伴"], "series": [{"name": "Q3", "values": [0.927, 0.927, 0.741, 0.609, 0.591, 0.518, 0.314], "point_colors": ["#8A4FA3", "#8A4FA3", "#C8B7D2", "#C8B7D2", "#C8B7D2", "#C8B7D2", "#C8B7D2"]}], "gap_width": 100, "plot_area": {"x": 196, "y": 288, "width": 170, "height": 203}, "data_labels": {"show_value": true, "position": "outside_end", "number_format": "0.0%", "font_size": 22, "color": "#222222"}, "axes": {"category": {"visible": true, "tick_marks": "none", "font_size": 22, "color": "#222222"}, "value": {"visible": false, "minimum": 0, "maximum": 1, "major_gridlines": false}}, "show_legend": false, "style": {"colors": ["#C8B7D2"], "text_color": "#222222", "chart_area_fill": "none", "plot_area_fill": "none", "axis_color": "#FFFFFF"}}</metadata>
+      <g id="q3-bar-chartArea">
+        <!-- chart-plot-area: object=q3-bar | 196,288,366,491 -->
+        <rect x="196" y="295.25" width="157.6" height="14.5" fill="#8A4FA3"/>
+        <rect x="196" y="324.25" width="157.6" height="14.5" fill="#8A4FA3"/>
+        <rect x="196" y="353.25" width="126" height="14.5" fill="#C8B7D2"/>
+        <rect x="196" y="382.25" width="103.5" height="14.5" fill="#C8B7D2"/>
+        <rect x="196" y="411.25" width="100.5" height="14.5" fill="#C8B7D2"/>
+        <rect x="196" y="440.25" width="88.1" height="14.5" fill="#C8B7D2"/>
+        <rect x="196" y="469.25" width="53.4" height="14.5" fill="#C8B7D2"/>
+      </g>
+      <g font-size="22" fill="#222222" text-anchor="end">
+        <text x="184" y="310.5">物品配送</text>
+        <text x="184" y="339.5">公共清洁</text>
+        <text x="184" y="368.5">巡查与报修</text>
+        <text x="184" y="397.5">辅助随行</text>
+        <text x="184" y="426.5">垃圾转运</text>
+        <text x="184" y="455.5">信息指引</text>
+        <text x="184" y="484.5">交流陪伴</text>
+      </g>
+      <g font-size="22" fill="#222222">
+        <text x="361.6" y="310.5">92.7%</text>
+        <text x="361.6" y="339.5">92.7%</text>
+        <text x="330" y="368.5">74.1%</text>
+        <text x="307.5" y="397.5">60.9%</text>
+        <text x="304.5" y="426.5">59.1%</text>
+        <text x="292.1" y="455.5">51.8%</text>
+        <text x="257.4" y="484.5">31.4%</text>
+      </g>
+    </g>
+    <line x1="64" y1="548" x2="432" y2="548" stroke="#DCD8DE" stroke-width="1"/>
+    <line x1="64" y1="548" x2="96" y2="548" stroke="#8A4FA3" stroke-width="3"/>
+    <text x="64" y="588" font-size="28" font-weight="bold" fill="#3B1F4A">配送车兼做巡查、随行<tspan x="64" dy="38">清扫车独立</tspan></text>
+  </g>
+
+  <g id="col-q4" data-pptx-bounds="456 200 368 482">
+    <line x1="456" y1="204" x2="824" y2="204" stroke="#DCD8DE" stroke-width="1"/>
+    <text x="456" y="232" font-size="18" fill="#8A4FA3">Q4 · 加权 %</text>
+    <text x="456" y="268" font-size="28" font-weight="bold" fill="#222222">什么时段可以运行？</text>
+    <g id="q4-table" data-pptx-replace-with="table" data-pptx-fallback-sha256="e660256f73e547f13a1923d717bb9e0a1a2d3fd3dfb94ef13ce955a099fa4e97">
+      <metadata type="application/json">{"schema": "ppt-master.semantic-table.v2", "x": 456, "y": 288, "width": 368, "height": 194, "name": "q4-table", "column_widths": [76, 58.4, 58.4, 58.4, 58.4, 58.4], "row_heights": [38, 52, 52, 52], "columns": [{"text": "", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "solid", "color": "#DCD8DE", "width": 1}}}, {"text": "早高峰", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "solid", "color": "#DCD8DE", "width": 1}}}, {"text": "午休", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "solid", "color": "#DCD8DE", "width": 1}}}, {"text": "晚高峰", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "solid", "color": "#DCD8DE", "width": 1}}}, {"text": "夜间", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "solid", "color": "#DCD8DE", "width": 1}}}, {"text": "平峰", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "solid", "color": "#DCD8DE", "width": 1}}}], "rows": [[{"text": "巡查", "align": "l", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}, {"text": "16", "fill": "#F5F4F2", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}, {"text": "35", "fill": "#E8E0EC", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}, {"text": "18", "fill": "#F5F4F2", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}, {"text": "35", "fill": "#E8E0EC", "borders": {"left": {"style": "solid", "color": "#8A4FA3", "width": 2}, "right": {"style": "solid", "color": "#8A4FA3", "width": 2}, "top": {"style": "solid", "color": "#8A4FA3", "width": 2}, "bottom": {"style": "solid", "color": "#8A4FA3", "width": 2}}}, {"text": "54", "fill": "#C8B7D2", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}], [{"text": "随行", "align": "l", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}, {"text": "39", "fill": "#E8E0EC", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}, {"text": "31", "fill": "#E8E0EC", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}, {"text": "33", "fill": "#E8E0EC", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}, {"text": "9", "fill": "#F5F4F2", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}, {"text": "45", "fill": "#C8B7D2", "borders": {"left": {"style": "solid", "color": "#8A4FA3", "width": 2}, "right": {"style": "solid", "color": "#8A4FA3", "width": 2}, "top": {"style": "solid", "color": "#8A4FA3", "width": 2}, "bottom": {"style": "solid", "color": "#8A4FA3", "width": 2}}}], [{"text": "清洁", "align": "l", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}, {"text": "5", "fill": "#F5F4F2", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}, {"text": "11", "fill": "#F5F4F2", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}, {"text": "4", "fill": "#F5F4F2", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}, {"text": "46", "fill": "#C8B7D2", "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "none"}}}, {"text": "61", "fill": "#C8B7D2", "borders": {"left": {"style": "solid", "color": "#8A4FA3", "width": 2}, "right": {"style": "solid", "color": "#8A4FA3", "width": 2}, "top": {"style": "solid", "color": "#8A4FA3", "width": 2}, "bottom": {"style": "solid", "color": "#8A4FA3", "width": 2}}}]], "style": {"font_size": 22, "header_font_size": 18, "header_text": "#6E6A72", "body_text": "#222222", "band_row": false, "padding": 4}, "defaults": {"cell": {"align": "ctr", "valign": "middle"}}}</metadata>
+      <line x1="456" y1="326" x2="824" y2="326" stroke="#DCD8DE" stroke-width="1"/>
+      <g font-size="18" fill="#6E6A72" text-anchor="middle">
+        <text x="561.2" y="313">早高峰</text>
+        <text x="619.6" y="313">午休</text>
+        <text x="678" y="313">晚高峰</text>
+        <text x="736.4" y="313">夜间</text>
+        <text x="794.8" y="313">平峰</text>
+      </g>
+      <g id="q4-cells">
+        <rect x="532" y="326" width="58.4" height="52" fill="#F5F4F2"/>
+        <rect x="590.4" y="326" width="58.4" height="52" fill="#E8E0EC"/>
+        <rect x="648.8" y="326" width="58.4" height="52" fill="#F5F4F2"/>
+        <rect x="707.2" y="326" width="58.4" height="52" fill="#E8E0EC"/>
+        <rect x="765.6" y="326" width="58.4" height="52" fill="#C8B7D2"/>
+        <rect x="532" y="378" width="58.4" height="52" fill="#E8E0EC"/>
+        <rect x="590.4" y="378" width="58.4" height="52" fill="#E8E0EC"/>
+        <rect x="648.8" y="378" width="58.4" height="52" fill="#E8E0EC"/>
+        <rect x="707.2" y="378" width="58.4" height="52" fill="#F5F4F2"/>
+        <rect x="765.6" y="378" width="58.4" height="52" fill="#C8B7D2"/>
+        <rect x="532" y="430" width="58.4" height="52" fill="#F5F4F2"/>
+        <rect x="590.4" y="430" width="58.4" height="52" fill="#F5F4F2"/>
+        <rect x="648.8" y="430" width="58.4" height="52" fill="#F5F4F2"/>
+        <rect x="707.2" y="430" width="58.4" height="52" fill="#C8B7D2"/>
+        <rect x="765.6" y="430" width="58.4" height="52" fill="#C8B7D2"/>
+        <g fill="none" stroke="#8A4FA3" stroke-width="2">
+          <rect x="708.2" y="327" width="56.4" height="50"/>
+          <rect x="766.6" y="379" width="56.4" height="50"/>
+          <rect x="766.6" y="431" width="56.4" height="50"/>
+        </g>
+      </g>
+      <g font-size="22" fill="#222222">
+        <text x="464" y="360">巡查</text>
+        <text x="464" y="412">随行</text>
+        <text x="464" y="464">清洁</text>
+      </g>
+      <g font-size="22" fill="#222222" text-anchor="middle">
+        <text x="561.2" y="360">16</text>
+        <text x="619.6" y="360">35</text>
+        <text x="678" y="360">18</text>
+        <text x="736.4" y="360">35</text>
+        <text x="794.8" y="360">54</text>
+        <text x="561.2" y="412">39</text>
+        <text x="619.6" y="412">31</text>
+        <text x="678" y="412">33</text>
+        <text x="736.4" y="412">9</text>
+        <text x="794.8" y="412">45</text>
+        <text x="561.2" y="464">5</text>
+        <text x="619.6" y="464">11</text>
+        <text x="678" y="464">4</text>
+        <text x="736.4" y="464">46</text>
+        <text x="794.8" y="464">61</text>
+      </g>
+    </g>
+    <g id="q4-legend" font-size="18" fill="#6E6A72">
+      <rect x="456" y="508" width="16" height="16" fill="#C8B7D2"/>
+      <text x="480" y="523">接受度高</text>
+      <rect x="573" y="509" width="14" height="14" fill="none" stroke="#8A4FA3" stroke-width="2"/>
+      <text x="595" y="523">本方案采用的时段</text>
+    </g>
+    <line x1="456" y1="548" x2="824" y2="548" stroke="#DCD8DE" stroke-width="1"/>
+    <line x1="456" y1="548" x2="488" y2="548" stroke="#8A4FA3" stroke-width="3"/>
+    <text x="456" y="588" font-size="28" font-weight="bold" fill="#3B1F4A">平峰随行 · 夜间巡逻<tspan x="456" dy="38">清扫在平峰</tspan><tspan x="456" dy="38">配送按订单量运行</tspan></text>
+  </g>
+
+  <g id="col-q6" data-pptx-bounds="848 200 368 482">
+    <line x1="848" y1="204" x2="1216" y2="204" stroke="#DCD8DE" stroke-width="1"/>
+    <text x="848" y="232" font-size="18" fill="#8A4FA3">Q6 · Q8</text>
+    <text x="848" y="268" font-size="28" font-weight="bold" fill="#222222">担心什么？</text>
+    <g id="q6-bar" data-pptx-replace-with="chart" data-pptx-fallback-sha256="12e3a2ed64a812f81716959b9eec0503f14d5b94f82105a809524c8a57b8271e">
+      <metadata type="application/json">{"x": 848, "y": 286, "width": 368, "height": 146, "name": "q6-bar", "type": "bar", "categories": ["占用电梯", "运行噪声", "故障堵塞通道", "丢失或错送", "隐私与门禁"], "series": [{"name": "Q6", "values": [0.668, 0.65, 0.591, 0.573, 0.536], "point_colors": ["#8A4FA3", "#8A4FA3", "#8A4FA3", "#C8B7D2", "#C8B7D2"]}], "gap_width": 100, "plot_area": {"x": 1000, "y": 288, "width": 170, "height": 140}, "data_labels": {"show_value": true, "position": "outside_end", "number_format": "0.0%", "font_size": 22, "color": "#222222"}, "axes": {"category": {"visible": true, "tick_marks": "none", "font_size": 22, "color": "#222222"}, "value": {"visible": false, "minimum": 0, "maximum": 1, "major_gridlines": false}}, "show_legend": false, "style": {"colors": ["#C8B7D2"], "text_color": "#222222", "chart_area_fill": "none", "plot_area_fill": "none", "axis_color": "#FFFFFF"}}</metadata>
+      <g id="q6-bar-chartArea">
+        <!-- chart-plot-area: object=q6-bar | 1000,288,1170,428 -->
+        <rect x="1000" y="295" width="113.6" height="14" fill="#8A4FA3"/>
+        <rect x="1000" y="323" width="110.5" height="14" fill="#8A4FA3"/>
+        <rect x="1000" y="351" width="100.5" height="14" fill="#8A4FA3"/>
+        <rect x="1000" y="379" width="97.4" height="14" fill="#C8B7D2"/>
+        <rect x="1000" y="407" width="91.1" height="14" fill="#C8B7D2"/>
+      </g>
+      <g font-size="22" fill="#222222" text-anchor="end">
+        <text x="988" y="310">占用电梯</text>
+        <text x="988" y="338">运行噪声</text>
+        <text x="988" y="366">故障堵塞通道</text>
+        <text x="988" y="394">丢失或错送</text>
+        <text x="988" y="422">隐私与门禁</text>
+      </g>
+      <g font-size="22" fill="#222222">
+        <text x="1121.6" y="310">66.8%</text>
+        <text x="1118.5" y="338">65.0%</text>
+        <text x="1108.5" y="366">59.1%</text>
+        <text x="1105.4" y="394">57.3%</text>
+        <text x="1099.1" y="422">53.6%</text>
+      </g>
+    </g>
+    <text x="848" y="464" font-size="22" fill="#6E6A72">充电与存放选在哪里（Q8）</text>
+    <g id="q8-bar" data-pptx-replace-with="chart" data-pptx-fallback-sha256="bdb125f7b4ec28ba91e411e1a6a24ff8b1e4d511514069cbefbfce57d49494de">
+      <metadata type="application/json">{"x": 848, "y": 474, "width": 368, "height": 60, "name": "q8-bar", "type": "bar", "categories": ["物业用房", "单元门厅"], "series": [{"name": "Q8", "values": [0.555, 0.164], "point_colors": ["#8A4FA3", "#C8B7D2"]}], "gap_width": 100, "plot_area": {"x": 1000, "y": 476, "width": 170, "height": 56}, "data_labels": {"show_value": true, "position": "outside_end", "number_format": "0.0%", "font_size": 22, "color": "#222222"}, "axes": {"category": {"visible": true, "tick_marks": "none", "font_size": 22, "color": "#222222"}, "value": {"visible": false, "minimum": 0, "maximum": 1, "major_gridlines": false}}, "show_legend": false, "style": {"colors": ["#C8B7D2"], "text_color": "#222222", "chart_area_fill": "none", "plot_area_fill": "none", "axis_color": "#FFFFFF"}}</metadata>
+      <g id="q8-bar-chartArea">
+        <!-- chart-plot-area: object=q8-bar | 1000,476,1170,532 -->
+        <rect x="1000" y="483" width="94.4" height="14" fill="#8A4FA3"/>
+        <rect x="1000" y="511" width="27.9" height="14" fill="#C8B7D2"/>
+      </g>
+      <g font-size="22" fill="#222222" text-anchor="end">
+        <text x="988" y="498">物业用房</text>
+        <text x="988" y="526">单元门厅</text>
+      </g>
+      <g font-size="22" fill="#222222">
+        <text x="1102.4" y="498">55.5%</text>
+        <text x="1035.9" y="526">16.4%</text>
+      </g>
+    </g>
+    <line x1="848" y1="548" x2="1216" y2="548" stroke="#DCD8DE" stroke-width="1"/>
+    <line x1="848" y1="548" x2="880" y2="548" stroke="#8A4FA3" stroke-width="3"/>
+    <text x="848" y="588" font-size="28" font-weight="bold" fill="#3B1F4A">居民先乘梯 · 低噪运行<tspan x="848" dy="38">异常回门卫</tspan><tspan x="848" dy="38">集中充电，不进单元门厅</tspan></text>
+  </g>
+
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="64 684 1152 24">
+    <text x="64" y="702" font-size="18" fill="#6E6A72">来源：社区机器人服务体系调研问卷（2026.11），加权 = 双清苑 60% + 跨地区 40%</text>
+    <text x="1216" y="702" font-size="18" fill="#8A4FA3" text-anchor="end">04</text>
+  </g>
+</svg>

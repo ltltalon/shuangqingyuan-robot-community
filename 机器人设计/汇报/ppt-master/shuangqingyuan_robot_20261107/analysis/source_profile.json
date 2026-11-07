@@ -1,0 +1,382 @@
+{
+  "schema": "pptx_intake_index.v1",
+  "deck_count": 1,
+  "decks": [
+    {
+      "schema": "pptx_intake_profile.v1",
+      "stem": "shuangqingyuan_report",
+      "source_pptx": "/Users/talon/Desktop/bot_demo/机器人设计/汇报/ppt-master/shuangqingyuan_robot_20261107/sources/shuangqingyuan_report.pptx",
+      "slide_count": 16,
+      "usage_contract": {
+        "standard_generation": "Use identity and slide-library fields as source facts and recommendation candidates only; do not preserve original page count, order, or coordinates unless the user selected the beautify profile.",
+        "beautify": "Promote source text, page order, page count, colors, fonts, and font sizes into locked constraints after user confirmation."
+      },
+      "artifacts": {
+        "identity": "shuangqingyuan_report.identity.json",
+        "slide_library": "shuangqingyuan_report.slide_library.json"
+      },
+      "canvas": {
+        "width_px": 1280,
+        "height_px": 720,
+        "aspect": 1.7778
+      },
+      "identity": {
+        "theme_palette": {
+          "background": "#FFFFFF",
+          "background_alt": "#F7F7F7",
+          "text": "#222222",
+          "text_alt": "#27182B",
+          "hyperlink": "#660774",
+          "accent1": "#660774",
+          "accent2": "#9B6FA3",
+          "accent3": "#D8BCDC",
+          "accent4": "#E7D7EA",
+          "accent5": "#1D1D24",
+          "accent6": "#717171",
+          "primary": "#660774"
+        },
+        "theme_fonts": {
+          "title": {
+            "latin": "Times New Roman",
+            "ea": "Microsoft YaHei",
+            "scripts": {
+              "Jpan": "游ゴシック Light",
+              "Hang": "맑은 고딕",
+              "Hans": "等线 Light",
+              "Hant": "新細明體"
+            }
+          },
+          "body": {
+            "latin": "Times New Roman",
+            "ea": "Microsoft YaHei",
+            "scripts": {
+              "Jpan": "游ゴシック",
+              "Hang": "맑은 고딕",
+              "Hans": "等线",
+              "Hant": "新細明體"
+            }
+          }
+        },
+        "theme_sizes": {
+          "title": 44.0,
+          "body": 32.0,
+          "body_levels": [
+            32.0,
+            28.0,
+            24.0,
+            20.0,
+            20.0,
+            20.0,
+            20.0,
+            20.0,
+            20.0
+          ]
+        },
+        "observed_colors": [
+          {
+            "value": "#FFFFFF",
+            "count": 344
+          },
+          {
+            "value": "#660774",
+            "count": 247
+          },
+          {
+            "value": "#27182B",
+            "count": 110
+          },
+          {
+            "value": "#555555",
+            "count": 99
+          },
+          {
+            "value": "#9B6FA3",
+            "count": 81
+          },
+          {
+            "value": "#777777",
+            "count": 61
+          },
+          {
+            "value": "#666666",
+            "count": 58
+          },
+          {
+            "value": "#999999",
+            "count": 40
+          }
+        ],
+        "observed_fonts": {
+          "latin": [
+            {
+              "value": "Times New Roman",
+              "count": 469
+            }
+          ],
+          "ea": [
+            {
+              "value": "Microsoft YaHei",
+              "count": 469
+            }
+          ]
+        },
+        "observed_sizes_pt": [
+          {
+            "value": 14.0,
+            "count": 15,
+            "chars": 368
+          },
+          {
+            "value": 9.0,
+            "count": 21,
+            "chars": 312
+          },
+          {
+            "value": 28.0,
+            "count": 15,
+            "chars": 228
+          },
+          {
+            "value": 10.64,
+            "count": 26,
+            "chars": 155
+          },
+          {
+            "value": 12.48,
+            "count": 12,
+            "chars": 134
+          },
+          {
+            "value": 8.56,
+            "count": 20,
+            "chars": 131
+          },
+          {
+            "value": 13.31,
+            "count": 24,
+            "chars": 107
+          },
+          {
+            "value": 10.12,
+            "count": 4,
+            "chars": 103
+          }
+        ],
+        "layout_sizes_pt": [
+          {
+            "value": 14.0,
+            "count": 1
+          }
+        ]
+      },
+      "structure": {
+        "canvas_px": {
+          "width": 1280,
+          "height": 720
+        },
+        "page_types": [
+          {
+            "slide_index": 1,
+            "page_type": "cover_candidate",
+            "slot_count": 3,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 2,
+            "page_type": "content_candidate",
+            "slot_count": 19,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 3,
+            "page_type": "content_candidate",
+            "slot_count": 7,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 4,
+            "page_type": "content_candidate",
+            "slot_count": 19,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 5,
+            "page_type": "content_candidate",
+            "slot_count": 17,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 6,
+            "page_type": "content_candidate",
+            "slot_count": 32,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 7,
+            "page_type": "content_candidate",
+            "slot_count": 13,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 8,
+            "page_type": "content_candidate",
+            "slot_count": 44,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 9,
+            "page_type": "content_candidate",
+            "slot_count": 4,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 10,
+            "page_type": "content_candidate",
+            "slot_count": 56,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 11,
+            "page_type": "content_candidate",
+            "slot_count": 35,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 12,
+            "page_type": "content_candidate",
+            "slot_count": 21,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 13,
+            "page_type": "content_candidate",
+            "slot_count": 28,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 14,
+            "page_type": "content_candidate",
+            "slot_count": 45,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 15,
+            "page_type": "content_candidate",
+            "slot_count": 35,
+            "diagram_count": 0
+          },
+          {
+            "slide_index": 16,
+            "page_type": "ending_candidate",
+            "slot_count": 24,
+            "diagram_count": 0
+          }
+        ]
+      },
+      "tables": {
+        "table_count": 1,
+        "tables": [
+          {
+            "slide_index": 5,
+            "table_id": "s05_tbl6",
+            "row_count": 4,
+            "column_count": 6
+          }
+        ]
+      },
+      "charts": {
+        "chart_count": 6,
+        "series_count": 6,
+        "multi_plot_chart_count": 0,
+        "charts": [
+          {
+            "slide_index": 4,
+            "chart_id": "s04_ch7",
+            "chart_type": "barChart",
+            "plot_types": [
+              "barChart"
+            ],
+            "category_count": 0,
+            "series_count": 1,
+            "series_names": [
+              "Q16"
+            ]
+          },
+          {
+            "slide_index": 4,
+            "chart_id": "s04_ch13",
+            "chart_type": "doughnutChart",
+            "plot_types": [
+              "doughnutChart"
+            ],
+            "category_count": 2,
+            "series_count": 1,
+            "series_names": [
+              "Q18"
+            ]
+          },
+          {
+            "slide_index": 4,
+            "chart_id": "s04_ch23",
+            "chart_type": "barChart",
+            "plot_types": [
+              "barChart"
+            ],
+            "category_count": 0,
+            "series_count": 1,
+            "series_names": [
+              "Q11"
+            ]
+          },
+          {
+            "slide_index": 5,
+            "chart_id": "s05_ch7",
+            "chart_type": "barChart",
+            "plot_types": [
+              "barChart"
+            ],
+            "category_count": 0,
+            "series_count": 1,
+            "series_names": [
+              "Q3"
+            ]
+          },
+          {
+            "slide_index": 5,
+            "chart_id": "s05_ch18",
+            "chart_type": "barChart",
+            "plot_types": [
+              "barChart"
+            ],
+            "category_count": 0,
+            "series_count": 1,
+            "series_names": [
+              "Q6"
+            ]
+          },
+          {
+            "slide_index": 5,
+            "chart_id": "s05_ch21",
+            "chart_type": "barChart",
+            "plot_types": [
+              "barChart"
+            ],
+            "category_count": 0,
+            "series_count": 1,
+            "series_names": [
+              "Q8"
+            ]
+          }
+        ]
+      },
+      "diagrams": {
+        "diagram_count": 0,
+        "text_item_count": 0,
+        "unreadable_count": 0,
+        "warning_count": 0,
+        "slides_with_diagrams": [],
+        "diagrams": []
+      }
+    }
+  ]
+}

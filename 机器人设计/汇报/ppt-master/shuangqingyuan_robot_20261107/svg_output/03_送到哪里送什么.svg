@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-pptx-page-role="content" font-family="'Times New Roman', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 40 1164 152">
+    <line x1="64" y1="58" x2="96" y2="58" stroke="#8A4FA3" stroke-width="2"/>
+    <text x="108" y="64" font-size="18" fill="#8A4FA3">一 · 问卷分析</text>
+    <text x="64" y="120" font-size="50" font-weight="bold" fill="#3B1F4A">送到哪里、送什么，决定交付方式与舱门</text>
+    <text x="64" y="174" font-size="38" fill="#6E6A72">问卷 26 份（双清苑 4、跨地区 22），另访谈安保、物业、居委会</text>
+  </g>
+
+  <g id="col-q16" data-pptx-bounds="64 200 368 476">
+    <line x1="64" y1="204" x2="432" y2="204" stroke="#DCD8DE" stroke-width="1"/>
+    <text x="64" y="232" font-size="18" fill="#8A4FA3">Q16 · Q16b</text>
+    <text x="64" y="268" font-size="28" font-weight="bold" fill="#222222">送到哪里？</text>
+    <g id="q16-bar" data-pptx-replace-with="chart" data-pptx-fallback-sha256="ec35e09c8bc46a7906a3c0a4a8803c9e470556f4cd49d1ddec98eee36c8618d1">
+      <metadata type="application/json">{"x": 64, "y": 286, "width": 368, "height": 180, "name": "q16-bar", "type": "bar", "categories": ["家门口", "本层电梯间", "单元门口", "社区指定点"], "series": [{"name": "Q16", "values": [0.795, 0.336, 0.091, 0.091], "point_colors": ["#8A4FA3", "#C8B7D2", "#C8B7D2", "#C8B7D2"]}], "gap_width": 100, "plot_area": {"x": 200, "y": 288, "width": 200, "height": 176}, "data_labels": {"show_value": true, "position": "outside_end", "number_format": "0.0%", "font_size": 22, "color": "#222222"}, "axes": {"category": {"visible": true, "tick_marks": "none", "font_size": 22, "color": "#222222"}, "value": {"visible": false, "minimum": 0, "maximum": 1, "major_gridlines": false}}, "show_legend": false, "style": {"colors": ["#C8B7D2"], "text_color": "#222222", "chart_area_fill": "none", "plot_area_fill": "none", "axis_color": "#FFFFFF"}}</metadata>
+      <g id="q16-bar-chartArea">
+        <!-- chart-plot-area: object=q16-bar | 200,288,400,464 -->
+        <rect x="200" y="299" width="159" height="22" fill="#8A4FA3"/>
+        <rect x="200" y="343" width="67.2" height="22" fill="#C8B7D2"/>
+        <rect x="200" y="387" width="18.2" height="22" fill="#C8B7D2"/>
+        <rect x="200" y="431" width="18.2" height="22" fill="#C8B7D2"/>
+      </g>
+      <g font-size="22" fill="#222222" text-anchor="end">
+        <text x="188" y="318">家门口</text>
+        <text x="188" y="362">本层电梯间</text>
+        <text x="188" y="406">单元门口</text>
+        <text x="188" y="450">社区指定点</text>
+      </g>
+      <g font-size="22" fill="#222222">
+        <text x="367" y="318">79.5%</text>
+        <text x="275" y="362">33.6%</text>
+        <text x="226" y="406">9.1%</text>
+        <text x="226" y="450">9.1%</text>
+      </g>
+    </g>
+    <text x="64" y="504" font-size="22" fill="#6E6A72">选“社区指定点”的 5 人，<tspan x="64" dy="30">全部希望配取件柜</tspan></text>
+    <line x1="64" y1="548" x2="432" y2="548" stroke="#DCD8DE" stroke-width="1"/>
+    <line x1="64" y1="548" x2="96" y2="548" stroke="#8A4FA3" stroke-width="3"/>
+    <text x="64" y="588" font-size="28" font-weight="bold" fill="#3B1F4A">在家：机器人送到入户门外<tspan x="64" dy="38">不在家：存门口外卖柜</tspan></text>
+  </g>
+
+  <g id="col-q18" data-pptx-bounds="456 200 368 476">
+    <line x1="456" y1="204" x2="824" y2="204" stroke="#DCD8DE" stroke-width="1"/>
+    <text x="456" y="232" font-size="18" fill="#8A4FA3">Q18</text>
+    <text x="456" y="268" font-size="28" font-weight="bold" fill="#222222">能接受一车多户吗？</text>
+    <g id="q18-donut" data-pptx-replace-with="chart" data-pptx-fallback-sha256="412017c2b92e5c707ed7374fe526bd35be27c58c41e5dd40c90bea82729364e6">
+      <metadata type="application/json">{"x": 540, "y": 290, "width": 200, "height": 200, "name": "q18-donut", "type": "doughnut", "hole_size": 72, "categories": ["独立舱才接受", "完全接受"], "series": [{"name": "Q18", "values": [74.1, 25.9]}], "show_legend": false, "style": {"colors": ["#8A4FA3", "#C8B7D2"], "chart_area_fill": "none", "plot_area_fill": "none"}, "notes": [{"text": "74.1%", "font_size": 38, "color": "#8A4FA3", "bold": true, "align": "ctr", "width": 140}, {"text": "独立舱才接受", "font_size": 18, "color": "#6E6A72", "align": "ctr", "width": 140}, {"text": "完全接受 25.9%", "font_size": 22, "color": "#6E6A72", "align": "ctr", "width": 240}]}</metadata>
+      <g id="q18-donut-chartArea">
+        <!-- chart-plot-area: object=q18-donut | donut | center: 640,390 | outer-radius: 100 | inner-radius: 72 -->
+        <path d="M640 290 A100 100 0 1 1 540.16 395.65 L568.11 394.07 A72 72 0 1 0 640 318 Z" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="2"/>
+        <path d="M540.16 395.65 A100 100 0 0 1 640 290 L640 318 A72 72 0 0 0 568.11 394.07 Z" fill="#C8B7D2" stroke="#FFFFFF" stroke-width="2"/>
+      </g>
+      <text x="640" y="398" font-size="38" font-weight="bold" fill="#8A4FA3" text-anchor="middle">74.1%</text>
+      <text x="640" y="426" font-size="18" fill="#6E6A72" text-anchor="middle">独立舱才接受</text>
+      <text x="640" y="528" font-size="22" fill="#6E6A72" text-anchor="middle">完全接受 25.9%</text>
+    </g>
+    <line x1="456" y1="548" x2="824" y2="548" stroke="#DCD8DE" stroke-width="1"/>
+    <line x1="456" y1="548" x2="488" y2="548" stroke="#8A4FA3" stroke-width="3"/>
+    <text x="456" y="588" font-size="28" font-weight="bold" fill="#3B1F4A">不同住户不混舱<tspan x="456" dy="38">一单可以占多个舱</tspan></text>
+  </g>
+
+  <g id="col-q11" data-pptx-bounds="848 200 368 476">
+    <line x1="848" y1="204" x2="1216" y2="204" stroke="#DCD8DE" stroke-width="1"/>
+    <text x="848" y="232" font-size="18" fill="#8A4FA3">Q11 · Q12</text>
+    <text x="848" y="268" font-size="28" font-weight="bold" fill="#222222">送什么、多重？</text>
+    <g id="q11-bar" data-pptx-replace-with="chart" data-pptx-fallback-sha256="65aebfe6f05ee05e75556002eb84b5fadd595233b303aeea94507e280d803bbe">
+      <metadata type="application/json">{"x": 848, "y": 286, "width": 368, "height": 204, "name": "q11-bar", "type": "bar", "categories": ["生鲜果蔬", "餐饮外卖", "日用品", "药品", "鲜花蛋糕"], "series": [{"name": "Q11", "values": [0.836, 0.627, 0.536, 0.241, 0.186], "point_colors": ["#8A4FA3", "#C8B7D2", "#C8B7D2", "#C8B7D2", "#C8B7D2"]}], "gap_width": 100, "plot_area": {"x": 960, "y": 288, "width": 200, "height": 200}, "data_labels": {"show_value": true, "position": "outside_end", "number_format": "0.0%", "font_size": 22, "color": "#222222"}, "axes": {"category": {"visible": true, "tick_marks": "none", "font_size": 22, "color": "#222222"}, "value": {"visible": false, "minimum": 0, "maximum": 1, "major_gridlines": false}}, "show_legend": false, "style": {"colors": ["#C8B7D2"], "text_color": "#222222", "chart_area_fill": "none", "plot_area_fill": "none", "axis_color": "#FFFFFF"}}</metadata>
+      <g id="q11-bar-chartArea">
+        <!-- chart-plot-area: object=q11-bar | 960,288,1160,488 -->
+        <rect x="960" y="298" width="167.2" height="20" fill="#8A4FA3"/>
+        <rect x="960" y="338" width="125.4" height="20" fill="#C8B7D2"/>
+        <rect x="960" y="378" width="107.2" height="20" fill="#C8B7D2"/>
+        <rect x="960" y="418" width="48.2" height="20" fill="#C8B7D2"/>
+        <rect x="960" y="458" width="37.2" height="20" fill="#C8B7D2"/>
+      </g>
+      <g font-size="22" fill="#222222" text-anchor="end">
+        <text x="948" y="316">生鲜果蔬</text>
+        <text x="948" y="356">餐饮外卖</text>
+        <text x="948" y="396">日用品</text>
+        <text x="948" y="436">药品</text>
+        <text x="948" y="476">鲜花蛋糕</text>
+      </g>
+      <g font-size="22" fill="#222222">
+        <text x="1135" y="316">83.6%</text>
+        <text x="1093" y="356">62.7%</text>
+        <text x="1075" y="396">53.6%</text>
+        <text x="1016" y="436">24.1%</text>
+        <text x="1005" y="476">18.6%</text>
+      </g>
+    </g>
+    <text x="848" y="528" font-size="22" fill="#6E6A72"><tspan font-size="28" font-weight="bold" fill="#8A4FA3">65.0%</tspan>  单份重量在 2–5 kg</text>
+    <line x1="848" y1="548" x2="1216" y2="548" stroke="#DCD8DE" stroke-width="1"/>
+    <line x1="848" y1="548" x2="880" y2="548" stroke="#8A4FA3" stroke-width="3"/>
+    <text x="848" y="588" font-size="28" font-weight="bold" fill="#3B1F4A">舱门只分大、小两种<tspan x="848" dy="38">大舱装生鲜、日用品</tspan><tspan x="848" dy="38">小舱装外卖</tspan></text>
+  </g>
+
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="64 684 1152 24">
+    <text x="64" y="702" font-size="18" fill="#6E6A72">来源：社区机器人服务体系调研问卷（2026.11），加权 = 双清苑 60% + 跨地区 40%</text>
+    <text x="1216" y="702" font-size="18" fill="#8A4FA3" text-anchor="end">03</text>
+  </g>
+</svg>

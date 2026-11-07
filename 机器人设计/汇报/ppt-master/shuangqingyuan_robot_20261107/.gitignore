@@ -1,0 +1,10 @@
+exports/
+backup/
+svg_final/
+live_preview/
+validation/
+confirm_ui/
+sources/
+__pycache__/
+images/image-*
+images/image_manifest.json
