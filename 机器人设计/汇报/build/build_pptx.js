@@ -49,9 +49,9 @@ pres.defineSlideMaster({
   background: { color: "FFFFFF" },
   objects: [
     { placeholder: { options: { name: "title", type: "title", x: inch(tBox.x), y: inch(tBox.y) - 0.04, w: 12.33, h: inch(tBox.h) + 0.08,
-      fontFace: LATIN, fontSize: 28, bold: true, color: "660774", valign: "top", margin: 0 }, text: "" } },
+      fontFace: LATIN, fontSize: 28, bold: true, color: "660774", align: "left", valign: "top", margin: 0 }, text: "" } },
     { placeholder: { options: { name: "sub", type: "body", x: inch(sBox.x), y: inch(sBox.y) - 0.02, w: 12.33, h: inch(sBox.h) + 0.06,
-      fontFace: LATIN, fontSize: 14, color: "717171", valign: "top", margin: 0 }, text: "" } },
+      fontFace: LATIN, fontSize: 14, color: "717171", align: "left", valign: "top", margin: 0 }, text: "" } },
   ],
   slideNumber: { x: 12.43, y: footY, w: 0.4, h: 0.2, fontFace: LATIN, fontSize: 9, color: "A3A3A3", align: "right" },
 });
@@ -135,10 +135,10 @@ function addTextItem(slide, it) {
     });
   });
   const [pl, pr, pb, ptop] = it.pad.map(pt);
-  const b = it.box, single = paras.length === 1;
+  const b = it.box, chars = it.runs.reduce((n, r) => n + (r.text || "").trim().length, 0), single = paras.length === 1 && chars <= 14;
   slide.addText(runs, {
     x: inch(b.x), y: inch(b.y), w: inch(b.w) + (single ? (it.bg ? 0.12 : 0.15) : 0), h: inch(b.h), margin: [pl, pr, pb, ptop], align: it.align, valign: it.bg ? "middle" : "top",
-    lineSpacingMultiple: Math.min(1.6, Math.max(1, it.lh)), fill: it.bg ? { color: it.bg.hex } : undefined, isTextBox: true, wrap: !single,
+    lineSpacingMultiple: Math.min(1.35, Math.max(0.9, it.lh / 1.25)), fill: it.bg ? { color: it.bg.hex } : undefined, isTextBox: true, wrap: !single,
   });
   if (it.borderTop) slide.addShape(pres.shapes.LINE, { x: inch(b.x), y: inch(b.y), w: inch(b.w), h: 0, line: { color: it.borderTop.hex, width: 0.75 } });
 }
@@ -147,12 +147,12 @@ const TIER = ["D9D9D9", "660774", "9B6FA3"];
 function addChart(slide, it) {
   const c = deck.data.charts[it.key], b = it.box;
   if (c.type === "bar") {
-    slide.addChart(pres.charts.BAR, [{ name: it.key, labels: c.labels, values: c.values }], {
+    slide.addChart(pres.charts.BAR, [{ name: it.key, labels: c.labels, values: c.values.map((v) => v / 100) }], {
       x: inch(b.x), y: inch(b.y), w: inch(b.w), h: inch(b.h), barDir: "bar", catAxisOrientation: "maxMin",
-      valAxisHidden: true, valAxisMinVal: 0, valAxisMaxVal: 118, valGridLine: { style: "none" }, catGridLine: { style: "none" },
-      catAxisLineShow: false, valAxisLineShow: false, chartColors: c.tiers.map((t) => TIER[t]), barGapWidthPct: 55,
-      showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: '0.0"%"', dataLabelColor: "27182B", dataLabelFontSize: 10.5, dataLabelFontFace: LATIN,
-      catAxisLabelColor: "444444", catAxisLabelFontSize: 10.5, catAxisLabelFontFace: LATIN, showLegend: false, showTitle: false,
+      valAxisHidden: true, valAxisMinVal: 0, valAxisMaxVal: 1.3, valGridLine: { style: "none" }, catGridLine: { style: "none" },
+      catAxisLineShow: false, valAxisLineShow: false, chartColors: c.tiers.map((t) => TIER[t]), barGapWidthPct: 45,
+      showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0%", dataLabelColor: "27182B", dataLabelFontSize: 12, dataLabelFontFace: LATIN,
+      catAxisLabelColor: "333333", catAxisLabelFontSize: 12, catAxisLabelFontFace: LATIN, showLegend: false, showTitle: false,
     });
   } else if (c.type === "doughnut") {
     const d = Math.min(b.h, b.w * 0.55);
@@ -208,8 +208,8 @@ deck.slides.forEach((s, idx) => {
   const cover = idx === 0;
   const slide = pres.addSlide({ masterName: cover ? "COVER" : "CONTENT", sectionTitle: section });
   for (const it of s.items) {
-    if (it.kind === "title") slide.addText(it.text, { placeholder: "title" });
-    else if (it.kind === "sub") slide.addText(it.text, { placeholder: "sub" });
+    if (it.kind === "title") slide.addText(it.text, { placeholder: "title", align: "left" });
+    else if (it.kind === "sub") slide.addText(it.text, { placeholder: "sub", align: "left" });
     else if (it.kind === "text") addTextItem(slide, it);
     else if (it.kind === "frame") {
       const b = it.box;
