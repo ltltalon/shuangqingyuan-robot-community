@@ -1,65 +1,37 @@
 from common import *
 import robot_geo as RG
 
-# ---------------- P05 system section (people and robots at one scale: 0.11 px/mm)
-o = [head("二 · 节点设计", "四座门站，两种交付，一车三用", "柜体代替围栏：外侧人工存取，内侧由机器人送到入户门外",
-          defs=markers("arrowAccent"))]
-GY = 530; s = 0.11
-g = []
-# zone fills + labels
-zones = [(ML, 372, "外侧", "骑手存件 · 居民取件"), (372, 436, "边界", "柜体代替围栏"), (436, 700, "内侧", "机器人专用后场"),
-         (700, 900, "社区道路", ""), (900, MR, "楼栋", "乘梯到户")]
-g.append(f'<rect x="{ML}" y="290" width="{372 - ML}" height="{GY - 290}" fill="{BG2}"/>')
-g.append(f'<rect x="436" y="290" width="264" height="{GY - 290}" fill="#F7F3F8"/>')
-for x0, x1, t, sub in zones:
-    cx = (x0 + x1) / 2
-    g.append(text(cx, 226, t, T_BODY, INK, "middle", True))
-    if sub: g.append(text(cx, 246, sub, T_CAP, MUTED, "middle"))
-g.append(hair(ML, GY, MR, GY, MUTED, 1.2))
-# outside: scooter, resident, rider
-g.append(f'<g fill="none" stroke="{FAINT}" stroke-width="1.5"><circle cx="112" cy="{GY - 13}" r="13"/><circle cx="170" cy="{GY - 13}" r="13"/><path d="M112 {GY - 13} L134 {GY - 40} L170 {GY - 13}"/></g>')
-g.append(f'<rect x="100" y="{GY - 62}" width="28" height="20" fill="{LAV}"/>')
-g += RG.person(232, GY, s, fill="#C9C5CC")
-g += RG.person(318, GY, s, fill="#9A969C")
-g.append(text(232, 318, "居民取件", T_CAP, MUTED, "middle"))
-g.append(text(318, 318, "骑手装车", T_CAP, MUTED, "middle"))
-# cabinet: 0.5 m deep, 2.2 m tall, opening 0.25–1.10 m
-cx0, cx1 = 372, 436
-top = GY - 2200 * s
-g.append(f'<rect x="{cx0 - 18}" y="{r(top - 8)}" width="{cx1 - cx0 + 36}" height="6" fill="{LAV}"/>')
-g.append(f'<rect x="{cx0}" y="{r(top)}" width="{cx1 - cx0}" height="{r(2200 * s)}" fill="#E9E5EC" stroke="{FAINT}" stroke-width="1"/>')
-g.append(f'<rect x="{cx0}" y="{r(GY - 1100 * s)}" width="{cx1 - cx0}" height="{r(850 * s)}" fill="#FFFFFF" stroke="{ACC}" stroke-width="1.5"/>')
-g.append(hair(cx0, GY - 1650 * s, cx1, GY - 1650 * s, FAINT))
-g.append(text((cx0 + cx1) / 2, GY - 1350 * s + 4, "柜格", T_CAP, MUTED, "middle"))
-g.append(text((cx0 + cx1) / 2, GY + 18, "洞口", T_CAP, ACC, "middle", True))
-# inside: docked robot (front faces the opening) and one charging robot
-g += RG.side(cx1 + 300 * s + 4, GY, s, sw=1, facing=-1)
-g += RG.side(640, GY, s, sw=1, facing=-1)
-g.append(hair(684, GY - 1300 * s, 684, GY, MUTED, 3))
-g.append(text(640, GY - 1080 * s - 14, "东墙充电候车", T_CAP, MUTED, "middle"))
-# road
-g.append(f'<line x1="500" y1="{GY - 196}" x2="880" y2="{GY - 196}" stroke="{ACC}" stroke-width="1.5" marker-end="url(#arrowAccent)"/>')
-g.append(text(690, GY - 206, "出站", T_CAP, ACC, "middle", True))
-g += RG.side(800, GY, s, sw=1, facing=1)
-# building at its own smaller scale (0.06 px/mm); robot and resident share it
-s2 = 0.042; fl = 2900 * s2
-bx0, bx1 = 920, MR - 10
-g.append(f'<rect x="{bx0}" y="{r(GY - 2 * fl)}" width="{bx1 - bx0}" height="{r(2 * fl)}" fill="#FFFFFF" stroke="{MUTED}" stroke-width="1.2"/>')
-g.append(hair(bx0, GY - fl, bx1, GY - fl, LINE))
-g.append(f'<rect x="938" y="{r(GY - 2 * fl)}" width="36" height="{r(2 * fl)}" fill="{BG2}" stroke="{FAINT}" stroke-width="1"/>')
-g.append(f'<line x1="956" y1="{GY - 8}" x2="956" y2="{r(GY - fl - 10)}" stroke="{ACC}" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowAccent)"/>')
-g.append(text(982, GY - 40, "乘梯", T_CAP, ACC))
-g += RG.side(1060, GY - fl, s2, sw=0.8, facing=1)
-g.append(f'<rect x="1104" y="{r(GY - fl - 2100 * s2)}" width="{r(900 * s2)}" height="{r(2100 * s2)}" fill="{BG2}" stroke="{MUTED}" stroke-width="1"/>')
-g += RG.person(1150, GY - fl, s2, fill="#9A969C")
-g.append(text(1080, r(GY - 2 * fl - 10), "入户门外交付", T_CAP, ACC, "middle", True))
-o.append(group("section-diagram", (ML, 206, CW, 352), g))
-st = [hair(ML, 566, MR, 566),
-      text(ML, 604, '<tspan font-weight="bold" fill="#3B1F4A">不在家</tspan>  存柜，居民外侧自取', T_BODY, INK),
-      text(640, 604, '<tspan font-weight="bold" fill="#3B1F4A">一车三用</tspan>  配送 · 随行 · 巡逻', T_BODY, INK, "middle"),
-      text(MR, 604, '<tspan font-weight="bold" fill="#3B1F4A">在家</tspan>  机器人送到入户门外', T_BODY, INK, "end")]
-o.append(group("statements", (ML, 560, CW, 56), st))
-o.append(foot("05", "比例：人物 1.70 m、机器人 1.08 m 同比例绘制；楼栋部分缩小示意"))
+# ---------------- P05 system overview: axonometric image, numbered markers, key
+o = [head("二 · 节点设计", "四座门站，两种交付，一车三用", "柜体代替围栏：外侧人工存取，内侧由机器人送到入户门外")]
+IW, IH = 720, 480; IX, IY = ML, 172; k = IW / 1536
+def pos(x, y): return r(IX + x * k), r(IY + y * k)
+marks = [(1, 452, 690, ACC), (2, 905, 758, FAINT), (3, 955, 572, ACC), (4, 955, 336, ACC), (5, 1205, 298, ACC), (6, 1312, 198, ACC)]
+g = [f'<image href="../images/iso_system.png" x="{IX}" y="{IY}" width="{IW}" height="{IH}" preserveAspectRatio="xMidYMid meet"/>']
+for n, x, y, c in marks:
+    bx, by = pos(x, y)
+    g.append(f'<circle cx="{bx}" cy="{by}" r="9.5" fill="{c}" stroke="#FFFFFF" stroke-width="1.5"/>')
+    g.append(text(bx, by + 4.2, str(n), T_LABEL, "#FFFFFF", "middle", True))
+o.append(group("axonometric", (IX, IY, IW, IH), g))
+KX = 840; key = []
+rows = [(1, ACC, "骑手装车", "在洞口的机器人屏幕上选门牌号、舱型"),
+        (2, FAINT, "存柜取件", "不在家：存入两翼外卖柜，居民外侧凭码取件"),
+        (3, ACC, "机器人后场", "装好出站，其余沿东墙充电候车"),
+        (4, ACC, "社区道路", "机器人沿路前往楼栋"),
+        (5, ACC, "乘梯", "居民先乘梯，机器人再上"),
+        (6, ACC, "入户门外", "住户在机器人屏幕上输码取件")]
+for i, (n, c, t, d) in enumerate(rows):
+    y = 214 + i * 52
+    key.append(f'<circle cx="{KX + 9.5}" cy="{y - 5}" r="9.5" fill="{c}"/>')
+    key.append(text(KX + 9.5, y - 0.8, str(n), T_LABEL, "#FFFFFF", "middle", True))
+    key.append(text(KX + 30, y, t, T_BODY, INK, bold=True))
+    key.append(text(KX + 30, y + 20, d, T_LABEL, MUTED))
+o.append(group("key", (KX, 196, MR - KX, 330), key))
+nt = [hair(KX, 548, MR, 548),
+      text(KX, 576, '<tspan font-weight="bold" fill="#3B1F4A">在家</tspan>  机器人送到入户门外', T_LABEL, INK),
+      text(KX, 598, '<tspan font-weight="bold" fill="#3B1F4A">不在家</tspan>  存柜，居民外侧自取', T_LABEL, INK),
+      text(KX, 620, '<tspan font-weight="bold" fill="#3B1F4A">一车三用</tspan>  配送 · 随行 · 巡逻', T_LABEL, INK)]
+o.append(group("statements", (KX, 540, MR - KX, 94), nt))
+o.append(foot("05", "示意：机器人约 1.08 m 高，到成人腰部；楼栋为示意"))
 write("05_系统总览剖面.svg", o)
 
 # ---------------- P06 four gate stations

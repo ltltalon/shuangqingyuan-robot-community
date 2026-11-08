@@ -4,98 +4,108 @@
   <g id="header" data-pptx-bounds="80 52 1120 104">
     <line x1="80" y1="66" x2="100" y2="66" stroke="#8A4FA3" stroke-width="1.5"/>
     <text x="110" y="70" font-size="12" fill="#8A4FA3">三 · 辐射范围与调度</text>
-    <text x="80" y="114" font-size="30" font-weight="bold" fill="#3B1F4A">四站就近分区</text>
-    <text x="80" y="146" font-size="16" fill="#6E6A72">按总图路网距离，每栋楼归最近的门站</text>
+    <text x="80" y="114" font-size="30" font-weight="bold" fill="#3B1F4A">四站分区与辐射范围</text>
+    <text x="80" y="146" font-size="16" fill="#6E6A72">按路网距离分区，22、23 号楼划给西南口；底色越深，机器人从门站出发到达越快</text>
   </g>
-  <g id="zone-map" data-pptx-bounds="80 200 363.6 420">
-    <image href="../images/site_plan.jpg" x="80" y="200" width="363.6" height="420" preserveAspectRatio="xMidYMid meet"/>
-    <rect x="80" y="200" width="363.6" height="420" fill="#FFFFFF" fill-opacity="0.4"/>
-    <circle cx="279.5" cy="277.4" r="10.5" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="279.5" y="281.4" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">5</text>
-    <circle cx="368.8" cy="276.1" r="10.5" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="368.8" y="280.1" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">6</text>
-    <circle cx="379.3" cy="323.4" r="10.5" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="379.3" y="327.4" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">7</text>
-    <circle cx="345.2" cy="370.6" r="10.5" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="345.2" y="374.6" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">8</text>
-    <circle cx="274.3" cy="360.1" r="10.5" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="274.3" y="364.1" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">9</text>
-    <circle cx="125.9" cy="257.8" r="10.5" fill="#3B1F4A" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="125.9" y="261.8" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">2</text>
-    <circle cx="104.9" cy="310.3" r="10.5" fill="#3B1F4A" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="104.9" y="314.3" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">3</text>
-    <circle cx="192.9" cy="277.4" r="10.5" fill="#3B1F4A" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="192.9" y="281.4" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">4</text>
-    <circle cx="200.8" cy="361.5" r="10.5" fill="#3B1F4A" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="200.8" y="365.5" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">10</text>
-    <circle cx="125.9" cy="341.8" r="10.5" fill="#3B1F4A" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="125.9" y="345.8" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">11</text>
-    <circle cx="104.9" cy="394.3" r="10.5" fill="#3B1F4A" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="104.9" y="398.3" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">12</text>
-    <circle cx="125.9" cy="424.5" r="10.5" fill="#6E6A72" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="125.9" y="428.5" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">13</text>
-    <circle cx="104.9" cy="470.4" r="10.5" fill="#6E6A72" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="104.9" y="474.4" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">14</text>
-    <circle cx="136.4" cy="488.8" r="10.5" fill="#6E6A72" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="136.4" y="492.8" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">15</text>
-    <circle cx="192.9" cy="442.8" r="10.5" fill="#6E6A72" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="192.9" y="446.8" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">16</text>
-    <circle cx="257.2" cy="442.8" r="10.5" fill="#C8B7D2" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="257.2" y="446.8" font-size="11" fill="#3B1F4A" text-anchor="middle" font-weight="bold">17</text>
-    <circle cx="345.2" cy="423.1" r="10.5" fill="#C8B7D2" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="345.2" y="427.1" font-size="11" fill="#3B1F4A" text-anchor="middle" font-weight="bold">18</text>
-    <circle cx="311" cy="453.3" r="10.5" fill="#C8B7D2" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="311" y="457.3" font-size="11" fill="#3B1F4A" text-anchor="middle" font-weight="bold">19</text>
-    <circle cx="317.6" cy="499.3" r="10.5" fill="#C8B7D2" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="317.6" y="503.3" font-size="11" fill="#3B1F4A" text-anchor="middle" font-weight="bold">20</text>
-    <circle cx="263.8" cy="524.2" r="10.5" fill="#C8B7D2" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="263.8" y="528.2" font-size="11" fill="#3B1F4A" text-anchor="middle" font-weight="bold">21</text>
-    <circle cx="194.2" cy="528.2" r="10.5" fill="#C8B7D2" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="194.2" y="532.2" font-size="11" fill="#3B1F4A" text-anchor="middle" font-weight="bold">22</text>
-    <circle cx="195.5" cy="574.1" r="10.5" fill="#C8B7D2" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="195.5" y="578.1" font-size="11" fill="#3B1F4A" text-anchor="middle" font-weight="bold">23</text>
-    <circle cx="271.6" cy="553.1" r="10.5" fill="#C8B7D2" stroke="#FFFFFF" stroke-width="1.2"/>
-    <text x="271.6" y="557.1" font-size="11" fill="#3B1F4A" text-anchor="middle" font-weight="bold">24</text>
-    <circle cx="338.6" cy="227" r="12" fill="#FFFFFF" stroke="#8A4FA3" stroke-width="3"/>
-    <text x="338.6" y="232" font-size="13" fill="#8A4FA3" text-anchor="middle" font-weight="bold">①</text>
-    <circle cx="167.9" cy="227" r="12" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="3"/>
-    <text x="167.9" y="232" font-size="13" fill="#3B1F4A" text-anchor="middle" font-weight="bold">②</text>
-    <circle cx="153" cy="588" r="12" fill="#FFFFFF" stroke="#6E6A72" stroke-width="3"/>
-    <text x="153" y="593" font-size="13" fill="#6E6A72" text-anchor="middle" font-weight="bold">③</text>
-    <circle cx="232.3" cy="593.3" r="12" fill="#FFFFFF" stroke="#C8B7D2" stroke-width="3"/>
-    <text x="232.3" y="598.3" font-size="13" fill="#3B1F4A" text-anchor="middle" font-weight="bold">④</text>
+  <g id="zone-map" data-pptx-bounds="80 186 391.9 468">
+    <image href="../images/site_plan_heat.jpg" x="80" y="186" width="391.9" height="468" preserveAspectRatio="xMinYMid slice"/>
+    <circle cx="131.2" cy="250.3" r="9.5" fill="#FFFFFF" stroke="#4A4A9C" stroke-width="2"/>
+    <text x="131.2" y="254.3" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">2</text>
+    <circle cx="107.8" cy="308.9" r="9.5" fill="#FFFFFF" stroke="#4A4A9C" stroke-width="2"/>
+    <text x="107.8" y="312.9" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">3</text>
+    <circle cx="205.8" cy="272.3" r="9.5" fill="#FFFFFF" stroke="#4A4A9C" stroke-width="2"/>
+    <text x="205.8" y="276.3" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">4</text>
+    <circle cx="302.3" cy="272.3" r="9.5" fill="#FFFFFF" stroke="#8A4FA3" stroke-width="2"/>
+    <text x="302.3" y="276.3" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">5</text>
+    <circle cx="401.8" cy="270.8" r="9.5" fill="#FFFFFF" stroke="#8A4FA3" stroke-width="2"/>
+    <text x="401.8" y="274.8" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">6</text>
+    <circle cx="413.4" cy="323.5" r="9.5" fill="#FFFFFF" stroke="#8A4FA3" stroke-width="2"/>
+    <text x="413.4" y="327.5" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">7</text>
+    <circle cx="375.4" cy="376.1" r="9.5" fill="#FFFFFF" stroke="#8A4FA3" stroke-width="2"/>
+    <text x="375.4" y="380.1" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">8</text>
+    <circle cx="296.4" cy="364.4" r="9.5" fill="#FFFFFF" stroke="#8A4FA3" stroke-width="2"/>
+    <text x="296.4" y="368.4" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">9</text>
+    <circle cx="214.5" cy="365.9" r="9.5" fill="#FFFFFF" stroke="#4A4A9C" stroke-width="2"/>
+    <text x="214.5" y="369.9" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">10</text>
+    <circle cx="131.2" cy="343.9" r="9.5" fill="#FFFFFF" stroke="#4A4A9C" stroke-width="2"/>
+    <text x="131.2" y="347.9" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">11</text>
+    <circle cx="107.8" cy="402.4" r="9.5" fill="#FFFFFF" stroke="#4A4A9C" stroke-width="2"/>
+    <text x="107.8" y="406.4" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">12</text>
+    <circle cx="131.2" cy="436.1" r="9.5" fill="#FFFFFF" stroke="#3E8E9E" stroke-width="2"/>
+    <text x="131.2" y="440.1" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">13</text>
+    <circle cx="107.8" cy="487.3" r="9.5" fill="#FFFFFF" stroke="#3E8E9E" stroke-width="2"/>
+    <text x="107.8" y="491.3" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">14</text>
+    <circle cx="142.9" cy="507.8" r="9.5" fill="#FFFFFF" stroke="#3E8E9E" stroke-width="2"/>
+    <text x="142.9" y="511.8" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">15</text>
+    <circle cx="205.8" cy="456.6" r="9.5" fill="#FFFFFF" stroke="#3E8E9E" stroke-width="2"/>
+    <text x="205.8" y="460.6" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">16</text>
+    <circle cx="277.4" cy="456.6" r="9.5" fill="#FFFFFF" stroke="#C45C8A" stroke-width="2"/>
+    <text x="277.4" y="460.6" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">17</text>
+    <circle cx="375.4" cy="434.6" r="9.5" fill="#FFFFFF" stroke="#C45C8A" stroke-width="2"/>
+    <text x="375.4" y="438.6" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">18</text>
+    <circle cx="337.4" cy="468.3" r="9.5" fill="#FFFFFF" stroke="#C45C8A" stroke-width="2"/>
+    <text x="337.4" y="472.3" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">19</text>
+    <circle cx="344.7" cy="519.5" r="9.5" fill="#FFFFFF" stroke="#C45C8A" stroke-width="2"/>
+    <text x="344.7" y="523.5" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">20</text>
+    <circle cx="284.8" cy="547.2" r="9.5" fill="#FFFFFF" stroke="#C45C8A" stroke-width="2"/>
+    <text x="284.8" y="551.2" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">21</text>
+    <circle cx="207.2" cy="551.6" r="9.5" fill="#FFFFFF" stroke="#3E8E9E" stroke-width="2"/>
+    <text x="207.2" y="555.6" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">22</text>
+    <circle cx="208.7" cy="602.8" r="9.5" fill="#FFFFFF" stroke="#3E8E9E" stroke-width="2"/>
+    <text x="208.7" y="606.8" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">23</text>
+    <circle cx="293.5" cy="579.4" r="9.5" fill="#FFFFFF" stroke="#C45C8A" stroke-width="2"/>
+    <text x="293.5" y="583.4" font-size="11" fill="#222222" text-anchor="middle" font-weight="bold">24</text>
+    <circle cx="368.1" cy="216.1" r="12" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="368.1" y="220.6" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">①</text>
+    <circle cx="178" cy="216.1" r="12" fill="#4A4A9C" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="178" y="220.6" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">②</text>
+    <circle cx="161.3" cy="618.3" r="12" fill="#3E8E9E" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="161.3" y="622.8" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">③</text>
+    <circle cx="249.6" cy="624.2" r="12" fill="#C45C8A" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="249.6" y="628.7" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">④</text>
   </g>
-  <g id="station-2" data-pptx-bounds="560 202 300 152">
-    <line x1="560" y1="206" x2="860" y2="206" stroke="#DCD8DE" stroke-width="1"/>
-    <rect x="560" y="205" width="32" height="3" fill="#3B1F4A"/>
-    <text x="560" y="240" font-size="15" fill="#222222" font-weight="bold">门站 ②<tspan font-weight="normal" fill="#6E6A72">  西北口</tspan></text>
-    <text x="560" y="310" font-size="44" fill="#3B1F4A" font-weight="bold">6<tspan font-size="15" fill="#222222" font-weight="normal"> 栋</tspan></text>
-    <text x="560" y="344" font-size="12" fill="#6E6A72">2、3、4、10、11、12 号楼</text>
+  <g id="station-2" data-pptx-bounds="580 208 290 148">
+    <line x1="580" y1="212" x2="870" y2="212" stroke="#DCD8DE" stroke-width="1"/>
+    <rect x="580" y="211" width="32" height="3" fill="#4A4A9C"/>
+    <text x="580" y="246" font-size="15" fill="#222222" font-weight="bold">门站 ②<tspan font-weight="normal" fill="#6E6A72">  西北口</tspan></text>
+    <text x="580" y="312" font-size="44" fill="#4A4A9C" font-weight="bold">6<tspan font-size="15" fill="#222222" font-weight="normal"> 栋</tspan></text>
+    <text x="580" y="342" font-size="12" fill="#6E6A72">2、3、4、10、11、12 号楼</text>
   </g>
-  <g id="station-1" data-pptx-bounds="900 202 300 152">
-    <line x1="900" y1="206" x2="1200" y2="206" stroke="#DCD8DE" stroke-width="1"/>
-    <rect x="900" y="205" width="32" height="3" fill="#8A4FA3"/>
-    <text x="900" y="240" font-size="15" fill="#222222" font-weight="bold">门站 ①<tspan font-weight="normal" fill="#6E6A72">  东北口</tspan></text>
-    <text x="900" y="310" font-size="44" fill="#8A4FA3" font-weight="bold">5<tspan font-size="15" fill="#222222" font-weight="normal"> 栋</tspan></text>
-    <text x="900" y="344" font-size="12" fill="#6E6A72">5、6、7、8、9 号楼</text>
+  <g id="station-1" data-pptx-bounds="910 208 290 148">
+    <line x1="910" y1="212" x2="1200" y2="212" stroke="#DCD8DE" stroke-width="1"/>
+    <rect x="910" y="211" width="32" height="3" fill="#8A4FA3"/>
+    <text x="910" y="246" font-size="15" fill="#222222" font-weight="bold">门站 ①<tspan font-weight="normal" fill="#6E6A72">  东北口</tspan></text>
+    <text x="910" y="312" font-size="44" fill="#8A4FA3" font-weight="bold">5<tspan font-size="15" fill="#222222" font-weight="normal"> 栋</tspan></text>
+    <text x="910" y="342" font-size="12" fill="#6E6A72">5、6、7、8、9 号楼</text>
   </g>
-  <g id="station-3" data-pptx-bounds="560 418 300 152">
-    <line x1="560" y1="422" x2="860" y2="422" stroke="#DCD8DE" stroke-width="1"/>
-    <rect x="560" y="421" width="32" height="3" fill="#6E6A72"/>
-    <text x="560" y="456" font-size="15" fill="#222222" font-weight="bold">门站 ③<tspan font-weight="normal" fill="#6E6A72">  西南口</tspan></text>
-    <text x="560" y="526" font-size="44" fill="#6E6A72" font-weight="bold">4<tspan font-size="15" fill="#222222" font-weight="normal"> 栋</tspan></text>
-    <text x="560" y="560" font-size="12" fill="#6E6A72">13、14、15、16 号楼</text>
+  <g id="station-3" data-pptx-bounds="580 390 290 148">
+    <line x1="580" y1="394" x2="870" y2="394" stroke="#DCD8DE" stroke-width="1"/>
+    <rect x="580" y="393" width="32" height="3" fill="#3E8E9E"/>
+    <text x="580" y="428" font-size="15" fill="#222222" font-weight="bold">门站 ③<tspan font-weight="normal" fill="#6E6A72">  西南口</tspan></text>
+    <text x="580" y="494" font-size="44" fill="#3E8E9E" font-weight="bold">6<tspan font-size="15" fill="#222222" font-weight="normal"> 栋</tspan></text>
+    <text x="580" y="524" font-size="12" fill="#6E6A72">13、14、15、16、22、23 号楼</text>
   </g>
-  <g id="station-4" data-pptx-bounds="900 418 300 152">
-    <line x1="900" y1="422" x2="1200" y2="422" stroke="#DCD8DE" stroke-width="1"/>
-    <rect x="900" y="421" width="32" height="3" fill="#C8B7D2"/>
-    <text x="900" y="456" font-size="15" fill="#222222" font-weight="bold">门站 ④<tspan font-weight="normal" fill="#6E6A72">  东南口</tspan></text>
-    <text x="900" y="526" font-size="44" fill="#8A4FA3" font-weight="bold">8<tspan font-size="15" fill="#222222" font-weight="normal"> 栋</tspan></text>
-    <text x="900" y="560" font-size="12" fill="#6E6A72">17–24 号楼</text>
+  <g id="station-4" data-pptx-bounds="910 390 290 148">
+    <line x1="910" y1="394" x2="1200" y2="394" stroke="#DCD8DE" stroke-width="1"/>
+    <rect x="910" y="393" width="32" height="3" fill="#C45C8A"/>
+    <text x="910" y="428" font-size="15" fill="#222222" font-weight="bold">门站 ④<tspan font-weight="normal" fill="#6E6A72">  东南口</tspan></text>
+    <text x="910" y="494" font-size="44" fill="#C45C8A" font-weight="bold">6<tspan font-size="15" fill="#222222" font-weight="normal"> 栋</tspan></text>
+    <text x="910" y="524" font-size="12" fill="#6E6A72">17–21、24 号楼</text>
+  </g>
+  <g id="heat-legend" data-pptx-bounds="580 604 620 30">
+    <text x="580" y="624" font-size="13" fill="#222222" font-weight="bold">辐射范围</text>
+    <text x="644" y="624" font-size="12" fill="#6E6A72">近</text>
+    <rect x="662" y="613" width="20" height="13" fill="#6E6A72" fill-opacity="0.8"/>
+    <rect x="684" y="613" width="20" height="13" fill="#6E6A72" fill-opacity="0.6"/>
+    <rect x="706" y="613" width="20" height="13" fill="#6E6A72" fill-opacity="0.42"/>
+    <rect x="728" y="613" width="20" height="13" fill="#6E6A72" fill-opacity="0.26"/>
+    <rect x="750" y="613" width="20" height="13" fill="#6E6A72" fill-opacity="0.12"/>
+    <text x="778" y="624" font-size="12" fill="#6E6A72">远</text>
+    <text x="830" y="624" font-size="12" fill="#9A969C">色调 = 所属门站，深浅 = 路网距离</text>
   </g>
 
   <g id="footer" data-pptx-role="footer" data-pptx-bounds="80 666 1120 20">
-    <text x="80" y="680" font-size="12" fill="#9A969C">依据：1021 汇报框架总平面，沿图中道路计算各楼到四站的距离</text>
+    <text x="80" y="680" font-size="12" fill="#9A969C">依据：1021 汇报框架总平面，沿道路计算各楼到四站的距离；22、23 号楼按调整划入西南口；热力为路网距离示意，非实测</text>
     <text x="1200" y="680" font-size="12" fill="#8A4FA3" text-anchor="end">14</text>
   </g>
 </svg>

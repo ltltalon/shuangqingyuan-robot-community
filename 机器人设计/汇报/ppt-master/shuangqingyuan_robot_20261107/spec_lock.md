@@ -60,7 +60,9 @@
 - photo_mode_escort: images/photo_mode_escort.png | source=ai | crop=adaptive
 - photo_mode_patrol: images/photo_mode_patrol.png | source=ai | crop=adaptive
 - photo_clean: images/photo_clean.png | source=ai | crop=adaptive
+- iso_system: images/iso_system.png | source=ai | crop=no-crop
 - site_plan: images/site_plan.jpg | source=user | crop=no-crop
+- site_plan_heat: images/site_plan_heat.jpg | source=user | crop=adaptive
 - site_location: images/site_location.jpg | source=user | crop=adaptive
 - gate1_ne: images/gate1_ne.jpg | source=user | crop=adaptive
 - gate3_sw: images/gate3_sw.jpg | source=user | crop=adaptive

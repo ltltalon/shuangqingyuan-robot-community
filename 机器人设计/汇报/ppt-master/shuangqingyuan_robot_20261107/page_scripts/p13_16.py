@@ -26,35 +26,44 @@ o.append(f'  <g id="divider" data-pptx-role="decoration" data-pptx-bounds="{r(dx
 o.append(foot("13"))
 write("13_一车三用.svg", o)
 
-# ---------------- P14 nearest-station zoning
-S_ = "/private/tmp/claude-502/-Users-talon-Desktop-bot-demo/77ef458d-05af-41d7-b7ba-bc65e80f25d9/scratchpad"
-old = open(S_ + "/oldsvg/p14_map14.svg").read()
-ph = 420; pw = r(ph * 1385 / 1600); px, py = ML, 200; s = pw / 1385
-COL = {"#660774": (ACC, "#FFFFFF"), "#9B6FA3": (PRI, "#FFFFFF"), "#4a4a52": (MUTED, "#FFFFFF"), "#b48dbb": (LAV, PRI)}
-m = [f'<image href="../images/site_plan.jpg" x="{px}" y="{py}" width="{pw}" height="{ph}" preserveAspectRatio="xMidYMid meet"/>',
-     f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" fill="#FFFFFF" fill-opacity="0.4"/>']
-for cx, cy, fill, t in re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="40" fill="(#\w+)"[^>]*></circle><text[^>]*>(\d+)</text>', old):
-    f, tc = COL[fill]; x = r(px + s * float(cx)); y = r(py + s * float(cy))
-    m.append(f'<circle cx="{x}" cy="{y}" r="10.5" fill="{f}" stroke="#FFFFFF" stroke-width="1.2"/>')
-    m.append(text(x, y + 4, t, 11, tc, "middle", True))
-for cx, cy, stroke, t in re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="44" fill="#fff" stroke="(#\w+)"[^>]*></circle><text[^>]*>(.)</text>', old):
-    f, _ = COL[stroke]; x = r(px + s * float(cx)); y = r(py + s * float(cy))
-    m.append(f'<circle cx="{x}" cy="{y}" r="12" fill="#FFFFFF" stroke="{f}" stroke-width="3"/>')
-    m.append(text(x, y + 5, t, T_LABEL, f if f != LAV else PRI, "middle", True))
-o = [head("三 · 辐射范围与调度", "四站就近分区", "按总图路网距离，每栋楼归最近的门站")]
+# ---------------- P14 zoning and service reach (heat)
+ph = 468; pw = r(ph * 1340 / 1600); px, py = ML, 186; s = ph / 1600
+HUE = {1: "#8A4FA3", 2: "#4A4A9C", 3: "#3E8E9E", 4: "#C45C8A"}
+ASSIGN = {2: [2, 3, 4, 10, 11, 12], 1: [5, 6, 7, 8, 9], 3: [13, 14, 15, 16, 22, 23], 4: [17, 18, 19, 20, 21, 24]}
+BLDG = {2: (175, 220), 3: (95, 420), 4: (430, 295), 5: (760, 295), 6: (1100, 290), 7: (1140, 470), 8: (1010, 650),
+        9: (740, 610), 10: (460, 615), 11: (175, 540), 12: (95, 740), 13: (175, 855), 14: (95, 1030), 15: (215, 1100),
+        16: (430, 925), 17: (675, 925), 18: (1010, 850), 19: (880, 965), 20: (905, 1140), 21: (700, 1235),
+        22: (435, 1250), 23: (440, 1425), 24: (730, 1345)}
+GATES = {1: (985, 103), 2: (335, 103), 3: (278, 1478), 4: (580, 1498)}
+zone = {b: g for g, bs in ASSIGN.items() for b in bs}
+m = [f'<image href="../images/site_plan_heat.jpg" x="{px}" y="{py}" width="{pw}" height="{ph}" preserveAspectRatio="xMinYMid slice"/>']
+for bno, (u, v) in BLDG.items():
+    x = r(px + s * u); y = r(py + s * v)
+    m.append(f'<circle cx="{x}" cy="{y}" r="9.5" fill="#FFFFFF" stroke="{HUE[zone[bno]]}" stroke-width="2"/>')
+    m.append(text(x, y + 4, str(bno), 11, INK, "middle", True))
+for g, (u, v) in GATES.items():
+    x = r(px + s * u); y = r(py + s * v)
+    m.append(f'<circle cx="{x}" cy="{y}" r="12" fill="{HUE[g]}" stroke="#FFFFFF" stroke-width="2"/>')
+    m.append(text(x, y + 4.5, "①②③④"[g - 1], 13, "#FFFFFF", "middle", True))
+o = [head("三 · 辐射范围与调度", "四站分区与辐射范围", "按路网距离分区，22、23 号楼划给西南口；底色越深，机器人从门站出发到达越快")]
 o.append(group("zone-map", (px, py, pw, ph), m))
-cells = [("②", "西北口", PRI, 6, "2、3、4、10、11、12 号楼"), ("①", "东北口", ACC, 5, "5、6、7、8、9 号楼"),
-         ("③", "西南口", MUTED, 4, "13、14、15、16 号楼"), ("④", "东南口", LAV, 8, "17–24 号楼")]
-X0 = 560; cw2 = 300; gap = 40
-for i, (k, name, f, n, lst) in enumerate(cells):
-    x = X0 + (i % 2) * (cw2 + gap); y = 206 + (i // 2) * 216
-    numc = f if f != LAV else ACC
-    g = [hair(x, y, x + cw2, y), f'<rect x="{x}" y="{y - 1}" width="32" height="3" fill="{f}"/>',
+cells = [(2, "②", "西北口", 6, "2、3、4、10、11、12 号楼"), (1, "①", "东北口", 5, "5、6、7、8、9 号楼"),
+         (3, "③", "西南口", 6, "13、14、15、16、22、23 号楼"), (4, "④", "东南口", 6, "17–21、24 号楼")]
+X0 = 580; cw2 = 290; gap = 40
+for i, (g, k, name, n, lst) in enumerate(cells):
+    x = X0 + (i % 2) * (cw2 + gap); y = 212 + (i // 2) * 182
+    c = [hair(x, y, x + cw2, y), f'<rect x="{x}" y="{y - 1}" width="32" height="3" fill="{HUE[g]}"/>',
          text(x, y + 34, f'门站 {k}<tspan font-weight="normal" fill="#6E6A72">  {name}</tspan>', T_BODY, INK, bold=True),
-         text(x, y + 104, f'{n}<tspan font-size="15" fill="#222222" font-weight="normal"> 栋</tspan>', 44, numc, bold=True),
-         text(x, y + 138, lst, T_CAP, MUTED)]
-    o.append(group(f'station-{"①②③④".index(k) + 1}', (x, y - 4, cw2, 152), g))
-o.append(foot("14", "依据：1021 汇报框架总平面，沿图中道路计算各楼到四站的距离"))
+         text(x, y + 100, f'{n}<tspan font-size="15" fill="#222222" font-weight="normal"> 栋</tspan>', 44, HUE[g], bold=True),
+         text(x, y + 130, lst, T_CAP, MUTED)]
+    o.append(group(f"station-{g}", (x, y - 4, cw2, 148), c))
+lg = [text(X0, 624, "辐射范围", T_LABEL, INK, bold=True), text(X0 + 64, 624, "近", T_CAP, MUTED)]
+for j in range(5):
+    lg.append(f'<rect x="{X0 + 82 + j * 22}" y="613" width="20" height="13" fill="#6E6A72" fill-opacity="{[0.8, 0.6, 0.42, 0.26, 0.12][j]}"/>')
+lg.append(text(X0 + 82 + 5 * 22 + 6, 624, "远", T_CAP, MUTED))
+lg.append(text(X0 + 250, 624, "色调 = 所属门站，深浅 = 路网距离", T_CAP, FAINT))
+o.append(group("heat-legend", (X0, 604, 620, 30), lg))
+o.append(foot("14", "依据：1021 汇报框架总平面，沿道路计算各楼到四站的距离；22、23 号楼按调整划入西南口；热力为路网距离示意，非实测"))
 write("14_四站就近分区.svg", o)
 
 # ---------------- P15 two dispatch layers
