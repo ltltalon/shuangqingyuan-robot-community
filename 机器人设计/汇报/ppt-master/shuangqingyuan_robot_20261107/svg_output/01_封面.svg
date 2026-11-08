@@ -1,26 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-pptx-page-role="cover" font-family="'Times New Roman', 'Microsoft YaHei', 'PingFang SC', sans-serif">
   <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
 
-  <g id="cover-photo" data-pptx-bounds="480 0 800 720">
-    <image href="../images/photo_inside.png" x="480" y="0" width="800" height="720" preserveAspectRatio="xMaxYMid slice"/>
+  <g id="cover-photo" data-pptx-bounds="600 0 680 720">
+    <image href="../images/photo_inside.png" x="600" y="0" width="680" height="720" preserveAspectRatio="xMidYMid slice"/>
   </g>
-
-  <g id="cover-title" data-pptx-bounds="64 120 400 376">
-    <line x1="64" y1="140" x2="96" y2="140" stroke="#8A4FA3" stroke-width="3"/>
-    <text x="64" y="188" font-size="22" fill="#6E6A72">双清苑社区配送机器人服务系统</text>
-    <text x="64" y="282" font-size="72" font-weight="bold" fill="#3B1F4A">四座门站与<tspan x="64" dy="88">一车三用的</tspan><tspan x="64" dy="88">配送机器人</tspan></text>
+  <g id="cover-title" data-pptx-bounds="80 214 460 260">
+    <line x1="80" y1="230" x2="104" y2="230" stroke="#8A4FA3" stroke-width="2"/>
+    <text x="80" y="266" font-size="14" fill="#6E6A72">双清苑社区配送机器人服务系统</text>
+    <text x="80" y="336" font-size="44" fill="#3B1F4A" font-weight="bold">四座门站与<tspan x="80" dy="60">一车三用的</tspan><tspan x="80" dy="60">配送机器人</tspan></text>
   </g>
-
-  <g id="cover-info" data-pptx-bounds="64 540 384 124">
-    <g font-size="18" fill="#6E6A72">
-      <text x="64" y="572">汇报人：</text>
-      <text x="64" y="612">指导老师：</text>
-      <text x="64" y="652">日期：</text>
-    </g>
-    <g stroke="#DCD8DE" stroke-width="1">
-      <line x1="64" y1="582" x2="400" y2="582"/>
-      <line x1="64" y1="622" x2="400" y2="622"/>
-      <line x1="64" y1="662" x2="400" y2="662"/>
-    </g>
+  <g id="cover-info" data-pptx-bounds="80 548 330 104">
+    <text x="80" y="566" font-size="13" fill="#6E6A72">汇报人：</text>
+    <text x="80" y="600" font-size="13" fill="#6E6A72">指导老师：</text>
+    <text x="80" y="634" font-size="13" fill="#6E6A72">日期：</text>
+    <line x1="80" y1="576" x2="400" y2="576" stroke="#DCD8DE" stroke-width="1"/>
+    <line x1="80" y1="610" x2="400" y2="610" stroke="#DCD8DE" stroke-width="1"/>
+    <line x1="80" y1="644" x2="400" y2="644" stroke="#DCD8DE" stroke-width="1"/>
   </g>
 </svg>

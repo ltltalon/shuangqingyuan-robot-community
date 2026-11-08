@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-pptx-page-role="content" font-family="'Times New Roman', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="80 52 1120 104">
+    <line x1="80" y1="66" x2="100" y2="66" stroke="#8A4FA3" stroke-width="1.5"/>
+    <text x="110" y="70" font-size="12" fill="#8A4FA3">二 · 节点设计</text>
+    <text x="80" y="114" font-size="30" font-weight="bold" fill="#3B1F4A">同一台车按排班切换配送、随行、巡逻</text>
+    <text x="80" y="146" font-size="16" fill="#6E6A72">外形不变，屏幕显示当前任务；清扫车沿用现有设计</text>
+  </g>
+  <g id="schedule" data-pptx-bounds="80 202 1120 54">
+    <rect x="81" y="206" width="278" height="26" fill="#3B1F4A"/>
+    <text x="220" y="223" font-size="12" fill="#FFFFFF" text-anchor="middle">巡逻 · 轮流充电</text>
+    <rect x="361" y="206" width="208" height="26" fill="#C8B7D2"/>
+    <text x="465" y="223" font-size="12" fill="#3B1F4A" text-anchor="middle">平峰：随行 + 配送</text>
+    <rect x="571" y="206" width="138" height="26" fill="#8A4FA3"/>
+    <text x="640" y="223" font-size="12" fill="#FFFFFF" text-anchor="middle">午餐：全员配送</text>
+    <rect x="711" y="206" width="161.3" height="26" fill="#C8B7D2"/>
+    <text x="791.7" y="223" font-size="12" fill="#3B1F4A" text-anchor="middle">平峰：随行 + 配送</text>
+    <rect x="874.3" y="206" width="161.3" height="26" fill="#8A4FA3"/>
+    <text x="955" y="223" font-size="12" fill="#FFFFFF" text-anchor="middle">晚餐：全员配送</text>
+    <rect x="1037.7" y="206" width="68" height="26" fill="#C8B7D2"/>
+    <text x="1071.7" y="223" font-size="12" fill="#3B1F4A" text-anchor="middle">配送</text>
+    <rect x="1107.7" y="206" width="91.3" height="26" fill="#3B1F4A"/>
+    <text x="1153.3" y="223" font-size="12" fill="#FFFFFF" text-anchor="middle">巡逻</text>
+    <text x="80" y="250" font-size="12" fill="#6E6A72">0:00</text>
+    <text x="360" y="250" font-size="12" fill="#6E6A72" text-anchor="middle">6:00</text>
+    <text x="640" y="250" font-size="12" fill="#6E6A72" text-anchor="middle">12:00</text>
+    <text x="920" y="250" font-size="12" fill="#6E6A72" text-anchor="middle">18:00</text>
+    <text x="1200" y="250" font-size="12" fill="#6E6A72" text-anchor="end">24:00</text>
+  </g>
+  <g id="mode-1" data-pptx-bounds="80 280 240 356">
+    <image href="../images/photo_mode_delivery.png" x="80" y="284" width="240" height="300" preserveAspectRatio="xMidYMid slice"/>
+    <text x="80" y="610" font-size="15" fill="#222222" font-weight="bold">配送</text>
+    <text x="80" y="630" font-size="12" fill="#6E6A72">屏幕：门牌号 · 取件码</text>
+  </g>
+  <g id="mode-2" data-pptx-bounds="344 280 240 356">
+    <image href="../images/photo_mode_escort.png" x="344" y="284" width="240" height="300" preserveAspectRatio="xMidYMid slice"/>
+    <text x="344" y="610" font-size="15" fill="#222222" font-weight="bold">随行</text>
+    <text x="344" y="630" font-size="12" fill="#6E6A72">屏幕：随行中 → 前往 16 号楼</text>
+  </g>
+  <g id="mode-3" data-pptx-bounds="608 280 240 356">
+    <image href="../images/photo_mode_patrol.png" x="608" y="284" width="240" height="300" preserveAspectRatio="xMidYMid slice"/>
+    <text x="608" y="610" font-size="15" fill="#222222" font-weight="bold">巡逻</text>
+    <text x="608" y="630" font-size="12" fill="#6E6A72">屏幕：巡逻中 · 异常即上报</text>
+  </g>
+  <g id="mode-4" data-pptx-bounds="960 280 240 356">
+    <image href="../images/photo_clean.png" x="960" y="284" width="240" height="300" preserveAspectRatio="xMidYMid slice"/>
+    <text x="960" y="610" font-size="15" fill="#222222" font-weight="bold">清扫车</text>
+    <text x="960" y="630" font-size="12" fill="#6E6A72">沿用现有设计</text>
+  </g>
+  <g id="divider" data-pptx-role="decoration" data-pptx-bounds="902 284 4 300">
+    <line x1="904" y1="284" x2="904" y2="584" stroke="#DCD8DE" stroke-width="1"/>
+  </g>
+
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="80 666 1120 20">
+    <text x="1200" y="680" font-size="12" fill="#8A4FA3" text-anchor="end">13</text>
+  </g>
+</svg>

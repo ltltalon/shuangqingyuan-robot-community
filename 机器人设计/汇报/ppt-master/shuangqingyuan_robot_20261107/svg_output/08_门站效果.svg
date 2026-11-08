@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-pptx-page-role="content" font-family="'Times New Roman', 'Microsoft YaHei', 'PingFang SC', sans-serif">
   <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
 
-  <g id="header" data-pptx-bounds="64 40 1152 152">
-    <line x1="64" y1="58" x2="96" y2="58" stroke="#8A4FA3" stroke-width="2"/>
-    <text x="108" y="64" font-size="18" fill="#8A4FA3">二 · 节点设计</text>
-    <text x="64" y="120" font-size="50" font-weight="bold" fill="#3B1F4A">街侧是一面取件墙，院内是机器人后场</text>
-    <text x="64" y="174" font-size="38" fill="#6E6A72">外侧骑手与居民存取，内侧机器人停靠、补位与充电</text>
+  <g id="header" data-pptx-bounds="80 52 1120 104">
+    <line x1="80" y1="66" x2="100" y2="66" stroke="#8A4FA3" stroke-width="1.5"/>
+    <text x="110" y="70" font-size="12" fill="#8A4FA3">二 · 节点设计</text>
+    <text x="80" y="114" font-size="30" font-weight="bold" fill="#3B1F4A">街侧是一面取件墙，院内是机器人后场</text>
+    <text x="80" y="146" font-size="16" fill="#6E6A72">外侧骑手与居民存取，内侧机器人停靠、补位与充电</text>
   </g>
-  <g id="view-1" data-pptx-bounds="64 218 564 438">
-    <image href="../images/photo_outside.png" x="64" y="222" width="564" height="376" preserveAspectRatio="xMidYMid slice"/>
-    <text x="64" y="636" font-size="22" fill="#6E6A72"><tspan font-weight="bold" fill="#222222">外侧</tspan> · 街道视角</text>
+  <g id="view-1" data-pptx-bounds="80 206 544 402.7">
+    <image href="../images/photo_outside.png" x="80" y="210" width="544" height="362.7" preserveAspectRatio="xMidYMid slice"/>
+    <text x="80" y="602.7" font-size="13" fill="#6E6A72"><tspan font-weight="bold" fill="#222222">外侧</tspan>  街道视角</text>
   </g>
-  <g id="view-2" data-pptx-bounds="652 218 564 438">
-    <image href="../images/photo_inside.png" x="652" y="222" width="564" height="376" preserveAspectRatio="xMidYMid slice"/>
-    <text x="652" y="636" font-size="22" fill="#6E6A72"><tspan font-weight="bold" fill="#222222">内侧</tspan> · 小区视角</text>
+  <g id="view-2" data-pptx-bounds="656 206 544 402.7">
+    <image href="../images/photo_inside.png" x="656" y="210" width="544" height="362.7" preserveAspectRatio="xMidYMid slice"/>
+    <text x="656" y="602.7" font-size="13" fill="#6E6A72"><tspan font-weight="bold" fill="#222222">内侧</tspan>  小区视角</text>
   </g>
 
-  <g id="footer" data-pptx-role="footer" data-pptx-bounds="64 684 1152 24">
-    <text x="1216" y="702" font-size="18" fill="#8A4FA3" text-anchor="end">08</text>
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="80 666 1120 20">
+    <text x="1200" y="680" font-size="12" fill="#8A4FA3" text-anchor="end">08</text>
   </g>
 </svg>

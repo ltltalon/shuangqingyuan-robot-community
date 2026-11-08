@@ -39,12 +39,12 @@
 - title_family: "Times New Roman", "Microsoft YaHei", "PingFang SC", sans-serif
 - body_family: "Times New Roman", "Microsoft YaHei", "PingFang SC", sans-serif
 - display_family: "Times New Roman", "Microsoft YaHei", "PingFang SC", serif
-- body: 28
-- title: 50
-- subtitle: 38
-- annotation: 22
-- caption: 18
-- display: 72
+- body: 15
+- title: 30
+- subtitle: 16
+- annotation: 13
+- caption: 12
+- display: 44
 
 ## icons
 - library: tabler-outline
@@ -81,7 +81,8 @@
 - P12: dense
 - P13: dense
 - P14: dense
-- P15: breathing
+- P15: dense
+- P16: breathing
 
 ## pptx_structure
 - mode: flat

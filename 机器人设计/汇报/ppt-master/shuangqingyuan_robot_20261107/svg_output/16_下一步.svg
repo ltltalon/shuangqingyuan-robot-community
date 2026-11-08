@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-pptx-page-role="ending" font-family="'Times New Roman', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="80 52 1120 104">
+    <line x1="80" y1="66" x2="100" y2="66" stroke="#8A4FA3" stroke-width="1.5"/>
+    <text x="110" y="70" font-size="12" fill="#8A4FA3">收尾</text>
+    <text x="80" y="114" font-size="30" font-weight="bold" fill="#3B1F4A">接下来把门站、机器人、调度各做深一层</text>
+    <text x="80" y="146" font-size="16" fill="#6E6A72">五项细化设计及其成果</text>
+  </g>
+  <g id="next-01" data-pptx-bounds="80 254 192 200">
+    <line x1="80" y1="262" x2="272" y2="262" stroke="#DCD8DE" stroke-width="1"/>
+    <rect x="80" y="261" width="24" height="3" fill="#8A4FA3"/>
+    <text x="80" y="330" font-size="44" fill="#8A4FA3">01</text>
+    <text x="80" y="384" font-size="18" fill="#3B1F4A" font-weight="bold">门站</text>
+    <text x="80" y="414" font-size="15" fill="#222222">四门适配的平立剖</text>
+    <text x="80" y="440" font-size="12" fill="#6E6A72">柜体、闸板、东墙充电</text>
+  </g>
+  <g id="next-02" data-pptx-bounds="312 254 192 200">
+    <line x1="312" y1="262" x2="504" y2="262" stroke="#DCD8DE" stroke-width="1"/>
+    <rect x="312" y="261" width="24" height="3" fill="#8A4FA3"/>
+    <text x="312" y="330" font-size="44" fill="#8A4FA3">02</text>
+    <text x="312" y="384" font-size="18" fill="#3B1F4A" font-weight="bold">机器人与交互</text>
+    <text x="312" y="414" font-size="15" fill="#222222">样机尺寸与屏幕界面</text>
+    <text x="312" y="440" font-size="12" fill="#6E6A72">舱体按餐袋、生鲜袋实测</text>
+  </g>
+  <g id="next-03" data-pptx-bounds="544 254 192 200">
+    <line x1="544" y1="262" x2="736" y2="262" stroke="#DCD8DE" stroke-width="1"/>
+    <rect x="544" y="261" width="24" height="3" fill="#8A4FA3"/>
+    <text x="544" y="330" font-size="44" fill="#8A4FA3">03</text>
+    <text x="544" y="384" font-size="18" fill="#3B1F4A" font-weight="bold">楼内段</text>
+    <text x="544" y="414" font-size="15" fill="#222222">门禁、梯控与停靠</text>
+    <text x="544" y="440" font-size="12" fill="#6E6A72">单元门、电梯、入户门外</text>
+  </g>
+  <g id="next-04" data-pptx-bounds="776 254 192 200">
+    <line x1="776" y1="262" x2="968" y2="262" stroke="#DCD8DE" stroke-width="1"/>
+    <rect x="776" y="261" width="24" height="3" fill="#8A4FA3"/>
+    <text x="776" y="330" font-size="44" fill="#8A4FA3">04</text>
+    <text x="776" y="384" font-size="18" fill="#3B1F4A" font-weight="bold">调度</text>
+    <text x="776" y="414" font-size="15" fill="#222222">四站分区与车数</text>
+    <text x="776" y="440" font-size="12" fill="#6E6A72">真实总图路网，重写代码</text>
+  </g>
+  <g id="next-05" data-pptx-bounds="1008 254 192 200">
+    <line x1="1008" y1="262" x2="1200" y2="262" stroke="#DCD8DE" stroke-width="1"/>
+    <rect x="1008" y="261" width="24" height="3" fill="#8A4FA3"/>
+    <text x="1008" y="330" font-size="44" fill="#8A4FA3">05</text>
+    <text x="1008" y="384" font-size="18" fill="#3B1F4A" font-weight="bold">清扫</text>
+    <text x="1008" y="414" font-size="15" fill="#222222">清扫路线与排班</text>
+    <text x="1008" y="440" font-size="12" fill="#6E6A72">与配送车错峰</text>
+  </g>
+
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="80 666 1120 20">
+    <text x="1200" y="680" font-size="12" fill="#8A4FA3" text-anchor="end">16</text>
+  </g>
+</svg>

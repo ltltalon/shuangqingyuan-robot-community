@@ -7,7 +7,7 @@
 | --- | --- |
 | Project Name | 双清苑社区配送机器人服务系统 · 阶段汇报 |
 | Canvas Format | PPT 16:9 (ppt169), 1280 × 720 |
-| Page Count | 15 |
+| Page Count | 16 |
 | Primary Language | zh-CN |
 | Target Audience | 建筑与自动化方向的老师：熟悉空间设计与机器人系统，但不了解双清苑现场和本项目细节 |
 | Communication Intent | 先用问卷把居民需求讲清，再展示四座门站的节点设计与配送机器人，最后说明服务分区与调度思路，并交代下一步细化计划 |
@@ -16,7 +16,7 @@
 | Delivery Context | 主要为主讲人现场汇报约 12 分钟，用 WPS 放映，不需要动画；次要为会后传阅 |
 | Artifact Afterlife | 作为本阶段研究记录和后续细化设计的基线 |
 | Reading Mode | presentation |
-| Content Strategy | balanced default — 内容沿用 v0.4 汇报稿（删去原第 2 页“项目进度”），只做版式与图像升级 |
+| Content Strategy | balanced default — 内容沿用 v0.4 汇报稿（删去原第 2 页“项目进度”），只做版式与图像升级；v3（2026-11-08）按用户反馈缩小字号、加大留白，新增 P12 机器人参数页，机器人按前期设计方案外廓 ≈500×600×1080 mm 重画 |
 | Design Style | 留白建筑（custom：pyramid + swiss-minimal + photo-editorial） |
 | AI Image Acquisition Path | host-native（浏览器中调用 ChatGPT 生图） |
 | Generation Mode | continuous |
@@ -33,8 +33,8 @@
 | Format | PPT 16:9 |
 | Dimensions | 1280 × 720 |
 | viewBox | `0 0 1280 720` |
-| Margins | left/right 64, top 48, bottom 40 |
-| Content Area | x 64–1216, y 196–664（标题区 y 48–180，页脚 y 680–700） |
+| Margins | left/right 80, top 52, bottom 40 |
+| Content Area | x 80–1200, y 200–628（标题区 y 52–156，页脚 y 666–686） |
 
 ## III. Visual Theme
 
@@ -88,12 +88,14 @@
 
 | Purpose | Anchor Size (px) |
 | --- | ---: |
-| Body | 28 |
-| Title | 50 |
-| Subtitle | 38 |
-| Annotation | 22 |
-| Caption | 18 |
-| Display | 72 |
+| Body | 15 |
+| Title | 30 |
+| Subtitle | 16 |
+| Annotation | 13 |
+| Caption | 12 |
+| Display | 44 |
+
+v3 调整：用户反馈原字号过大、页面没有留白，整体下调约 40%；图中标注 12–13 px，栏目小标题 18 px 粗体。
 
 ## V. Layout Principles
 
@@ -103,7 +105,7 @@
 - **Composition tendency**: 12 栏栅格；设计页一张主图占满内容区或 8 栏 + 4 栏图注；问卷页三栏等宽，每栏“问题 → 图表 → 一句结论”；照片满版或半版出血，无圆角无阴影
 - **Cross-page continuity**: 每页同一标题区位置、同一眉题与页脚（左来源、右页码）；同一套线宽（图纸 1–1.5 px，发丝线 1 px）与紫色强调规则；封面与门站效果页用同一张门站内侧照片呼应
 - **Spacing posture**: open — 宁可留白，不加装饰
-- **Spacing anchors**: page margin 64 · block gap 32 · column gutter 24 · corner radius 0 · body leading 1.4
+- **Spacing anchors**: page margin 80 · block gap 40 · column gutter 40–56 · corner radius 0 · body leading 1.4
 
 ## VI. Icon Usage Specification
 
@@ -120,16 +122,18 @@
 | photo_inside.png | 1536x1024 | 3:2 | 封面主视觉；P08 内侧视图 | Photography | 封面满版出血，左侧留出标题区；P08 半版 | adaptive | ai | Generated | 门站内侧（小区侧）实景：柜体沿边界，三个洞口中两台机器人背面朝镜头停靠、第三个洞口闸板关闭，右侧东墙前四台机器人背靠墙竖排充电、正面朝院内，地面停靠位标线，柜顶雨棚；后场无人；构图与 img/gen/cover.png 一致 | none | hero_page |
 | photo_outside.png | 1536x1024 | 3:2 | P08 外侧视图 | Photography | 与 photo_inside 左右并置，同高 | adaptive | ai | Generated | 门站外侧（街道侧）实景：两翼外卖柜与各一块操作屏，中间三个洞口露出机器人屏幕和三个舱门（第三个闸板关闭），骑手在洞口前操作机器人屏幕放外卖，居民在柜格前取件，路边短停电动车，左侧人行门与门卫亭，柜体两端接原围栏；构图与 img/gen/outside.png 一致 | none | local |
 | photo_loading.png | 1536x1024 | 3:2 | P09 骑手装车近景 | Photography | 右侧半版，与左侧立面图并置 | adaptive | ai | Generated | 洞口近景：骑手隔着洞口在机器人顶部屏幕上点选，屏幕下第一个小舱门侧开露出托盘，骑手正把外卖纸袋放入；洞口边框、顶部收起的卷帘、两侧柜格；背景浅色院内无人；构图与 img/gen/loading.png 一致 | none | local |
-| photo_robot.png | 1024x1536 | 2:3 | P11 配送机器人产品照 | Photography | 左侧竖幅主图，右侧为三视图矢量 | adaptive | ai | Generated | 配送机器人 3/4 产品照：方正低重心白色箱体约 0.6×0.7×1.57 m，正面从上到下为横向屏幕、两个上下叠放的通宽小舱门、一个更高的大舱门，顶部小摄像头圆罩，四个小轮；上面小舱门半开露出托盘、杯托与饮料；浅灰无缝背景、地面柔和投影；与 img/gen/robot.png 造型一致 | none | local |
-| photo_mode_delivery.png | 1024x1536 | 2:3 | P12 配送模式 | Photography | 四联竖幅第一格，与另两个模式同机位高度 | adaptive | ai | Generated | 住宅楼电梯厅/入户门外，同一台配送机器人正面朝住户，住户从弹开的上层小舱取出外卖袋；明亮柔光室内 | none | local |
-| photo_mode_escort.png | 1024x1536 | 2:3 | P12 随行模式 | Photography | 四联竖幅第二格 | adaptive | ai | Generated | 社区步道白天，同一台机器人伴随一位老人慢行，大舱门半开露出购物袋；树与矮灌木，柔和阴天光 | none | local |
-| photo_mode_patrol.png | 1024x1536 | 2:3 | P12 巡逻模式 | Photography | 四联竖幅第三格 | adaptive | ai | Generated | 傍晚蓝调时刻社区道路，同一台机器人独自巡逻，顶部摄像头圆罩亮淡紫光、屏幕显示简单盾牌图形，路灯光圈，远处住宅楼，无人 | none | local |
-| photo_clean.png | 1024x1536 | 2:3 | P12 清扫车（沿用现有设计） | Photography | 四联竖幅第四格，以竖线与前三格分开 | adaptive | ai | Generated | 清扫机器人产品照，严格保持 img/gen/clean.png 的造型与 3/4 视角：圆角前车身、带屏幕的圆润头部与光环、后部翻盖箱体、四个大轮、前滚刷与两个侧刷、底部拖布盘；白色机身，原蓝色部件改为浅紫；浅灰无缝背景 | none | local |
-| site_plan.jpg | 1385x1600 | 0.87:1 | P02、P06、P13 总平面底图 | Drawing | 竖幅底图，上叠矢量标注 | no-crop | user | Existing | 1021 汇报框架总平面（双清苑） | none | local |
+| photo_robot.png | 1024x1536 | 2:3 | P11 配送机器人产品照 | Photography | 左侧竖幅主图，右侧为三视图矢量 | adaptive | ai | Generated | 配送机器人 3/4 产品照：腰高低重心白色箱体约 0.5×0.6×1.08 m，正面从上到下为上倾屏幕、紫色灯带、两个并排小舱门、一个通宽大舱门，顶部小摄像头圆罩，四个小轮；上面小舱门半开露出托盘、杯托与饮料；浅灰无缝背景、地面柔和投影；与 img/gen/robot.png 造型一致 | none | local |
+| photo_mode_delivery.png | 1024x1536 | 2:3 | P13 配送模式 | Photography | 四联竖幅第一格，与另两个模式同机位高度 | adaptive | ai | Generated | 住宅楼电梯厅/入户门外，同一台配送机器人正面朝住户，住户从弹开的上层小舱取出外卖袋；明亮柔光室内 | none | local |
+| photo_mode_escort.png | 1024x1536 | 2:3 | P13 随行模式 | Photography | 四联竖幅第二格 | adaptive | ai | Generated | 社区步道白天，同一台机器人伴随一位老人慢行，大舱门半开露出购物袋；树与矮灌木，柔和阴天光 | none | local |
+| photo_mode_patrol.png | 1024x1536 | 2:3 | P13 巡逻模式 | Photography | 四联竖幅第三格 | adaptive | ai | Generated | 傍晚蓝调时刻社区道路，同一台机器人独自巡逻，顶部摄像头圆罩亮淡紫光、屏幕显示简单盾牌图形，路灯光圈，远处住宅楼，无人 | none | local |
+| photo_clean.png | 1024x1536 | 2:3 | P13 清扫车（沿用现有设计） | Photography | 四联竖幅第四格，以竖线与前三格分开 | adaptive | ai | Generated | 清扫机器人产品照，严格保持 img/gen/clean.png 的造型与 3/4 视角：圆角前车身、带屏幕的圆润头部与光环、后部翻盖箱体、四个大轮、前滚刷与两个侧刷、底部拖布盘；白色机身，原蓝色部件改为浅紫；浅灰无缝背景 | none | local |
+| site_plan.jpg | 1385x1600 | 0.87:1 | P02、P06、P14 总平面底图 | Drawing | 竖幅底图，上叠矢量标注 | no-crop | user | Existing | 1021 汇报框架总平面（双清苑） | none | local |
 | site_location.jpg | 999x705 | 1.42:1 | P02 区位图 | Drawing | 小幅插图，配图注 | adaptive | user | Existing | 1021 汇报框架区位图 | none | local |
 | gate1_ne.jpg | 632x517 | 1.22:1 | P06 ① 东北口现状 | Photography | 小幅照片格，与其余三门同尺寸 | adaptive | user | Existing | 2026.11 调研现场照片 | none | local |
 | gate3_sw.jpg | 632x517 | 1.22:1 | P06 ③ 西南口现状 | Photography | 小幅照片格 | adaptive | user | Existing | 2026.11 调研现场照片 | none | local |
 | gate4_se.jpg | 632x517 | 1.22:1 | P06 ④ 东南口现状 | Photography | 小幅照片格 | adaptive | user | Existing | 2026.11 调研现场照片 | none | local |
+
+v3 重生图：photo_inside / outside / loading / robot / mode_delivery / mode_escort / mode_patrol 按机器人真实尺度（顶部到成人髋部、肘部）和新正面（两个小舱并排）重新生成，参考图为按比例绘制的人与机器人三视图；photo_clean 不变。
 
 ## IX. Content Outline
 
@@ -280,19 +284,39 @@
 
 #### Slide 11 - 配送机器人
 
-- **Audience move**: 理解流程 → 认识机器人：三个舱、一块屏在同一面
-- **Relationships**: 正面包含屏幕、两个小舱、一个大舱；背面为充电触点；外廓尺寸由洞口、单元门洞、电梯轿厢共同决定
-- **Composition**: 左 5 栏竖幅产品照；右 7 栏正面/侧面/舱内剖面三视图（矢量）+ 尺寸
+- **Audience move**: 理解流程 → 认识机器人：每个部件做什么
+- **Relationships**: 正面（摄像头、屏幕、灯带、两个并排小舱、大舱、底盘）服务装车与取件；背面（充电触点、把手与急停）服务充电与失能移离
+- **Composition**: 左 3 栏竖幅产品照；中间正面、背面两视图（同比例矢量）配编号；右 3 栏编号图例，每项一行功能
 - **Title**: 三个舱、一块屏，全部在同一面
-- **Core message**: 下方大舱装生鲜，上方两个小舱装外卖，骑手装车与住户取件都在这一面完成
+- **Core message**: 腰高 1.08 m 的低重心分舱车：正面装车与取件，背面充电与移离
 - **Content**:
-  - 副标题：下方大舱装生鲜，上方两个小舱装外卖，装车与取件都在这一面
-  - 视图标注：正面 · 侧面 · 背面：靠东墙充电 · 舱内剖面；屏幕（取件码）· 小舱（餐袋、杯托）· 小舱（餐袋）· 大舱（生鲜）
-  - 尺寸：≈600 宽 · ≈700 深 · ≈1570 高（mm）；1.70 m 尺度人
+  - 1 摄像头圆罩：巡逻取证、行进避障
+  - 2 屏幕 · 上倾约 15°：骑手选门牌号与舱型，住户输码取件
+  - 3 状态灯带：行进 / 交付 / 回站
+  - 4 小舱 ×2 · 并排：外卖；一单一舱，凭码只开本舱
+  - 5 大舱：生鲜、日用品；重物放低
+  - 6 底盘与轮组：轮径约 220 mm，带悬挂，低速静音
+  - 7 充电触点 · 背面：倒车靠东墙，自动对接充电
+  - 8 把手与急停 · 背面：失能时就地停车，可手动推离
 - **Images**: photo_robot.png
-- **Visualization**: 三视图（定性）
+- **Visualization**: 正面、背面两视图（矢量，按外廓比例）
 
-#### Slide 12 - 一车三用
+#### Slide 12 - 机器人参数
+
+- **Audience move**: 认识部件 → 看懂尺度与动作范围
+- **Relationships**: 立面：1.70 m 成人与机器人正面、侧面同比例，标外廓与舱位高度；俯视：车体、开舱范围、取件人站位、原地转向圆、失能时通行带
+- **Composition**: 左半立面（人 + 正面 + 侧面 + 尺寸线）；右半俯视包络；底部一排四个关键参数
+- **Title**: 按人和通道定尺度：腰高 1.08 m，占地 0.3 m²
+- **Core message**: 外廓约 500 × 600 × 1080 mm；舱位高度、转向直径由外廓推算
+- **Content**:
+  - 外廓 500 × 600 × 1080 mm（取自前期《社区机器人设计方案》，概念值）
+  - 屏幕 0.87–1.01 m · 小舱 0.56–0.83 m · 大舱 0.27–0.54 m
+  - 原地转向直径 ≈ 780 mm（外廓对角线）
+  - 开舱范围 ≤ 420 · 取件人站位 600 × 450 · 失能时留通行带（现场实测）
+  - 限速三档 0.8 / 0.5 / 0.3 m/s（辅助 PRD）· 单舱载重按 5 kg 设计（Q12 单份 2–5 kg）
+- **Visualization**: 尺度立面 + 俯视包络（矢量）
+
+#### Slide 13 - 一车三用
 
 - **Audience move**: 认识机器人 → 理解同一台车按排班切换三种任务，清扫车另设
 - **Relationships**: 24 小时排班条决定模式；三种模式并列（配送、随行、巡逻），各配屏幕显示内容；清扫车与配送车分开
@@ -308,7 +332,7 @@
 
 ### Part 4: 三 · 辐射范围与调度
 
-#### Slide 13 - 四站就近分区
+#### Slide 14 - 四站就近分区
 
 - **Audience move**: 理解单车 → 看到四站各服务哪些楼
 - **Relationships**: 每栋楼归属路网距离最近的一个门站；四个分区并列，楼栋数不同
@@ -325,7 +349,7 @@
 - **Images**: site_plan.jpg
 - **Visualization**: 分区示意叠加在总平面上（楼栋编号按门站着色）；四站楼栋数（文本数字，不画图表）
 
-#### Slide 14 - 调度两层
+#### Slide 15 - 调度两层
 
 - **Audience move**: 看到分区 → 理解调度的两层结构
 - **Relationships**: 排班层（按时段分配配送/随行/巡逻/充电比例）在上，订单层（谁来装、何时走、怎么走、回哪里四个决策）在下；订单层从属于排班层
@@ -341,7 +365,7 @@
 
 ### Part 5: 收尾
 
-#### Slide 15 - 下一步
+#### Slide 16 - 下一步
 
 - **Audience move**: 理解方案 → 知道接下来细化什么，可给出意见
 - **Relationships**: 五项细化设计并列，各配成果
@@ -352,7 +376,7 @@
 - **Content**:
   - 副标题：五项细化设计及其成果
   - 01 门站：四门适配的平立剖 · 柜体、闸板、东墙充电
-  - 02 机器人与交互：三视图与屏幕界面 · 舱体尺寸按餐袋、生鲜袋定
+  - 02 机器人与交互：样机尺寸与屏幕界面 · 舱体按餐袋、生鲜袋实测
   - 03 楼内段：门禁、梯控与停靠 · 单元门、电梯、入户门外
   - 04 调度：四站分区与车数 · 真实总图路网，重写代码
   - 05 清扫：清扫路线与排班 · 与配送车错峰

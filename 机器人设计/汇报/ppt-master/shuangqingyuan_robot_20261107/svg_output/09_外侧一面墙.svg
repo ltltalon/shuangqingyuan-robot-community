@@ -1,181 +1,202 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-pptx-page-role="content" font-family="'Times New Roman', 'Microsoft YaHei', 'PingFang SC', sans-serif">
   <defs>
-    <marker id="arrowAccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+    <marker id="arrowAccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#8A4FA3"/>
-    </marker>
-    <marker id="arrowGrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#9A969C"/>
     </marker>
   </defs>
   <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
 
-  <g id="header" data-pptx-bounds="64 40 1152 152">
-    <line x1="64" y1="58" x2="96" y2="58" stroke="#8A4FA3" stroke-width="2"/>
-    <text x="108" y="64" font-size="18" fill="#8A4FA3">二 · 节点设计</text>
-    <text x="64" y="120" font-size="50" font-weight="bold" fill="#3B1F4A">一面墙完成存件、取件、装车</text>
-    <text x="64" y="174" font-size="38" fill="#6E6A72">柜格用两翼操作屏，装车用机器人屏幕，车停稳才开闸板</text>
+  <g id="header" data-pptx-bounds="80 52 1120 104">
+    <line x1="80" y1="66" x2="100" y2="66" stroke="#8A4FA3" stroke-width="1.5"/>
+    <text x="110" y="70" font-size="12" fill="#8A4FA3">二 · 节点设计</text>
+    <text x="80" y="114" font-size="30" font-weight="bold" fill="#3B1F4A">一面墙完成存件、取件、装车</text>
+    <text x="80" y="146" font-size="16" fill="#6E6A72">柜格用两翼操作屏，装车用机器人屏幕；车停稳才开闸板</text>
   </g>
-  <g id="elevation" data-pptx-bounds="64 198 720 250">
-    <line x1="64" y1="415.6" x2="760.6" y2="415.6" stroke="#6E6A72" stroke-width="1.4"/>
-    <rect x="129.1" y="206" width="553.4" height="10.1" fill="#E8E0EC" stroke="#C8B7D2" stroke-width="0.9"/>
-    <rect x="141.7" y="216.1" width="9.2" height="199.6" fill="#F5F4F2" stroke="#9A969C" stroke-width="0.9"/>
-    <rect x="660.8" y="216.1" width="9.2" height="199.6" fill="#F5F4F2" stroke="#9A969C" stroke-width="0.9"/>
-    <rect x="154.3" y="243.7" width="503.1" height="171.9" fill="#FFFFFF" stroke="#6E6A72" stroke-width="1.3"/>
-    <rect x="154.3" y="407.3" width="503.1" height="8.4" fill="#EDEBEE" stroke="#9A969C" stroke-width="0.9"/>
-    <rect x="156.4" y="367" width="37.7" height="38.6" fill="#F3EEF5" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="189.5" cy="386.3" r="1.2" fill="#C8B7D2"/>
-    <rect x="156.4" y="341.9" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="189.5" cy="352.8" r="1.2" fill="#C8B7D2"/>
-    <rect x="156.4" y="316.7" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="189.5" cy="327.6" r="1.2" fill="#C8B7D2"/>
-    <rect x="156.4" y="291.5" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="189.5" cy="302.4" r="1.2" fill="#C8B7D2"/>
-    <rect x="156.4" y="266.4" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="189.5" cy="277.3" r="1.2" fill="#C8B7D2"/>
-    <rect x="198.4" y="367" width="37.7" height="38.6" fill="#F3EEF5" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="231.4" cy="386.3" r="1.2" fill="#C8B7D2"/>
-    <rect x="198.4" y="341.9" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="231.4" cy="352.8" r="1.2" fill="#C8B7D2"/>
-    <rect x="198.4" y="266.4" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="231.4" cy="277.3" r="1.2" fill="#C8B7D2"/>
-    <rect x="200.4" y="293.2" width="33.5" height="43.6" fill="#3B1F4A" stroke="#3B1F4A" stroke-width="0.9"/>
-    <rect x="240.3" y="367" width="37.7" height="38.6" fill="#F3EEF5" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="273.4" cy="386.3" r="1.2" fill="#C8B7D2"/>
-    <rect x="240.3" y="341.9" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="273.4" cy="352.8" r="1.2" fill="#C8B7D2"/>
-    <rect x="240.3" y="316.7" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="273.4" cy="327.6" r="1.2" fill="#C8B7D2"/>
-    <rect x="240.3" y="291.5" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="273.4" cy="302.4" r="1.2" fill="#C8B7D2"/>
-    <rect x="240.3" y="266.4" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="273.4" cy="277.3" r="1.2" fill="#C8B7D2"/>
-    <rect x="533.8" y="367" width="37.7" height="38.6" fill="#F3EEF5" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="566.8" cy="386.3" r="1.2" fill="#C8B7D2"/>
-    <rect x="533.8" y="341.9" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="566.8" cy="352.8" r="1.2" fill="#C8B7D2"/>
-    <rect x="533.8" y="316.7" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="566.8" cy="327.6" r="1.2" fill="#C8B7D2"/>
-    <rect x="533.8" y="291.5" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="566.8" cy="302.4" r="1.2" fill="#C8B7D2"/>
-    <rect x="533.8" y="266.4" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="566.8" cy="277.3" r="1.2" fill="#C8B7D2"/>
-    <rect x="575.7" y="367" width="37.7" height="38.6" fill="#F3EEF5" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="608.8" cy="386.3" r="1.2" fill="#C8B7D2"/>
-    <rect x="575.7" y="341.9" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="608.8" cy="352.8" r="1.2" fill="#C8B7D2"/>
-    <rect x="575.7" y="266.4" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="608.8" cy="277.3" r="1.2" fill="#C8B7D2"/>
-    <rect x="577.7" y="293.2" width="33.5" height="43.6" fill="#3B1F4A" stroke="#3B1F4A" stroke-width="0.9"/>
-    <rect x="617.6" y="367" width="37.7" height="38.6" fill="#F3EEF5" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="650.7" cy="386.3" r="1.2" fill="#C8B7D2"/>
-    <rect x="617.6" y="341.9" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="650.7" cy="352.8" r="1.2" fill="#C8B7D2"/>
-    <rect x="617.6" y="316.7" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="650.7" cy="327.6" r="1.2" fill="#C8B7D2"/>
-    <rect x="617.6" y="291.5" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="650.7" cy="302.4" r="1.2" fill="#C8B7D2"/>
-    <rect x="617.6" y="266.4" width="37.7" height="21.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.9"/>
-    <circle cx="650.7" cy="277.3" r="1.2" fill="#C8B7D2"/>
-    <rect x="154.3" y="243.7" width="503.1" height="21" fill="#E8E0EC" stroke="#C8B7D2" stroke-width="0.9"/>
-    <rect x="280.1" y="264.7" width="83.9" height="142.5" fill="#FAFAFA" stroke="#C9C5CC" stroke-width="0.9"/>
-    <rect x="292.7" y="291.5" width="58.7" height="100.6" fill="#3B1F4A" stroke="#3B1F4A" stroke-width="1.4"/>
-    <rect x="296.8" y="293.2" width="50.3" height="97.3" fill="#FFFFFF" stroke="#6E6A72" stroke-width="0.9"/>
-    <rect x="299.4" y="294.9" width="45.3" height="14.7" fill="#3B1F4A" stroke="#3B1F4A" stroke-width="0.9"/>
-    <rect x="298.1" y="311.3" width="47.8" height="19.3" fill="#FFFFFF" stroke="#C8B7D2" stroke-width="0.9"/>
-    <rect x="298.1" y="331.3" width="47.8" height="19.3" fill="#FFFFFF" stroke="#C8B7D2" stroke-width="0.9"/>
-    <rect x="298.1" y="351.5" width="47.8" height="37.7" fill="#F3EEF5" stroke="#C8B7D2" stroke-width="0.9"/>
-    <rect x="363.9" y="264.7" width="83.9" height="142.5" fill="#FAFAFA" stroke="#C9C5CC" stroke-width="0.9"/>
-    <rect x="376.5" y="291.5" width="58.7" height="100.6" fill="#3B1F4A" stroke="#3B1F4A" stroke-width="1.4"/>
-    <rect x="380.7" y="293.2" width="50.3" height="97.3" fill="#FFFFFF" stroke="#6E6A72" stroke-width="0.9"/>
-    <rect x="383.2" y="294.9" width="45.3" height="14.7" fill="#3B1F4A" stroke="#3B1F4A" stroke-width="0.9"/>
-    <rect x="381.9" y="311.3" width="47.8" height="19.3" fill="#FFFFFF" stroke="#C8B7D2" stroke-width="0.9"/>
-    <rect x="381.9" y="331.3" width="47.8" height="19.3" fill="#FFFFFF" stroke="#C8B7D2" stroke-width="0.9"/>
-    <rect x="381.9" y="351.5" width="47.8" height="37.7" fill="#F3EEF5" stroke="#C8B7D2" stroke-width="0.9"/>
-    <rect x="447.8" y="264.7" width="83.9" height="142.5" fill="#FAFAFA" stroke="#C9C5CC" stroke-width="0.9"/>
-    <rect x="460.4" y="291.5" width="58.7" height="100.6" fill="#EDEBEE" stroke="#3B1F4A" stroke-width="1.4"/>
-    <line x1="460.8" y1="388" x2="518.7" y2="388" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="381.7" x2="518.7" y2="381.7" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="375.4" x2="518.7" y2="375.4" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="369.1" x2="518.7" y2="369.1" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="362.8" x2="518.7" y2="362.8" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="356.6" x2="518.7" y2="356.6" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="350.2" x2="518.7" y2="350.2" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="343.9" x2="518.7" y2="343.9" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="337.7" x2="518.7" y2="337.7" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="331.3" x2="518.7" y2="331.3" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="325.1" x2="518.7" y2="325.1" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="318.8" x2="518.7" y2="318.8" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="312.5" x2="518.7" y2="312.5" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="306.2" x2="518.7" y2="306.2" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="299.9" x2="518.7" y2="299.9" stroke="#C9C5CC" stroke-width="0.9"/>
-    <line x1="460.8" y1="293.6" x2="518.7" y2="293.6" stroke="#C9C5CC" stroke-width="0.9"/>
-    <circle cx="99.8" cy="283.2" r="9.2" fill="#FFFFFF" stroke="#6E6A72" stroke-width="1.2"/>
-    <rect x="83.9" y="294.1" width="31.9" height="47.8" rx="3.9" fill="#FFFFFF" stroke="#6E6A72" stroke-width="0.9"/>
-    <rect x="86.4" y="341.9" width="10.9" height="73.8" fill="#FFFFFF" stroke="#6E6A72" stroke-width="0.9"/>
-    <rect x="102.3" y="341.9" width="10.9" height="73.8" fill="#FFFFFF" stroke="#6E6A72" stroke-width="0.9"/>
-    <rect x="116.6" y="346.9" width="18.4" height="25.2" fill="#F3EEF5" stroke="#8A4FA3" stroke-width="0.9"/>
-    <circle cx="711.9" cy="283.2" r="9.2" fill="#FFFFFF" stroke="#6E6A72" stroke-width="1.2"/>
-    <rect x="696" y="294.1" width="31.9" height="47.8" rx="3.9" fill="#FFFFFF" stroke="#6E6A72" stroke-width="0.9"/>
-    <rect x="698.5" y="341.9" width="10.9" height="73.8" fill="#FFFFFF" stroke="#6E6A72" stroke-width="0.9"/>
-    <rect x="714.4" y="341.9" width="10.9" height="73.8" fill="#FFFFFF" stroke="#6E6A72" stroke-width="0.9"/>
-    <rect x="676.7" y="321.7" width="18.4" height="18.4" fill="#C8B7D2" stroke="#8A4FA3" stroke-width="0.9"/>
-    <circle cx="175.3" cy="302.4" r="12" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="2"/><text x="175.3" y="308.7" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A</text>
-    <circle cx="175.3" cy="386.3" r="12" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="2"/><text x="175.3" y="392.6" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">B</text>
-    <circle cx="217.2" cy="284.8" r="12" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="2"/><text x="217.2" y="291.1" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">C</text>
-    <circle cx="290.1" cy="284.8" r="12" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="2"/><text x="290.1" y="291.1" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">D</text>
-    <circle cx="489.7" cy="341.9" r="12" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="2"/><text x="489.7" y="348.2" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">E</text>
-    <circle cx="640.6" cy="211" r="12" fill="#8A4FA3" stroke="#FFFFFF" stroke-width="2"/><text x="640.6" y="217.3" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">F</text>
-    <text x="322" y="438.9" font-size="18" fill="#6E6A72" text-anchor="middle">洞口 1</text>
-    <text x="405.9" y="438.9" font-size="18" fill="#6E6A72" text-anchor="middle">洞口 2</text>
-    <text x="489.7" y="438.9" font-size="18" fill="#6E6A72" text-anchor="middle">洞口 3</text>
-    <text x="99.8" y="438.9" font-size="18" fill="#6E6A72" text-anchor="middle">居民</text>
-    <text x="711.9" y="438.9" font-size="18" fill="#6E6A72" text-anchor="middle">骑手</text>
+  <g id="elevation" data-pptx-bounds="80 212 640 316">
+    <rect x="319.6" y="360.8" width="43.4" height="65.9" fill="#EDEBEE"/>
+    <rect x="372.3" y="360.8" width="43.4" height="65.9" fill="#EDEBEE"/>
+    <rect x="425" y="360.8" width="43.4" height="65.9" fill="#EDEBEE"/>
+    <rect x="323.9" y="439" width="4.7" height="7" rx="0.9" fill="#4A4650"/>
+    <rect x="354.1" y="439" width="4.7" height="7" rx="0.9" fill="#4A4650"/>
+    <rect x="321.9" y="427.7" width="38.8" height="13.6" rx="2" fill="#4A4650"/>
+    <rect x="321.9" y="366.2" width="38.8" height="61.2" rx="3.1" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="0.6"/>
+    <rect x="325" y="404.1" width="32.5" height="20.9" rx="0.9" fill="#F3EEF5" stroke="#8A4FA3" stroke-width="0.6"/>
+    <rect x="325" y="381.7" width="15.5" height="20.9" rx="0.9" fill="#FFFFFF" stroke="#8A4FA3" stroke-width="0.6"/>
+    <rect x="342.1" y="381.7" width="15.5" height="20.9" rx="0.9" fill="#FFFFFF" stroke="#8A4FA3" stroke-width="0.6"/>
+    <rect x="338.2" y="406.2" width="6.2" height="1.1" rx="0.5" fill="#C8B7D2"/>
+    <rect x="329.7" y="383.7" width="6.2" height="1.1" rx="0.5" fill="#C8B7D2"/>
+    <rect x="346.7" y="383.7" width="6.2" height="1.1" rx="0.5" fill="#C8B7D2"/>
+    <line x1="324.2" y1="380.3" x2="358.4" y2="380.3" stroke="#8A4FA3" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="327.4" y="367.7" width="27.9" height="10.8" rx="1.2" fill="#3B1F4A"/>
+    <rect x="338.2" y="362.3" width="6.2" height="3.9" rx="2.3" fill="#E8E0EC" stroke="#3B1F4A" stroke-width="0.6"/>
+    <rect x="376.6" y="439" width="4.7" height="7" rx="0.9" fill="#4A4650"/>
+    <rect x="406.8" y="439" width="4.7" height="7" rx="0.9" fill="#4A4650"/>
+    <rect x="374.6" y="427.7" width="38.8" height="13.6" rx="2" fill="#4A4650"/>
+    <rect x="374.6" y="366.2" width="38.8" height="61.2" rx="3.1" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="0.6"/>
+    <rect x="377.7" y="404.1" width="32.5" height="20.9" rx="0.9" fill="#F3EEF5" stroke="#8A4FA3" stroke-width="0.6"/>
+    <rect x="377.7" y="381.7" width="15.5" height="20.9" rx="0.9" fill="#FFFFFF" stroke="#8A4FA3" stroke-width="0.6"/>
+    <rect x="394.8" y="381.7" width="15.5" height="20.9" rx="0.9" fill="#FFFFFF" stroke="#8A4FA3" stroke-width="0.6"/>
+    <rect x="390.9" y="406.2" width="6.2" height="1.1" rx="0.5" fill="#C8B7D2"/>
+    <rect x="382.4" y="383.7" width="6.2" height="1.1" rx="0.5" fill="#C8B7D2"/>
+    <rect x="399.4" y="383.7" width="6.2" height="1.1" rx="0.5" fill="#C8B7D2"/>
+    <line x1="376.9" y1="380.3" x2="411.1" y2="380.3" stroke="#8A4FA3" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="380.1" y="367.7" width="27.9" height="10.8" rx="1.2" fill="#3B1F4A"/>
+    <rect x="390.9" y="362.3" width="6.2" height="3.9" rx="2.3" fill="#E8E0EC" stroke="#3B1F4A" stroke-width="0.6"/>
+    <rect x="146" y="265.4" width="496" height="6.2" fill="#C8B7D2"/>
+    <rect x="161.5" y="275.5" width="148.8" height="155" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.8"/>
+    <rect x="161.5" y="360.8" width="148.8" height="69.8" fill="#F3EEF5"/>
+    <line x1="198.7" y1="430.5" x2="198.7" y2="275.5" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="235.9" y1="430.5" x2="235.9" y2="275.5" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="273.1" y1="430.5" x2="273.1" y2="275.5" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="161.5" y1="395.6" x2="310.3" y2="395.6" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="161.5" y1="360.8" x2="310.3" y2="360.8" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="161.5" y1="332.4" x2="310.3" y2="332.4" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="161.5" y1="303.9" x2="310.3" y2="303.9" stroke="#DCD8DE" stroke-width="0.8"/>
+    <rect x="239" y="318.9" width="31" height="30.2" fill="#3B1F4A"/>
+    <rect x="477.7" y="275.5" width="148.8" height="155" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.8"/>
+    <rect x="477.7" y="360.8" width="148.8" height="69.8" fill="#F3EEF5"/>
+    <line x1="514.9" y1="430.5" x2="514.9" y2="275.5" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="552.1" y1="430.5" x2="552.1" y2="275.5" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="589.3" y1="430.5" x2="589.3" y2="275.5" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="477.7" y1="395.6" x2="626.5" y2="395.6" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="477.7" y1="360.8" x2="626.5" y2="360.8" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="477.7" y1="332.4" x2="626.5" y2="332.4" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="477.7" y1="303.9" x2="626.5" y2="303.9" stroke="#DCD8DE" stroke-width="0.8"/>
+    <rect x="555.2" y="318.9" width="31" height="30.2" fill="#3B1F4A"/>
+    <rect x="310.3" y="275.5" width="167.4" height="85.2" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.8"/>
+    <line x1="352.1" y1="360.8" x2="352.1" y2="275.5" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="394" y1="360.8" x2="394" y2="275.5" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="435.9" y1="360.8" x2="435.9" y2="275.5" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="310.3" y1="332.4" x2="477.7" y2="332.4" stroke="#DCD8DE" stroke-width="0.8"/>
+    <line x1="310.3" y1="303.9" x2="477.7" y2="303.9" stroke="#DCD8DE" stroke-width="0.8"/>
+    <rect x="310.3" y="360.8" width="9.3" height="69.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.8"/>
+    <rect x="363" y="360.8" width="9.3" height="69.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.8"/>
+    <rect x="415.7" y="360.8" width="9.3" height="69.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.8"/>
+    <rect x="468.4" y="360.8" width="9.3" height="69.8" fill="#FFFFFF" stroke="#9A969C" stroke-width="0.8"/>
+    <rect x="161.5" y="426.6" width="465" height="19.4" fill="#E9E5EC" stroke="#9A969C" stroke-width="0.8"/>
+    <rect x="425" y="360.8" width="43.4" height="65.9" fill="#E9E5EC" stroke="#9A969C" stroke-width="0.8"/>
+    <line x1="425" y1="420.4" x2="468.4" y2="420.4" stroke="#C9C5CC" stroke-width="0.8"/>
+    <line x1="425" y1="414.2" x2="468.4" y2="414.2" stroke="#C9C5CC" stroke-width="0.8"/>
+    <line x1="425" y1="408" x2="468.4" y2="408" stroke="#C9C5CC" stroke-width="0.8"/>
+    <line x1="425" y1="401.8" x2="468.4" y2="401.8" stroke="#C9C5CC" stroke-width="0.8"/>
+    <line x1="425" y1="395.6" x2="468.4" y2="395.6" stroke="#C9C5CC" stroke-width="0.8"/>
+    <line x1="425" y1="389.4" x2="468.4" y2="389.4" stroke="#C9C5CC" stroke-width="0.8"/>
+    <line x1="425" y1="383.2" x2="468.4" y2="383.2" stroke="#C9C5CC" stroke-width="0.8"/>
+    <line x1="425" y1="377" x2="468.4" y2="377" stroke="#C9C5CC" stroke-width="0.8"/>
+    <line x1="425" y1="370.8" x2="468.4" y2="370.8" stroke="#C9C5CC" stroke-width="0.8"/>
+    <line x1="425" y1="364.6" x2="468.4" y2="364.6" stroke="#C9C5CC" stroke-width="0.8"/>
+    <rect x="319.6" y="360.8" width="43.4" height="65.9" fill="none" stroke="#8A4FA3" stroke-width="1.2"/>
+    <rect x="372.3" y="360.8" width="43.4" height="65.9" fill="none" stroke="#8A4FA3" stroke-width="1.2"/>
+    <rect x="425" y="360.8" width="43.4" height="65.9" fill="none" stroke="#8A4FA3" stroke-width="1.2"/>
+    <circle cx="115" cy="322.4" r="7.8" fill="#C9C5CC"/>
+    <rect x="100.7" y="332.9" width="28.7" height="45" rx="7" fill="#C9C5CC"/>
+    <rect x="96" y="337.5" width="6.2" height="45" rx="3.1" fill="#C9C5CC"/>
+    <rect x="127.8" y="337.5" width="6.2" height="45" rx="3.1" fill="#C9C5CC"/>
+    <rect x="103.4" y="373.1" width="10.1" height="72.8" rx="3.1" fill="#C9C5CC"/>
+    <rect x="116.5" y="373.1" width="10.1" height="72.8" rx="3.1" fill="#C9C5CC"/>
+    <circle cx="673" cy="322.4" r="7.8" fill="#9A969C"/>
+    <rect x="658.7" y="332.9" width="28.7" height="45" rx="7" fill="#9A969C"/>
+    <rect x="654" y="337.5" width="6.2" height="45" rx="3.1" fill="#9A969C"/>
+    <rect x="685.8" y="337.5" width="6.2" height="45" rx="3.1" fill="#9A969C"/>
+    <rect x="661.4" y="373.1" width="10.1" height="72.8" rx="3.1" fill="#9A969C"/>
+    <rect x="674.5" y="373.1" width="10.1" height="72.8" rx="3.1" fill="#9A969C"/>
+    <line x1="80" y1="446" x2="720" y2="446" stroke="#6E6A72" stroke-width="1.2"/>
+    <text x="115" y="466" font-size="12" fill="#6E6A72" text-anchor="middle">居民</text>
+    <text x="235.9" y="466" font-size="12" fill="#6E6A72" text-anchor="middle">外卖柜</text>
+    <text x="394" y="466" font-size="12" fill="#6E6A72" text-anchor="middle">三个交接洞口</text>
+    <text x="552.1" y="466" font-size="12" fill="#6E6A72" text-anchor="middle">外卖柜</text>
+    <text x="673" y="466" font-size="12" fill="#6E6A72" text-anchor="middle">骑手</text>
+    <text x="321.3" y="226" font-size="12" fill="#8A4FA3" text-anchor="middle">机器人屏幕与舱门</text>
+    <line x1="321.3" y1="232" x2="341.3" y2="360.8" stroke="#8A4FA3" stroke-width="0.8"/>
+    <text x="470.7" y="226" font-size="12" fill="#8A4FA3" text-anchor="middle">闸板 · 无车时关闭</text>
+    <line x1="470.7" y1="232" x2="446.7" y2="360.8" stroke="#8A4FA3" stroke-width="0.8"/>
+    <text x="80" y="500" font-size="13" fill="#6E6A72">两翼柜格：小格放外卖，大格放生鲜、日用品，每翼一块柜体屏；<tspan x="80" dy="22">洞口高 0.25–1.10 m，正好框住机器人的屏幕与舱门</tspan></text>
   </g>
-  <g id="elevation-key" data-pptx-bounds="64 454 720 62">
-    <circle cx="75" cy="468" r="12" fill="#8A4FA3"/><text x="75" y="474" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A</text><text x="94" y="474" font-size="18" fill="#222222">小格 · 外卖</text>
-    <circle cx="365" cy="468" r="12" fill="#8A4FA3"/><text x="365" y="474" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">B</text><text x="384" y="474" font-size="18" fill="#222222">大格 · 生鲜、日用品</text>
-    <circle cx="591" cy="468" r="12" fill="#8A4FA3"/><text x="591" y="474" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">C</text><text x="610" y="474" font-size="18" fill="#222222">柜体屏（两翼各一）</text>
-    <circle cx="75" cy="502" r="12" fill="#8A4FA3"/><text x="75" y="508" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">D</text><text x="94" y="508" font-size="18" fill="#222222">洞口：机器人自带屏幕与舱门</text>
-    <circle cx="365" cy="502" r="12" fill="#8A4FA3"/><text x="365" y="508" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">E</text><text x="384" y="508" font-size="18" fill="#222222">闸板（无车时关闭）</text>
-    <circle cx="591" cy="502" r="12" fill="#8A4FA3"/><text x="591" y="508" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">F</text><text x="610" y="508" font-size="18" fill="#222222">雨棚</text>
+  <g id="loading-photo" data-pptx-bounds="760 212 440 293">
+    <image href="../images/photo_loading.png" x="760" y="212" width="440" height="293" preserveAspectRatio="xMidYMid slice"/>
   </g>
-  <g id="loading-photo" data-pptx-bounds="800 206 416 280">
-    <image href="../images/photo_loading.png" x="800" y="206" width="416" height="277" preserveAspectRatio="xMidYMid slice"/>
-  </g>
-  <g id="hatch-states" data-pptx-bounds="64 522 1152 158">
-    <line x1="64" y1="528" x2="1216" y2="528" stroke="#DCD8DE" stroke-width="1"/>
-    <line x1="64" y1="612" x2="264" y2="612" stroke="#C9C5CC" stroke-width="1"/>
-    <rect x="155" y="548" width="10" height="16" fill="#C9C5CC"/><rect x="155" y="604" width="10" height="8" fill="#C9C5CC"/>
-    <rect x="157" y="564" width="6" height="40" fill="#3B1F4A"/>
-    <g fill="none" stroke="#6E6A72" stroke-width="1.6"><circle cx="112" cy="558" r="6" fill="#FFFFFF"/><line x1="112" y1="564" x2="112" y2="590"/><line x1="112" y1="590" x2="106" y2="612"/><line x1="112" y1="590" x2="118" y2="612"/><line x1="112" y1="572" x2="120" y2="586"/></g>
-    <text x="146" y="550" font-size="18" fill="#9A969C" text-anchor="end">外</text><text x="174" y="550" font-size="18" fill="#9A969C">内</text>
-    <text x="64" y="642" font-size="22" font-weight="bold" fill="#222222">① 无车</text>
-    <text x="64" y="668" font-size="18" fill="#6E6A72">闸板关闭</text>
-    <line x1="358" y1="612" x2="558" y2="612" stroke="#C9C5CC" stroke-width="1"/>
-    <rect x="449" y="548" width="10" height="16" fill="#C9C5CC"/><rect x="449" y="604" width="10" height="8" fill="#C9C5CC"/>
-    <rect x="451" y="560" width="6" height="6" fill="#3B1F4A"/>
-    <g fill="none" stroke="#6E6A72" stroke-width="1.6"><circle cx="406" cy="558" r="6" fill="#FFFFFF"/><line x1="406" y1="564" x2="406" y2="590"/><line x1="406" y1="590" x2="400" y2="612"/><line x1="406" y1="590" x2="412" y2="612"/><line x1="406" y1="572" x2="414" y2="586"/></g>
-    <rect x="462" y="556" width="36" height="52" rx="4" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.2"/><line x1="463" y1="560" x2="463" y2="604" stroke="#8A4FA3" stroke-width="3"/><circle cx="471" cy="610" r="2.5" fill="#6E6A72"/><circle cx="489" cy="610" r="2.5" fill="#6E6A72"/>
-    <text x="358" y="642" font-size="22" font-weight="bold" fill="#222222">② 车到位锁定</text>
-    <text x="358" y="668" font-size="18" fill="#6E6A72">闸板打开，屏幕朝外</text>
-    <line x1="652" y1="612" x2="852" y2="612" stroke="#C9C5CC" stroke-width="1"/>
-    <rect x="743" y="548" width="10" height="16" fill="#C9C5CC"/><rect x="743" y="604" width="10" height="8" fill="#C9C5CC"/>
-    <rect x="745" y="560" width="6" height="6" fill="#3B1F4A"/>
-    <g fill="none" stroke="#6E6A72" stroke-width="1.6"><circle cx="700" cy="558" r="6" fill="#FFFFFF"/><line x1="700" y1="564" x2="700" y2="590"/><line x1="700" y1="590" x2="694" y2="612"/><line x1="700" y1="590" x2="706" y2="612"/><line x1="700" y1="572" x2="756" y2="574"/></g>
-    <rect x="756" y="556" width="36" height="52" rx="4" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.2"/><line x1="757" y1="560" x2="757" y2="604" stroke="#8A4FA3" stroke-width="3"/><circle cx="765" cy="610" r="2.5" fill="#6E6A72"/><circle cx="783" cy="610" r="2.5" fill="#6E6A72"/>
-    <text x="652" y="642" font-size="22" font-weight="bold" fill="#222222">③ 在机器人屏幕上操作</text>
-    <text x="652" y="668" font-size="18" fill="#6E6A72">选门牌号、舱型，放入</text>
-    <line x1="946" y1="612" x2="1146" y2="612" stroke="#C9C5CC" stroke-width="1"/>
-    <rect x="1037" y="548" width="10" height="16" fill="#C9C5CC"/><rect x="1037" y="604" width="10" height="8" fill="#C9C5CC"/>
-    <rect x="1039" y="564" width="6" height="40" fill="#3B1F4A"/>
-    <g fill="none" stroke="#6E6A72" stroke-width="1.6"><circle cx="994" cy="558" r="6" fill="#FFFFFF"/><line x1="994" y1="564" x2="994" y2="590"/><line x1="994" y1="590" x2="988" y2="612"/><line x1="994" y1="590" x2="1000" y2="612"/><line x1="994" y1="572" x2="1002" y2="586"/></g>
-    <rect x="1050" y="556" width="36" height="52" rx="4" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="1.2"/><line x1="1051" y1="560" x2="1051" y2="604" stroke="#8A4FA3" stroke-width="3"/><circle cx="1059" cy="610" r="2.5" fill="#6E6A72"/><circle cx="1077" cy="610" r="2.5" fill="#6E6A72"/>
-    <line x1="1094" y1="582" x2="1134" y2="582" stroke="#8A4FA3" stroke-width="2" marker-end="url(#arrowAccent)"/>
-    <text x="946" y="642" font-size="22" font-weight="bold" fill="#222222">④ 装载完毕</text>
-    <text x="946" y="668" font-size="18" fill="#6E6A72">闸板关闭，出站，下一台补位</text>
+  <g id="hatch-states" data-pptx-bounds="80 544 1120 98">
+    <line x1="80" y1="548" x2="1200" y2="548" stroke="#DCD8DE" stroke-width="1"/>
+    <line x1="80" y1="640" x2="180" y2="640" stroke="#C9C5CC" stroke-width="1"/>
+    <rect x="125" y="569.6" width="6" height="35.2" fill="#C9C5CC"/>
+    <rect x="125" y="632" width="6" height="8" fill="#C9C5CC"/>
+    <rect x="126" y="604.8" width="4" height="27.2" fill="#3B1F4A"/>
+    <circle cx="106" cy="589" r="3.2" fill="#9A969C"/>
+    <rect x="100.1" y="593.3" width="11.8" height="18.6" rx="2.9" fill="#9A969C"/>
+    <rect x="98.2" y="595.2" width="2.6" height="18.6" rx="1.3" fill="#9A969C"/>
+    <rect x="111.3" y="595.2" width="2.6" height="18.6" rx="1.3" fill="#9A969C"/>
+    <rect x="101.2" y="609.9" width="4.2" height="30.1" rx="1.3" fill="#9A969C"/>
+    <rect x="106.6" y="609.9" width="4.2" height="30.1" rx="1.3" fill="#9A969C"/>
+    <text x="194" y="606" font-size="13" fill="#222222" font-weight="bold">① 无车</text>
+    <text x="194" y="628" font-size="12" fill="#6E6A72">闸板关闭</text>
+    <line x1="360" y1="640" x2="460" y2="640" stroke="#C9C5CC" stroke-width="1"/>
+    <rect x="405" y="569.6" width="6" height="35.2" fill="#C9C5CC"/>
+    <rect x="405" y="632" width="6" height="8" fill="#C9C5CC"/>
+    <rect x="406" y="600.8" width="4" height="4" fill="#3B1F4A"/>
+    <circle cx="386" cy="589" r="3.2" fill="#9A969C"/>
+    <rect x="380.1" y="593.3" width="11.8" height="18.6" rx="2.9" fill="#9A969C"/>
+    <rect x="378.2" y="595.2" width="2.6" height="18.6" rx="1.3" fill="#9A969C"/>
+    <rect x="391.3" y="595.2" width="2.6" height="18.6" rx="1.3" fill="#9A969C"/>
+    <rect x="381.2" y="609.9" width="4.2" height="30.1" rx="1.3" fill="#9A969C"/>
+    <rect x="386.6" y="609.9" width="4.2" height="30.1" rx="1.3" fill="#9A969C"/>
+    <circle cx="415.5" cy="637.1" r="2.9" fill="#4A4650"/>
+    <circle cx="427.7" cy="637.1" r="2.9" fill="#4A4650"/>
+    <rect x="412" y="632.4" width="19.2" height="5.6" rx="0.8" fill="#4A4650"/>
+    <polygon points="431.2,632.3 412,632.3 412,612.5 413.3,607 431.2,607" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="0.6"/>
+    <line x1="412" y1="631.4" x2="412" y2="613.4" stroke="#8A4FA3" stroke-width="2"/>
+    <line x1="412" y1="612.2" x2="413.1" y2="607.7" stroke="#3B1F4A" stroke-width="2.5"/>
+    <line x1="430.9" y1="612.9" x2="412.1" y2="612.9" stroke="#8A4FA3" stroke-width="1.5"/>
+    <rect x="431.2" y="633.9" width="0.3" height="1.9" fill="#8A4FA3"/>
+    <rect x="420.3" y="605.4" width="2.6" height="1.6" rx="1" fill="#E8E0EC" stroke="#3B1F4A" stroke-width="0.6"/>
+    <text x="474" y="606" font-size="13" fill="#222222" font-weight="bold">② 车到位锁定</text>
+    <text x="474" y="628" font-size="12" fill="#6E6A72">闸板打开，屏幕朝外</text>
+    <line x1="640" y1="640" x2="740" y2="640" stroke="#C9C5CC" stroke-width="1"/>
+    <rect x="685" y="569.6" width="6" height="35.2" fill="#C9C5CC"/>
+    <rect x="685" y="632" width="6" height="8" fill="#C9C5CC"/>
+    <rect x="686" y="600.8" width="4" height="4" fill="#3B1F4A"/>
+    <circle cx="666" cy="589" r="3.2" fill="#9A969C"/>
+    <rect x="660.1" y="593.3" width="11.8" height="18.6" rx="2.9" fill="#9A969C"/>
+    <rect x="658.2" y="595.2" width="2.6" height="18.6" rx="1.3" fill="#9A969C"/>
+    <rect x="671.3" y="595.2" width="2.6" height="18.6" rx="1.3" fill="#9A969C"/>
+    <rect x="661.2" y="609.9" width="4.2" height="30.1" rx="1.3" fill="#9A969C"/>
+    <rect x="666.6" y="609.9" width="4.2" height="30.1" rx="1.3" fill="#9A969C"/>
+    <line x1="670" y1="600" x2="694" y2="607.4" stroke="#9A969C" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="695.5" cy="637.1" r="2.9" fill="#4A4650"/>
+    <circle cx="707.7" cy="637.1" r="2.9" fill="#4A4650"/>
+    <rect x="692" y="632.4" width="19.2" height="5.6" rx="0.8" fill="#4A4650"/>
+    <polygon points="711.2,632.3 692,632.3 692,612.5 693.3,607 711.2,607" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="0.6"/>
+    <line x1="692" y1="631.4" x2="692" y2="613.4" stroke="#8A4FA3" stroke-width="2"/>
+    <line x1="692" y1="612.2" x2="693.1" y2="607.7" stroke="#3B1F4A" stroke-width="2.5"/>
+    <line x1="710.9" y1="612.9" x2="692.1" y2="612.9" stroke="#8A4FA3" stroke-width="1.5"/>
+    <rect x="711.2" y="633.9" width="0.3" height="1.9" fill="#8A4FA3"/>
+    <rect x="700.3" y="605.4" width="2.6" height="1.6" rx="1" fill="#E8E0EC" stroke="#3B1F4A" stroke-width="0.6"/>
+    <text x="754" y="606" font-size="13" fill="#222222" font-weight="bold">③ 骑手在机器人屏幕上操作</text>
+    <text x="754" y="628" font-size="12" fill="#6E6A72">选门牌号、舱型，放入</text>
+    <line x1="920" y1="640" x2="1020" y2="640" stroke="#C9C5CC" stroke-width="1"/>
+    <rect x="965" y="569.6" width="6" height="35.2" fill="#C9C5CC"/>
+    <rect x="965" y="632" width="6" height="8" fill="#C9C5CC"/>
+    <rect x="966" y="604.8" width="4" height="27.2" fill="#3B1F4A"/>
+    <circle cx="946" cy="589" r="3.2" fill="#9A969C"/>
+    <rect x="940.1" y="593.3" width="11.8" height="18.6" rx="2.9" fill="#9A969C"/>
+    <rect x="938.2" y="595.2" width="2.6" height="18.6" rx="1.3" fill="#9A969C"/>
+    <rect x="951.3" y="595.2" width="2.6" height="18.6" rx="1.3" fill="#9A969C"/>
+    <rect x="941.2" y="609.9" width="4.2" height="30.1" rx="1.3" fill="#9A969C"/>
+    <rect x="946.6" y="609.9" width="4.2" height="30.1" rx="1.3" fill="#9A969C"/>
+    <circle cx="975.5" cy="637.1" r="2.9" fill="#4A4650"/>
+    <circle cx="987.7" cy="637.1" r="2.9" fill="#4A4650"/>
+    <rect x="972" y="632.4" width="19.2" height="5.6" rx="0.8" fill="#4A4650"/>
+    <polygon points="991.2,632.3 972,632.3 972,612.5 973.3,607 991.2,607" fill="#FFFFFF" stroke="#3B1F4A" stroke-width="0.6"/>
+    <line x1="972" y1="631.4" x2="972" y2="613.4" stroke="#8A4FA3" stroke-width="2"/>
+    <line x1="972" y1="612.2" x2="973.1" y2="607.7" stroke="#3B1F4A" stroke-width="2.5"/>
+    <line x1="990.9" y1="612.9" x2="972.1" y2="612.9" stroke="#8A4FA3" stroke-width="1.5"/>
+    <rect x="991.2" y="633.9" width="0.3" height="1.9" fill="#8A4FA3"/>
+    <rect x="980.3" y="605.4" width="2.6" height="1.6" rx="1" fill="#E8E0EC" stroke="#3B1F4A" stroke-width="0.6"/>
+    <line x1="994" y1="626" x2="1024" y2="626" stroke="#8A4FA3" stroke-width="1.5" marker-end="url(#arrowAccent)"/>
+    <text x="1034" y="606" font-size="13" fill="#222222" font-weight="bold">④ 装载完毕</text>
+    <text x="1034" y="628" font-size="12" fill="#6E6A72">闸板关闭，出站后下一台补位</text>
   </g>
 
-  <g id="footer" data-pptx-role="footer" data-pptx-bounds="64 684 1152 24">
-    <text x="1216" y="702" font-size="18" fill="#8A4FA3" text-anchor="end">09</text>
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="80 666 1120 20">
+    <text x="1200" y="680" font-size="12" fill="#8A4FA3" text-anchor="end">09</text>
   </g>
 </svg>
