@@ -1,0 +1,336 @@
+"""把 results.json 变成《耗时模拟结论.md》和 PPT 用图（PNG）。
+
+用法（先跑 sim.lastmile 生成 results.json）：
+    .venv/bin/python -X utf8 -m sim.lastmile_report            # 结论 + 4 张图
+    .venv/bin/python -X utf8 -m sim.lastmile_report --no-figs  # 只写结论（不需要 matplotlib）
+
+图 1（真实总图沙盘运行截图）来自真实页面截图，不在这里生成。
+配色：紫 #5B2A86 + 灰；中文用系统自带字体。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+from .lastmile import OUT_DIR
+
+PURPLE, PURPLE_2, PURPLE_3, PURPLE_4 = "#5B2A86", "#8A63B0", "#B9A0D2", "#E4DAEE"
+GRAY, GRAY_2, INK = "#9A9A9A", "#D5D5D5", "#2B2B2B"
+GATES = ["NE", "SE", "SW", "NW"]            # 按需求份额从大到小
+LEVELS = ["low", "mid", "high"]
+FIGS = dict(dist="图2_各门配送时长分布.png", turn="图3_周转时间分段.png",
+            levels="图4_三档车队对比.png", sweep="图5_各门车队规模与排队.png")
+
+
+def m(v, nd=1):
+    return "—" if v is None else f"{v / 60:.{nd}f}"
+
+
+# ---------------------------------------------------------------- 结论文档
+def write_md(R: dict, path: Path):
+    M, sc = R["meta"], R["scenarios"]
+    A, site, gn = M["assumptions"], M["site"], M["site"]["gate_name"]
+    mid = sc["base_mid"]
+    fit = R.get("fitted_fleet")
+    L = []
+    add = L.append
+    add("# 双清苑最后一公里配送耗时模拟 · 结论\n")
+    add(f"> 生成时间 {M['generated']}；{len(M['seeds'])} 个随机种子合并；数据文件 `results.json`。")
+    add("> 口径：只统计 18:00–19:30 到站的订单。**总时长 = 骑手把外卖交到门站 → 机器人到达入户门外。**\n")
+
+    o = mid["overall"]
+    tight = max(GATES, key=lambda g: mid["gates"][g]["total_mean"])
+    add("## 一、先说结论\n")
+    add(f"1. **12 分钟周转不成立。** 真实路网上一趟模拟得 {m(o['turn_mean'])} 分钟（P90 {m(o['turn_p90'])} 分钟），是假设的 {o['turn_mean'] / 720:.1f} 倍。")
+    add(f"2. **单车运力只有 {o['cap_cycle']:.1f} 单/车·小时**，不到假设 10 单的一半。")
+    add(f"3. **中位 25 台接不住 200 单/h。** 运营车 {o['operating']} 台，高峰总时长均值 {m(o['total_mean'], 0)} 分钟、P90 {m(o['total_p90'], 0)} 分钟，站内积压峰值平均 {o['queue_peak_mean']:.0f} 单。四个门都不够，{gn[tight]}最紧。")
+    if fit:
+        f = sc["fitted_mid"]["overall"]
+        need = {g: fit["mid"][g] for g in GATES}
+        add(f"4. **中位需求要约 {sum(v['with_spare'] for v in need.values())} 台**（" + "、".join(
+            f"{gn[g]} {need[g]['with_spare']}" for g in GATES) + f"，各含 1 台备用）。配够后总时长均值 {m(f['total_mean'])} 分钟、P90 {m(f['total_p90'])} 分钟。")
+    add("5. 车队配够后，订单几乎不排队，时间主要花在院内行驶和楼内。想再快，要改的是限速、楼内候梯和每趟单数，不是加车。")
+    add(f"6. 以上数字依赖两类未实测的输入：**地图比例尺（估算）**和**楼内时间（假设）**。按最乐观的比例尺（×0.63）算，周转仍要 {m(sc['sens_scale063']['overall']['turn_mean'])} 分钟，结论 1–3 不变。\n")
+
+    add("## 二、地图比例\n")
+    add(f"- 比例尺是**估算值**：总图 1 像素 ≈ {site['meters_per_px']} m。小区北边约 {site['extent_m']['north_edge']} m，南北约 {site['extent_m']['north_south']} m。")
+    add(f"- 依据：{site['scale_note']}")
+    add("- 四个人行门、2–24 号楼、内部道路均从总图 `site_plan.jpg` 量取，存于 `sim/maps/shuangqingyuan.json`。")
+    add("- 门到各楼栋的路程（米）：")
+    for g in GATES:
+        add(f"  - {gn[g]}：" + "，".join(f"{b} 号楼 {d}" for b, d in site["gate_to_building_m"][g].items()))
+    add("")
+
+    add("## 三、三档需求 × 对应车队\n")
+    add("| 档位 | 需求 单/h | 车队（运营） | 总时长均值 | P50 | P90 | 完整周转 | 单车运力 单/h | 积压峰值 |")
+    add("|---|---|---|---|---|---|---|---|---|")
+    for lv in LEVELS:
+        s = sc[f"base_{lv}"]["overall"]
+        add(f"| {M['levels'][lv]['name']}·存量车队 | {M['levels'][lv]['demand']:.0f} | {s['fleet']}（{s['operating']}） | {m(s['total_mean'])} | {m(s['total_p50'])} | {m(s['total_p90'])} | {m(s['turn_mean'])} | {s['cap_cycle']:.1f} | {s['queue_peak_mean']:.0f} 单 |")
+    if fit:
+        for lv in LEVELS:
+            s = sc[f"fitted_{lv}"]["overall"]
+            add(f"| {M['levels'][lv]['name']}·沙盘测算车队 | {M['levels'][lv]['demand']:.0f} | {s['fleet']}（{s['operating']}） | {m(s['total_mean'])} | {m(s['total_p50'])} | {m(s['total_p90'])} | {m(s['turn_mean'])} | {s['cap_cycle']:.1f} | {s['queue_peak_mean']:.0f} 单 |")
+    add("\n时间单位：分钟。存量车队每站 1 台备用车不上线。三档存量车队都严重积压，总时长里绝大部分是排队等车位。\n")
+
+    add("## 四、按门站（中位 200 单/h）\n")
+    add("| 门站 | 存量车队（运营） | 到站 单/h | 总时长均值 | P50 | P90 | 周转 | 单车运力 | 接单位空缺 | 积压峰值 | 够用吗 | 测算车队 |")
+    add("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for g in GATES:
+        b = mid["gates"][g]
+        need = f"{fit['mid'][g]['operating']} 运营 + 1 备用" if fit else "—"
+        add(f"| {gn[g]} | {b['fleet']}（{b['operating']}） | {b['orders_per_h']:.0f} | {m(b['total_mean'])} | {m(b['total_p50'])} | {m(b['total_p90'])} | {m(b['turn_mean'])} | {b['cap_cycle']:.1f} | {b['vacant_share'] * 100:.0f}% | {b['queue_peak_mean']:.0f} 单 | {'够' if b['adequate'] else '不够'} | {need} |")
+    add(f"\n- 判据：{A['adequate']}。")
+    add("- 接单位空缺 = 高峰期两个接单位没有车可用的时间占比。空缺越高，说明车都在外面回不来。")
+    if fit:
+        add("- 配够车后各门总时长（中位）：" + "；".join(
+            f"{gn[g]} 均值 {m(sc['fitted_mid']['gates'][g]['total_mean'])} / P90 {m(sc['fitted_mid']['gates'][g]['total_p90'])} 分钟" for g in GATES) + "。")
+        add("- 三档测算车队（运营车数，另加每站 1 台备用）：")
+        for lv in LEVELS:
+            tot = sum(fit[lv][g]["with_spare"] for g in GATES)
+            add(f"  - {M['levels'][lv]['name']}：" + "、".join(f"{gn[g]} {fit[lv][g]['operating']}" for g in GATES)
+                + f"；含备用共 {tot} 台（存量测算 {sum(M['levels'][lv]['fleet'].values())} 台）。")
+        add("- 只按流量平衡算的下限（门需求 ÷ 模拟单车运力，向上取整，不含备用）：" + "、".join(
+            f"{gn[g]} {math.ceil(M['levels']['mid']['demand'] * site['gate_share'][g] / mid['gates'][g]['cap_cycle'])}" for g in GATES)
+            + "。低于这个数，积压只增不减。")
+    add("")
+
+    add("## 五、时间花在哪\n")
+    add("**一趟车（中位，存量车队）**\n")
+    add("| 分段 | 分钟 | 占比 |")
+    add("|---|---|---|")
+    segs = [("cyc_load", "站内装载等待"), ("cyc_drive", "去程行驶（含宅前路）"), ("cyc_indoor", "楼内（门禁、候梯、乘梯、走道）"),
+            ("cyc_handover", "交付（取件或机械臂放置）"), ("cyc_return", "返站")]
+    tot = sum(o[k] for k, _ in segs)
+    for k, name in segs:
+        add(f"| {name} | {m(o[k])} | {o[k] / tot * 100:.0f}% |")
+    add(f"| **合计（完整周转）** | **{m(tot)}** | 队友假设 12.0 |")
+    add(f"\n- 每趟平均 {o['per_trip']:.2f} 单，行驶 {o['trip_dist_m']:.0f} m。光是行驶（去程 + 返站）就要 {m(o['cyc_drive'] + o['cyc_return'])} 分钟，已超过 12 分钟。")
+    add(f"- 楼内每单：上行候梯均值 {o['lift_wait_mean']:.0f} 秒，乘梯 {o['lift_ride_mean']:.0f} 秒，交付 {o['handover_mean']:.0f} 秒。")
+    add("- 存量车队下，车一回站就有单在等，所以装载等待很短；队友假设的平均 2.5 分钟等单在这里不出现。\n")
+    if fit:
+        f = sc["fitted_mid"]["overall"]
+        add("**一张订单（中位，车队配够后）**\n")
+        add("| 分段 | 分钟 |")
+        add("|---|---|")
+        for k, name in [("seg_queue", "排队等车位"), ("seg_cabin", "舱内等发车"), ("seg_drive", "院内行驶"),
+                        ("seg_pre_indoor", "等同车前一单的楼内时间"), ("seg_indoor_up", "本单上楼（门禁、候梯、乘梯、走道）")]:
+            add(f"| {name} | {m(f[k])} |")
+        add(f"| **合计（总时长均值）** | **{m(f['total_mean'])}** |")
+        add(f"\n- 到门后至交付完成再加约 {m(f['done_mean'] - f['total_mean'])} 分钟。\n")
+
+    add("## 六、敏感性（中位 200 单/h，存量 25 台）\n")
+    add("| 方案 | 总时长均值 | P90 | 完整周转 | 单车运力 单/h |")
+    add("|---|---|---|---|---|")
+    for k in ["base_mid"] + [x for x in sc if x.startswith("sens_")]:
+        s = sc[k]["overall"]
+        add(f"| {sc[k]['label']} | {m(s['total_mean'])} | {m(s['total_p90'])} | {m(s['turn_mean'])} | {s['cap_cycle']:.1f} |")
+    add("\n- 备用车上线、三舱、候梯减半都有帮助，但都救不回 25 台。")
+    add("- 三舱让每趟多带 1 单，周转变长，净运力从 "
+        f"{o['cap_cycle']:.1f} 升到 {sc['sens_cap3']['overall']['cap_cycle']:.1f} 单/车·小时。")
+    add("- 比例尺 ±20% 时周转在 "
+        f"{m(sc['sens_scale08']['overall']['turn_mean'])}–{m(sc['sens_scale12']['overall']['turn_mean'])} 分钟之间。\n")
+
+    src = sc["fitted_mid"] if fit else mid
+    add(f"## 七、按楼栋（{src['label']}）\n")
+    add("| 楼栋 | 门站 | 门到楼 m | 单数 | 总时长均值 | P50 | P90 |")
+    add("|---|---|---|---|---|---|---|")
+    for bid, b in src["buildings"].items():
+        add(f"| {bid} 号楼 | {gn[b['gate']]} | {site['gate_to_building_m'][b['gate']][bid]} | {b['n']} | {m(b['total_mean'])} | {m(b['total_p50'])} | {m(b['total_p90'])} |")
+    far = max(src["buildings"].items(), key=lambda kv: kv[1]["total_mean"])
+    near = min(src["buildings"].items(), key=lambda kv: kv[1]["total_mean"])
+    add(f"\n- 最慢 {far[0]} 号楼（均值 {m(far[1]['total_mean'])} 分钟），最快 {near[0]} 号楼（{m(near[1]['total_mean'])} 分钟）。差距主要来自门到楼的路程。\n")
+
+    add("## 八、全部假设\n")
+    add("**来自队友存量测算**")
+    add("- 晚高峰需求低 / 中 / 高 = 110 / 200 / 290 单/h；四门份额 东北 35%、东南 30%、西南 22%、西北 13%。")
+    add("- 车队低 17（5/5/4/3）、中 25（8/7/6/4）、高 35（12/10/8/5），顺序为东北 / 东南 / 西南 / 西北，每站含 1 台备用。")
+    add("- 待验证：2 单/趟、周转 12 分钟、10 单/车·小时。")
+    add("\n**来自最终汇报稿**")
+    add(f"- 限速：道路 {A['speeds_mps']['road']} m/s，单元内 {A['speeds_mps']['unit']} m/s，人多处 {A['speeds_mps']['crowd']} m/s。")
+    add(f"- 每站 6 泊位，同时 {A['slots']} 台接单中；收到第一单后最多等 {A['max_wait_s'] / 60:.0f} 分钟，舱满或到时即发车；一台离站，待命车补位。")
+    add(f"- 一单一舱、不混舱；基准每趟最多 {A['cap']} 单（两个小舱），大舱装外卖作敏感性。")
+    add("- 居民先乘梯；送到入户门外；无人在家由机械臂放门口，不带回。")
+    add("- 楼栋分区固定：东北门 5–9；西北门 2、3、4、10、11、12；西南门 13、14、15、16、22、23；东南门 17–21、24。")
+    add("\n**本沙盘自行设定（无实测，均可在页面或 `sim/config.py` 调）**")
+    add(f"- 地图比例尺：估算，见第二节。")
+    add(f"- 时间：{A['window']}。需求强度：{A['demand_profile']}。到站服从泊松过程。")
+    add(f"- {A['building_demand']}。")
+    add(f"- 人多处的范围：{A['crowd_zone']}；其余道路、宅前路按 {A['speeds_mps']['road']} m/s。")
+    add(f"- 骑手交件每单 {A['load_s']:.0f} 秒。装舱时优先放进顺路的那台车。多单按总行驶时间最短排序，并列时近的先送。")
+    add(f"- 楼栋入口：每栋取一个上路点；单元沿楼长每 {A['unit_spacing_m']} m 一个，退距 {A['setback_m']:.0f} m。")
+    add(f"- 楼层：{A['floors']} 层，订单楼层均匀分布；1 层不乘梯。")
+    lf = A["lift"]
+    add(f"- 电梯：上行候梯均值 {lf['wait_up_mean_s']:.0f} 秒（三角分布，{lf['wait_shape'][0]}–{lf['wait_shape'][2]} 倍均值），下行为上行的 {lf['wait_down_ratio']} 倍；开关门 {lf['door_s']:.0f} 秒，每层 {lf['per_floor_s']} 秒，每层有 {lf['stop_p'] * 100:.0f}% 概率中途停 {lf['stop_s']:.0f} 秒。")
+    add(f"- 单元门禁 {A['door_s']:.0f} 秒；门厅 {A['lobby_m']:.0f} m、楼层走道 {A['corridor_m']:.0f} m。")
+    add(f"- 交付：住户在家 {A['handover_s'][0]:.0f}–{A['handover_s'][2]:.0f} 秒（众数 {A['handover_s'][1]:.0f}）；无人在家比例 {A['absent_p'] * 100:.0f}%，固定 {A['absent_s']:.0f} 秒放置完毕。")
+    add(f"- 备用车：{A['spare']}。")
+    add(f"- 未建模：{A['not_modeled']}。这些都只会让实际更慢。")
+    add("")
+
+    add("## 九、文件与复现\n")
+    add("- `results.json`：全部方案、按门、按楼栋、车队规模扫描。")
+    add("- `图1_真实总图沙盘运行截图.png`、`" + "`、`".join(FIGS.values()) + "`。")
+    add("- 复现：在仓库根目录运行")
+    add("  - `.venv/bin/python -X utf8 -m sim.lastmile`（约半分钟）")
+    add("  - `.venv/bin/python -X utf8 -m sim.lastmile_report`")
+    add("  - `.venv/bin/python -X utf8 -m sim.server` 后打开 http://127.0.0.1:8000 看实时沙盘。")
+    path.write_text("\n".join(L) + "\n", encoding="utf-8")
+
+
+# ---------------------------------------------------------------- 图
+def make_figs(R: dict, out: Path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib import font_manager
+
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    fonts = [f for f in ("PingFang SC", "Hiragino Sans GB", "Heiti TC", "STHeiti", "Songti SC",
+                         "Arial Unicode MS", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC") if f in have]
+    plt.rcParams.update({
+        "font.sans-serif": fonts + ["DejaVu Sans"], "font.family": "sans-serif",
+        "axes.unicode_minus": False, "axes.spines.top": False, "axes.spines.right": False,
+        "axes.edgecolor": GRAY, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK,
+        "axes.titlesize": 15, "axes.titleweight": "bold", "axes.titlepad": 14,
+        "axes.labelsize": 11.5, "xtick.labelsize": 11, "ytick.labelsize": 11,
+        "legend.frameon": False, "legend.fontsize": 10.5, "figure.dpi": 100, "savefig.dpi": 200,
+        "axes.grid": True, "grid.color": "#ECECEC", "grid.linewidth": 0.8, "axes.axisbelow": True})
+    M, sc = R["meta"], R["scenarios"]
+    gn = M["site"]["gate_name"]
+    mid, fit = sc["base_mid"], R.get("fitted_fleet")
+    note = f"{len(M['seeds'])} 个随机种子合并 · 统计 18:00–19:30 到站订单 · 比例尺与楼内时间为假设"
+
+    def finish(fig, name, y=-0.04):
+        fig.text(0.012, y, note, fontsize=8.5, color=GRAY, ha="left", va="top")
+        fig.savefig(out / name, bbox_inches="tight", facecolor="white", pad_inches=0.25)
+        plt.close(fig)
+
+    # ---- 图 2：各门配送时长分布 ----
+    cases = [("存量车队", mid, GRAY, GRAY_2)] + ([("沙盘测算车队", sc["fitted_mid"], PURPLE, PURPLE_4)] if fit else [])
+    fig, axes = plt.subplots(1, len(cases), figsize=(11.5, 4.9), gridspec_kw=dict(wspace=0.22))
+    axes = [axes] if len(cases) == 1 else list(axes)
+    for ax, (name, s, c, c2) in zip(axes, cases):
+        for i, g in enumerate(GATES):
+            b = {k: v / 60 for k, v in s["gates"][g]["total_box"].items()}
+            ax.plot([i, i], [b["p5"], b["p95"]], color=c, lw=1.6, zorder=2)
+            ax.add_patch(plt.Rectangle((i - 0.28, b["p25"]), 0.56, b["p75"] - b["p25"], fc=c2, ec=c, lw=1.6, zorder=3))
+            ax.plot([i - 0.28, i + 0.28], [b["p50"], b["p50"]], color=c, lw=2.6, zorder=4)
+            ax.plot(i, b["mean"], "o", color="white", mec=c, mew=1.8, ms=7, zorder=5)
+            ax.annotate(f"均值 {b['mean']:.1f}", (i, b["p95"]), xytext=(0, 7), textcoords="offset points",
+                        ha="center", fontsize=10, color=INK)
+        ax.set_xticks(range(len(GATES)), [f"{gn[g]}\n{s['gates'][g]['fleet']} 台" for g in GATES])
+        ax.set_xlim(-0.6, len(GATES) - 0.4)
+        ax.set_ylim(0, None)
+        ax.margins(y=0.14)
+        ax.grid(axis="x", visible=False)
+        ax.set_title(f"{name} · 共 {s['overall']['fleet']} 台", fontsize=12.5, fontweight="normal", pad=8)
+    axes[0].set_ylabel("门站 → 入户门外（分钟）")
+    fig.suptitle("各门配送时长分布 · 中位需求 200 单/h", fontsize=15, fontweight="bold", x=0.012, ha="left", y=1.03)
+    fig.text(0.988, -0.04, "箱体 P25–P75，横线 P50，须线 P5–P95，圆点均值", fontsize=8.5, color=GRAY, ha="right", va="top")
+    finish(fig, FIGS["dist"])
+
+    # ---- 图 3：周转时间分段 ----
+    segs = [("cyc_load", "站内装载等待", PURPLE_4), ("cyc_drive", "去程行驶", PURPLE_2),
+            ("cyc_indoor", "楼内（候梯 / 乘梯 / 走道）", PURPLE), ("cyc_handover", "交付", GRAY),
+            ("cyc_return", "返站", PURPLE_3)]
+    rows = [("全社区", mid["overall"])] + [(gn[g], mid["gates"][g]) for g in GATES]
+    fig, ax = plt.subplots(figsize=(11.5, 4.6))
+    ys = list(range(len(rows)))[::-1]
+    left = [0.0] * len(rows)
+    for k, name, c in segs:
+        vals = [r[1][k] / 60 for r in rows]
+        ax.barh(ys, vals, left=left, color=c, height=0.56, label=name, edgecolor="white", linewidth=1.2)
+        for y, l, v in zip(ys, left, vals):
+            if v >= 1.0:
+                ax.text(l + v / 2, y, f"{v:.1f}", ha="center", va="center", fontsize=10,
+                        color="white" if c in (PURPLE, PURPLE_2, GRAY) else INK)
+        left = [l + v for l, v in zip(left, vals)]
+    for y, l in zip(ys, left):
+        ax.text(l + 0.35, y, f"{l:.1f} 分钟", va="center", fontsize=11, fontweight="bold", color=INK)
+    ax.axvline(12, color=INK, lw=1.4, ls=(0, (4, 3)))
+    ax.text(12.25, len(rows) - 0.42, "队友假设 12 分钟", ha="left", va="bottom", fontsize=10.5, color=INK)
+    ax.set_yticks(ys, [r[0] for r in rows])
+    ax.set_xlim(0, max(left) * 1.14)
+    ax.set_ylim(-0.6, len(rows) - 0.1)
+    ax.set_xlabel("一趟完整周转（分钟）：收到第一单 → 回到门站")
+    ax.grid(axis="y", visible=False)
+    ax.legend(ncol=5, loc="upper center", bbox_to_anchor=(0.5, -0.17), handlelength=1.2, columnspacing=1.6)
+    ax.set_title(f"周转时间分段 · 沙盘模拟 {mid['overall']['turn_mean'] / 60:.1f} 分钟，单车 {mid['overall']['cap_cycle']:.1f} 单/小时", loc="left")
+    finish(fig, FIGS["turn"], -0.14)
+
+    # ---- 图 4：三档车队对比 ----
+    fig, ax = plt.subplots(figsize=(11.5, 4.9))
+    groups = [("存量车队", "base_", GRAY_2, GRAY)] + ([("沙盘测算车队", "fitted_", PURPLE, PURPLE)] if fit else [])
+    wbar = 0.36
+    for j, (name, key, c, ec) in enumerate(groups):
+        for i, lv in enumerate(LEVELS):
+            s = sc[key + lv]["overall"]
+            x = i + (j - (len(groups) - 1) / 2) * (wbar + 0.04)
+            mean, p90 = s["total_mean"] / 60, s["total_p90"] / 60
+            ax.bar(x, mean, wbar, color=c, edgecolor=ec, linewidth=1.2, label=name if i == 0 else None, zorder=3)
+            ax.plot([x - wbar / 2 + 0.03, x + wbar / 2 - 0.03], [p90, p90], color=INK, lw=2, zorder=4,
+                    label="P90" if (i == 0 and j == 0) else None)
+            ax.plot([x, x], [mean, p90], color=INK, lw=0.9, zorder=4)
+            ax.text(x, p90 + 2.5, f"均值 {mean:.0f}\nP90 {p90:.0f}", ha="center", va="bottom", fontsize=10, color=INK)
+            ax.text(x, -0.035, f"{s['fleet']} 台", ha="center", va="top", fontsize=10.5, color=ec if ec != GRAY else INK,
+                    transform=ax.get_xaxis_transform(), fontweight="bold")
+    ax.set_xticks(range(len(LEVELS)), [f"\n{M['levels'][lv]['name']}需求 {M['levels'][lv]['demand']:.0f} 单/h" for lv in LEVELS])
+    ax.tick_params(axis="x", length=0)
+    ax.set_ylabel("门站 → 入户门外（分钟）")
+    ax.set_ylim(0, max(sc["base_" + lv]["overall"]["total_p90"] for lv in LEVELS) / 60 * 1.22)
+    ax.grid(axis="x", visible=False)
+    ax.legend(loc="upper center", ncol=3, bbox_to_anchor=(0.5, -0.18))
+    ax.set_title("三档需求 × 车队：存量车队严重积压，配够后约 12 分钟送到门口", loc="left")
+    finish(fig, FIGS["levels"], -0.14)
+
+    # ---- 图 5：各门车队规模与排队 ----
+    if fit:
+        fig, axes = plt.subplots(1, 4, figsize=(12.5, 3.9), sharey=True, gridspec_kw=dict(wspace=0.08))
+        for ax, g in zip(axes, GATES):
+            sw = R["sweep"]["mid"][g]
+            need, have_n = fit["mid"][g]["operating"], mid["gates"][g]["operating"]
+            xmax = need + 5
+            xs = [x["operating"] for x in sw if x["operating"] <= xmax and x["queue_p90"] is not None]
+            ys = [min(60.0, x["queue_p90"] / 60) for x in sw if x["operating"] <= xmax and x["queue_p90"] is not None]
+            ax.plot(xs, ys, color=PURPLE, lw=2.2, zorder=3)
+            ax.axhline(2, color=GRAY, lw=1, ls=(0, (4, 3)))
+            for xv, c, txt, dy, ha in ((have_n, GRAY, f"存量 {have_n} 台", 0.80, "left"),
+                                       (need, PURPLE, f"够用 {need} 台", 0.62, "right")):
+                ax.axvline(xv, color=c, lw=1.2, ls=":")
+                ax.text(xv + (0.3 if ha == "left" else -0.3), 60 * dy, txt, color=c if c != GRAY else INK,
+                        fontsize=10.5, va="center", ha=ha, fontweight="bold", zorder=6,
+                        bbox=dict(fc="white", ec="none", pad=1.5, alpha=0.9))
+            ax.set_title(f"{gn[g]} · {M['levels']['mid']['demand'] * M['site']['gate_share'][g]:.0f} 单/h", fontsize=12, fontweight="normal", pad=8)
+            ax.set_xlim(1, xmax)
+            ax.set_ylim(0, 62)
+            ax.set_xlabel("运营车数（不含备用）")
+        axes[0].set_ylabel("排队等车位 P90（分钟，60 封顶）")
+        axes[0].text(1.3, 3.2, "判据 2 分钟", fontsize=9, color=GRAY)
+        fig.suptitle("每个门要几台车才不排队 · 中位需求 200 单/h", fontsize=15, fontweight="bold", x=0.012, ha="left", y=1.04)
+        finish(fig, FIGS["sweep"], -0.08)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="生成耗时模拟结论与图表")
+    ap.add_argument("--results", default=str(OUT_DIR / "results.json"))
+    ap.add_argument("--no-figs", action="store_true")
+    a = ap.parse_args()
+    src = Path(a.results)
+    R = json.loads(src.read_text(encoding="utf-8"))
+    out = src.parent
+    write_md(R, out / "耗时模拟结论.md")
+    print("已写", out / "耗时模拟结论.md")
+    if not a.no_figs:
+        try:
+            make_figs(R, out)
+        except ImportError:
+            raise SystemExit("出图需要 matplotlib：.venv/bin/pip install matplotlib（或加 --no-figs 只写结论）")
+        for f in FIGS.values():
+            print("已写", out / f)
+
+
+if __name__ == "__main__":
+    main()
