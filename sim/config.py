@@ -125,3 +125,121 @@ class Params:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+
+# =====================================================================
+# 真实小区 · 门站制沙盘（双清苑，sim/station.py 使用）
+# =====================================================================
+# 来源标注：〔存量〕= 队友《Delivery_Robot_Scenarios_Rev2》；〔汇报〕= 最终汇报稿规则；
+# 〔假设〕= 没有实测，本沙盘自行设定，可在页面或 CLI 改。
+
+# ---- 晚餐高峰时间轴 ----
+SITE_T0 = 17.5 * 3600            # 17:30 开局（预热）
+SITE_PEAK = (18.0 * 3600, 19.5 * 3600)   # 统计窗口：18:00–19:30 到站的订单
+SITE_ARRIVAL_END = 20.0 * 3600   # 20:00 后不再来单
+SITE_HARD_END = 23.0 * 3600      # 兜底结束时刻（严重过载时订单仍未送完）
+SITE_TICK = 1.0                  # 仿真步长（秒）
+
+
+def site_demand_factor(t: float) -> float:
+    """需求强度：17:30–18:00 由 50% 爬到 100%，18:00–19:30 满档，19:30–20:00 降到 40%。〔假设〕"""
+    if t < SITE_T0 or t >= SITE_ARRIVAL_END:
+        return 0.0
+    if t < SITE_PEAK[0]:
+        return 0.5 + 0.5 * (t - SITE_T0) / (SITE_PEAK[0] - SITE_T0)
+    if t < SITE_PEAK[1]:
+        return 1.0
+    return 1.0 - 0.6 * (t - SITE_PEAK[1]) / (SITE_ARRIVAL_END - SITE_PEAK[1])
+
+
+# ---- 需求与车队三档〔存量〕：全社区单/h；各门车队含 1 台备用 ----
+SITE_GATES = ("NE", "NW", "SW", "SE")
+SITE_LEVELS = {
+    "low": dict(name="低位", demand=110.0, fleet=dict(NE=5, SE=5, SW=4, NW=3)),
+    "mid": dict(name="中位", demand=200.0, fleet=dict(NE=8, SE=7, SW=6, NW=4)),
+    "high": dict(name="高位", demand=290.0, fleet=dict(NE=12, SE=10, SW=8, NW=5)),
+}
+SITE_ASSUMED_TURNAROUND = 720.0   # 〔存量〕待验证假设：完整周转 12 分钟
+SITE_ASSUMED_CAPACITY = 10.0      # 〔存量〕待验证假设：10 单/车·小时
+
+# ---- 限速〔汇报〕----
+SITE_SPEEDS = dict(road=0.8, path=0.8, crowd=0.3)   # 主路 / 宅前路 0.8；四个门区（人多处）0.3
+SITE_UNIT_SPEED = 0.5                               # 单元内（门厅、楼层走道）
+
+# ---- 门站〔汇报〕----
+SITE_BERTHS = 6                  # 每站泊位（只影响画面，不限制数量）
+SITE_LOAD_S = 20.0               # 骑手选门牌 + 放入舱格，每单〔假设〕
+SITE_SETBACK_M = 8.0             # 宅前路到单元门的退距〔假设〕
+
+# ---- 楼内〔假设〕----
+SITE_DOOR_S = 10.0               # 单元门禁联动开门
+SITE_LOBBY_M = 8.0               # 单元门 → 电梯厅
+SITE_CORRIDOR_M = 6.0            # 电梯厅 → 入户门
+SITE_LIFT_DOOR_S = 8.0           # 电梯开关门
+SITE_LIFT_FLOOR_S = 2.5          # 每层运行
+SITE_LIFT_STOP_S = 8.0           # 中途每停一次
+SITE_LIFT_STOP_P = 1 / 6         # 每经过一层中途停靠的概率
+SITE_LIFT_WAIT_SHAPE = (0.18, 0.70, 2.10)   # 候梯三角分布（最短/众数/最长，相对均值的倍数）
+SITE_LIFT_DOWN_RATIO = 0.75      # 下行候梯均值 = 上行 × 0.75
+SITE_HANDOVER = (10.0, 25.0, 60.0)          # 住户在家：输码取件，三角分布（秒）
+SITE_ABSENT_WAIT_S = 45.0        # 无人应答的等待上限
+SITE_ARM_PLACE_S = 30.0          # 机械臂把外卖放到门口
+
+
+@dataclass
+class StationParams:
+    level: str = "mid"           # low / mid / high / custom
+    demand: float = 200.0        # 全社区晚高峰需求（单/h）
+    fleet_ne: int = 8            # 各门车队总数（含备用 1 台）
+    fleet_nw: int = 4
+    fleet_sw: int = 6
+    fleet_se: int = 7
+    spare_active: bool = False   # 备用车是否投入高峰运营（默认不投入，留给故障/充电）
+    cap: int = 2                 # 每趟最多几单（2 = 两个小舱；3 = 大舱也装外卖）
+    slots: int = 2               # 每站同时「接单中」的车数
+    max_wait_s: float = 300.0    # 收到第一单后最多等多久发车
+    floors: int = 18             # 住宅层数〔假设〕，订单楼层在 1..floors 均匀
+    lift_wait_s: float = 55.0    # 上行候梯均值（秒）〔假设〕
+    absent_p: float = 0.15       # 无人在家比例〔假设〕
+    scale: float = 1.0           # 地图比例尺倍率（1.0 = 0.37 m/像素）
+    seed: int = 1
+
+    @classmethod
+    def from_dict(cls, d: dict | None) -> "StationParams":
+        base = cls()
+        kw = asdict(base)
+        for f in fields(cls):
+            if d and f.name in d and d[f.name] is not None:
+                try:
+                    v = d[f.name]
+                    if isinstance(getattr(base, f.name), bool):
+                        v = v if isinstance(v, bool) else str(v).lower() in ("1", "true", "on", "yes")
+                    else:
+                        v = type(getattr(base, f.name))(v)
+                    kw[f.name] = v
+                except (TypeError, ValueError):
+                    pass
+        if kw["level"] in SITE_LEVELS:
+            lv = SITE_LEVELS[kw["level"]]
+            kw["demand"] = lv["demand"]
+            for g in SITE_GATES:
+                kw[f"fleet_{g.lower()}"] = lv["fleet"][g]
+        else:
+            kw["level"] = "custom"
+        kw["demand"] = max(10.0, min(800.0, kw["demand"]))
+        for g in SITE_GATES:
+            kw[f"fleet_{g.lower()}"] = max(1, min(40, kw[f"fleet_{g.lower()}"]))
+        kw["cap"] = max(1, min(3, kw["cap"]))
+        kw["slots"] = max(1, min(4, kw["slots"]))
+        kw["max_wait_s"] = max(0.0, min(1800.0, kw["max_wait_s"]))
+        kw["floors"] = max(1, min(40, kw["floors"]))
+        kw["lift_wait_s"] = max(0.0, min(600.0, kw["lift_wait_s"]))
+        kw["absent_p"] = max(0.0, min(1.0, kw["absent_p"]))
+        kw["scale"] = max(0.5, min(2.0, kw["scale"]))
+        return cls(**kw)
+
+    def fleet(self) -> dict[str, int]:
+        return {g: getattr(self, f"fleet_{g.lower()}") for g in SITE_GATES}
+
+    def to_dict(self) -> dict:
+        return asdict(self)

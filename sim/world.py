@@ -175,3 +175,134 @@ def world_static() -> dict:
         zones=[dict(id=z["id"], name=z["name"], rect=list(z["rect"]), staging=z["staging"],
                     label_pos=list(z["label_pos"]), color=list(z["color"])) for z in ZONES],
     )
+
+
+# =====================================================================
+# 真实小区地图（第二阶段，docs/PLAN.md §8）
+# =====================================================================
+# 地图数据是 sim/maps/*.json：节点 / 道路边 / 楼栋 / 门站，坐标为总图像素，
+# 由 meters_per_px 换算成米。上面的抽象网格地图保持不变，只给 /abstract
+# 旧版对照实验使用。
+
+import json
+from pathlib import Path
+
+SITE_FILE = Path(__file__).resolve().parent / "maps" / "shuangqingyuan.json"
+EDGE_CLASSES = ("road", "path", "crowd")   # 主路 / 宅前路 / 人多处（四个门区）
+
+
+class SiteMap:
+    """真实小区地图：坐标单位米；按「行驶时间」预计算全源最短路。"""
+
+    def __init__(self, data: dict, speeds: dict[str, float], scale_factor: float = 1.0):
+        self.name = data["name"]
+        self.m_per_px = data["meters_per_px"] * scale_factor
+        self.scale_note = data.get("scale_note", "")
+        k = self.m_per_px
+        self.raw = data
+        self.nodes = {nid: (x * k, y * k) for nid, (x, y) in data["nodes"].items()}
+        self.ids = sorted(self.nodes)
+        self.idx = {nid: i for i, nid in enumerate(self.ids)}
+        self.speeds = dict(speeds)
+        self.edges = []
+        for a, b, cls in data["edges"]:
+            (x1, y1), (x2, y2) = self.nodes[a], self.nodes[b]
+            self.edges.append((a, b, math.hypot(x2 - x1, y2 - y1), cls))
+        self.edge_info = {}
+        for a, b, length, cls in self.edges:
+            self.edge_info[(a, b)] = self.edge_info[(b, a)] = (length, speeds[cls])
+        self.gates = [dict(g, pos=self.nodes[g["node"]],
+                           station=(g["station"][0] * k, g["station"][1] * k)) for g in data["gates"]]
+        self.gate_by_id = {g["id"]: g for g in self.gates}
+        self.buildings = []
+        for b in data["buildings"]:
+            (x1, y1), (x2, y2) = b["axis"]
+            length = math.hypot(x2 - x1, y2 - y1) * k
+            self.buildings.append(dict(
+                b, length=length, center=((x1 + x2) / 2 * k, (y1 + y2) / 2 * k),
+                axis_m=[(x1 * k, y1 * k), (x2 * k, y2 * k)], depth_m=b["depth"] * k))
+        self.building_by_id = {b["id"]: b for b in self.buildings}
+        self._solve()
+
+    def _solve(self):
+        n = len(self.ids)
+        t = [[math.inf] * n for _ in range(n)]
+        d = [[math.inf] * n for _ in range(n)]
+        nxt = [[None] * n for _ in range(n)]
+        for i in range(n):
+            t[i][i] = d[i][i] = 0.0
+        for a, b, length, cls in self.edges:
+            i, j = self.idx[a], self.idx[b]
+            t[i][j] = t[j][i] = length / self.speeds[cls]
+            d[i][j] = d[j][i] = length
+            nxt[i][j], nxt[j][i] = j, i
+        for m in range(n):
+            tm, dm = t[m], d[m]
+            for i in range(n):
+                tim = t[i][m]
+                if tim == math.inf:
+                    continue
+                ti, di, ni, dim = t[i], d[i], nxt[i], d[i][m]
+                for j in range(n):
+                    v = tim + tm[j]
+                    if v < ti[j]:
+                        ti[j] = v
+                        di[j] = dim + dm[j]
+                        ni[j] = ni[m]
+        self._t, self._d, self._nxt = t, d, nxt
+        bad = [nid for nid in self.ids if t[self.idx[self.gates[0]["node"]]][self.idx[nid]] == math.inf]
+        if bad:
+            raise ValueError(f"地图不连通，孤立节点：{bad}")
+
+    def travel_time(self, a: str, b: str) -> float:
+        return self._t[self.idx[a]][self.idx[b]]
+
+    def dist(self, a: str, b: str) -> float:
+        """沿最快路径的里程（米）。"""
+        return self._d[self.idx[a]][self.idx[b]]
+
+    def path(self, a: str, b: str) -> list[str]:
+        i, j = self.idx[a], self.idx[b]
+        out = [a]
+        while i != j:
+            i = self._nxt[i][j]
+            out.append(self.ids[i])
+        return out
+
+    def static(self) -> dict:
+        """供前端一次性渲染（单位米）。"""
+        k = self.m_per_px
+        raw = self.raw
+        sc = lambda pts: [[round(x * k, 1), round(y * k, 1)] for x, y in pts]
+        decor = []
+        for dcr in raw.get("decor", []):
+            item = dict(kind=dcr["kind"], name=dcr.get("name", ""))
+            for key in ("rect", "ellipse", "pos"):
+                if key in dcr:
+                    item[key] = [round(v * k, 1) for v in dcr[key]]
+            decor.append(item)
+        return dict(
+            site=True, name=self.name, m_per_px=round(k, 4), scale_note=self.scale_note,
+            map_size=[round(raw["image_size"][0] * k, 1), round(raw["image_size"][1] * k, 1)],
+            node_ids=self.ids,
+            nodes={nid: [round(x, 1), round(y, 1)] for nid, (x, y) in self.nodes.items()},
+            edges=[[a, b, cls] for a, b, _, cls in self.edges],
+            boundary=sc(raw["boundary"]),
+            outer_roads=[dict(name=r["name"], line=sc(r["line"]), width=round(r["width"] * k, 1),
+                              label=sc([r["label"]])[0], vertical=r.get("vertical", False))
+                         for r in raw["outer_roads"]],
+            decor=decor,
+            gates=[dict(id=g["id"], no=g["no"], name=g["name"], node=g["node"], share=g["share"],
+                        pos=[round(v, 1) for v in g["pos"]], station=[round(v, 1) for v in g["station"]],
+                        buildings=g["buildings"]) for g in self.gates],
+            buildings=[dict(id=b["id"], name=b["name"], gate=b["gate"], node=b["node"],
+                            axis=sc(b["axis"]), depth=round(b["depth_m"], 1), length=round(b["length"], 1))
+                       for b in self.buildings],
+        )
+
+
+def load_site(path: str | Path | None = None, speeds: dict[str, float] | None = None,
+              scale_factor: float = 1.0) -> SiteMap:
+    """加载真实小区地图（默认双清苑）。speeds 为各类道路的限速（m/s）。"""
+    data = json.loads(Path(path or SITE_FILE).read_text(encoding="utf-8"))
+    return SiteMap(data, speeds or dict(road=0.8, path=0.8, crowd=0.3), scale_factor)

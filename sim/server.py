@@ -1,9 +1,13 @@
 """FastAPI + WebSocket：仿真状态推送给前端，接收控制指令。
 
-- 主仿真 + 对照仿真（同一参数与种子，不同策略）并行推进，形成实时配对对比。
+两套沙盘共用一个服务：
+- `/` + `/ws`：真实小区（双清苑）门站制沙盘（sim/station.py），默认页面。
+  `/lastmile/results` 返回批量耗时模拟结果（sim.lastmile 生成的 results.json）。
+- `/abstract` + `/ws/abstract`：旧版抽象网格沙盘（待命策略对照实验）。
+  主仿真 + 对照仿真（同一参数与种子，不同策略）并行推进；只有该页面有连接时才推进时钟。
+  /export 导出 zip；/analysis 实时分析；/report.html 离线报告；
+  /experiment/* 启动并查询批量网格实验（子进程运行 sim.experiment）。
 - 仿真在后台线程持续推进（页面刷新也不停）。
-- /export 导出 zip；/analysis 实时分析；/report.html 离线报告。
-- /experiment/* 启动并查询批量网格实验（子进程运行 sim.experiment）。
 
 运行：py -X utf8 -m sim.server  →  http://127.0.0.1:8000
 """
@@ -27,10 +31,13 @@ from . import config as C
 from . import report
 from . import world
 from .sim import Simulation
+from .station import StationSim
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
 WEB_INDEX = WEB_DIR / "index.html"
+WEB_ABSTRACT = WEB_DIR / "abstract.html"
+LASTMILE_FILE = ROOT / "机器人设计" / "期中后深化" / "沙盘" / "results.json"
 VENDOR_DIR = WEB_DIR / "vendor"
 DATA_DIR = ROOT / "data"
 
@@ -39,6 +46,8 @@ app.mount("/vendor", StaticFiles(directory=VENDOR_DIR), name="vendor")
 
 _lock = threading.Lock()
 _state = {"params": C.Params(), "sim": None, "twin": None}
+_site = {"sim": StationSim(C.StationParams())}     # 真实小区门站制沙盘
+_abstract_clients = 0                               # 旧版页面的在线连接数
 
 
 def _build(params: C.Params):
@@ -68,8 +77,11 @@ def run_loop():
         dt = min(now - last, 0.5)
         last = now
         with _lock:
+            site = _site["sim"]
+            if not site.paused and not site.finished:
+                site.advance(dt * site.speed)
             sim = _state["sim"]
-            if not sim.paused:
+            if _abstract_clients > 0 and not sim.paused:
                 speed = sim.speed
                 if sim.skip_idle and not C.is_peak(sim.hour):
                     speed = max(speed, C.FAST_FORWARD_SPEED)
@@ -110,9 +122,39 @@ def control(msg: dict):
             _build(p)
 
 
+def site_control(msg: dict):
+    kind = msg.get("type")
+    with _lock:
+        sim = _site["sim"]
+        if kind == "set_speed":
+            sim.set_speed(int(msg.get("value", C.DEFAULT_SPEED)))
+        elif kind == "pause":
+            sim.paused = not sim.paused
+        elif kind == "reset":
+            speed = sim.speed
+            _site["sim"] = StationSim(sim.params)
+            _site["sim"].speed = speed
+        elif kind == "set_params":
+            speed = sim.speed
+            _site["sim"] = StationSim(C.StationParams.from_dict(msg.get("params") or {}))
+            _site["sim"].speed = speed
+
+
 @app.get("/")
 async def index():
     return FileResponse(WEB_INDEX)
+
+
+@app.get("/abstract")
+async def abstract():
+    return FileResponse(WEB_ABSTRACT)
+
+
+@app.get("/lastmile/results")
+async def lastmile_results():
+    if LASTMILE_FILE.exists():
+        return JSONResponse(json.loads(LASTMILE_FILE.read_text(encoding="utf-8")))
+    return JSONResponse({"error": "尚未生成结果，先运行 python -m sim.lastmile"}, status_code=404)
 
 
 @app.get("/analysis")
@@ -205,28 +247,47 @@ async def experiment_result():
 
 
 # ---------------- WebSocket ----------------
-@app.websocket("/ws")
-async def ws(websocket: WebSocket):
+async def _serve_ws(websocket: WebSocket, first: dict, handler, snap_fn):
     await websocket.accept()
-    await websocket.send_text(json.dumps({"kind": "world", "data": world.world_static()},
-                                         ensure_ascii=False))
+    await websocket.send_text(json.dumps({"kind": "world", "data": first}, ensure_ascii=False))
     try:
         while True:
             try:
                 raw = await asyncio.wait_for(websocket.receive_text(), timeout=0.03)
                 try:
-                    control(json.loads(raw))
+                    handler(json.loads(raw))
                 except Exception as e:
                     print("control error:", e, file=sys.stderr)
             except asyncio.TimeoutError:
                 pass
             with _lock:
-                snap = _snapshot()
+                snap = snap_fn()
             await websocket.send_text(json.dumps({"kind": "state", "data": snap},
                                                  ensure_ascii=False))
             await asyncio.sleep(0.06)
     except WebSocketDisconnect:
         pass
+
+
+@app.websocket("/ws")
+async def ws(websocket: WebSocket):
+    """真实小区门站制沙盘。"""
+    with _lock:
+        first = dict(_site["sim"].site.static(), levels=C.SITE_LEVELS, speeds=C.SPEEDS,
+                     peak=list(C.SITE_PEAK), t0=C.SITE_T0, arrival_end=C.SITE_ARRIVAL_END,
+                     berths=C.SITE_BERTHS, speed_limits=dict(C.SITE_SPEEDS, unit=C.SITE_UNIT_SPEED))
+    await _serve_ws(websocket, first, site_control, lambda: _site["sim"].snapshot())
+
+
+@app.websocket("/ws/abstract")
+async def ws_abstract(websocket: WebSocket):
+    """旧版抽象网格沙盘。"""
+    global _abstract_clients
+    _abstract_clients += 1
+    try:
+        await _serve_ws(websocket, world.world_static(), control, _snapshot)
+    finally:
+        _abstract_clients -= 1
 
 
 def main(port: int = 8000):
