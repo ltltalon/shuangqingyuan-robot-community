@@ -1,26 +1,39 @@
-# 小区配送机器人调度沙盘（Demo）
+# 小区配送机器人调度沙盘
 
-用合成订单流 + 简化小区地图跑通「订单 → 预测 → 待命分布 → 派单 → 取送 → KPI 回流」的完整闭环，浏览器端可实时观察，并内置**配对实验**与**自动结论报告**。
+一个服务，两套沙盘：
 
-> 本仓库只交付 Demo；真实建筑环境与真实路线属第二阶段（见 docs/PLAN.md §8）。
+- **双清苑真实小区 · 门站制**（默认页面）：按真实总图的四个人行门、2–24 号楼和内部路网运行，模拟晚餐高峰「骑手交到门站 → 机器人送到入户门外」的耗时，检验存量测算的车队够不够。
+- **抽象网格 · 待命策略对照**（`/abstract`）：原 Demo，用合成订单流 + 简化地图跑通「订单 → 预测 → 待命分布 → 派单 → 取送 → KPI 回流」闭环，内置配对实验与自动结论报告。
 
 ## 运行
 
 ```bash
-py -m pip install -r requirements.txt      # fastapi / uvicorn / websockets（httpx 仅测试用）
-py -X utf8 -m sim.server                   # http://127.0.0.1:8000
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Windows 用 py 替换 .venv/bin/python
+.venv/bin/python -X utf8 -m sim.server        # http://127.0.0.1:8000（真实小区）  /abstract（抽象沙盘）
 ```
+
+最后一公里耗时模拟（真实小区）：
+
+```bash
+.venv/bin/python -X utf8 -m sim.lastmile          # 三档需求 × 车队、敏感性、车队规模扫描 → results.json
+.venv/bin/python -X utf8 -m sim.lastmile_report   # 《耗时模拟结论.md》+ PNG 图
+```
+
+输出在 `机器人设计/期中后深化/沙盘/`。地图数据在 `sim/maps/shuangqingyuan.json`（比例尺为估算值，依据见文件内 `scale_note`）。
 
 无头自检与测试：
 
 ```bash
-py -X utf8 -m sim.sim                      # 跑到第 2 天 19:30，打印 KPI / 学习结论 / 导出大小
-py -X utf8 tests\ws_smoke.py               # WS 控制、参数切换、分析、导出、实验端点回归
+.venv/bin/python -X utf8 -m sim.station       # 真实小区：三档各跑一晚，打印总时长 / 周转 / 积压
+.venv/bin/python -X utf8 -m sim.sim           # 抽象沙盘：跑到第 2 天 19:30，打印 KPI / 学习结论 / 导出大小
+.venv/bin/python -X utf8 tests/ws_smoke.py    # 两套沙盘的 WS 控制、参数切换、分析、导出、实验端点回归
 ```
 
-## 页面
+> 页面上的数字和参数看不懂？读 **[docs/GUIDE.md](docs/GUIDE.md)**（A 部分讲真实小区沙盘，B 部分讲抽象沙盘）。
 
-> 参数太多看不懂？先读 **[docs/GUIDE.md](docs/GUIDE.md)** —— 面向小白的完整使用指南（每个指标、每个参数、每张图表都有人话解释 + 三个推荐实验剧本）。
+以下各节讲的是抽象沙盘（`/abstract`）。
+
+## 页面
 
 三个标签页：
 
@@ -58,7 +71,7 @@ py -X utf8 tests\ws_smoke.py               # WS 控制、参数切换、分析�
 ## 批量实验 CLI
 
 ```bash
-py -X utf8 -m sim.experiment --robots 100 --loads 0.8 \
+.venv/bin/python -X utf8 -m sim.experiment --robots 100 --loads 0.8 \
   --policies off,nearest,zone,gate --seeds 1,2,3 --scenario shift
 ```
 
@@ -66,7 +79,7 @@ py -X utf8 -m sim.experiment --robots 100 --loads 0.8 \
 
 ## 数据导出
 
-页面右上角「导出数据」，或 `http://127.0.0.1:8000/export`，zip 包含：
+页面右上角「导出数据」，或 `http://127.0.0.1:8000/export`（抽象沙盘），zip 包含：
 
 | 文件 | 内容 |
 |---|---|
