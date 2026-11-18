@@ -81,7 +81,8 @@ class Bot:
 class StationSim:
     def __init__(self, params: C.StationParams, site: world.SiteMap | None = None):
         self.params = params
-        self.site = site or world.load_site(speeds=C.SITE_SPEEDS, scale_factor=params.scale)
+        speeds = dict(C.SITE_SPEEDS, road=params.road_speed, path=params.road_speed)   # 门区限速不变
+        self.site = site or world.load_site(speeds=speeds, scale_factor=params.scale)
         self._reset()
 
     # ---------- 初始化 ----------
@@ -91,7 +92,7 @@ class StationSim:
         self.paused = False
         self.speed = C.DEFAULT_SPEED
         self.finished = False
-        self.v_road = C.SITE_SPEEDS["path"]
+        self.v_road = p.road_speed
         self.gate_ids = [g["id"] for g in site.gates]
         self.robots: list[Bot] = []
         self.by_gate: dict[str, list[Bot]] = {}

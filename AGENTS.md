@@ -9,7 +9,7 @@
 - 启动：`.venv/bin/python -X utf8 -m sim.server` → http://127.0.0.1:8000；需要持续预览时后台运行。端口冲突先用 `lsof -nP -iTCP:8000 -sTCP:LISTEN` 确认进程，不要盲杀；可改用 `.venv/bin/python -X utf8 -c "from sim.server import main; main(8002)"`。
 - 回归：`.venv/bin/python -X utf8 tests/ws_smoke.py`。这是普通脚本，不是 pytest；无需启动服务，覆盖两套沙盘的 WS 协议与控制（`/ws`、`/ws/abstract`）、门站仿真的分段自洽，以及 `/analysis`、`/report.html`、`/export`、实验状态端点，但不实际跑批量实验。
 - 无头仿真：`.venv/bin/python -X utf8 -m sim.station`（真实小区，三档各跑一晚）；`.venv/bin/python -X utf8 -m sim.sim`（抽象沙盘，跑到第 2 天 19:30 并检查 KPI/导出）。
-- 耗时模拟：`.venv/bin/python -X utf8 -m sim.lastmile`（约半分钟，`--workers 1` 串行、`--no-sweep` 跳过车队扫描）→ `机器人设计/期中后深化/沙盘/results.json`；再 `.venv/bin/python -X utf8 -m sim.lastmile_report` 写《耗时模拟结论.md》和图 2–5（需要 matplotlib；`--no-figs` 只写结论）。图 1 是真实页面截图，需另行用 headless Chrome 截。
+- 耗时模拟：`.venv/bin/python -X utf8 -m sim.lastmile`（约半分钟，`--workers 1` 串行、`--no-sweep` 跳过车队扫描）→ `机器人设计/期中后深化/沙盘/results.json`；再 `.venv/bin/python -X utf8 -m sim.lastmile_report` 写《耗时模拟结论.md》和图 2–6（需要 matplotlib；`--no-figs` 只写结论）。图 1、图 1b 是真实页面截图，需另行用 headless Chrome 截。
 - 配对实验：`.venv/bin/python -X utf8 -m sim.experiment --policies off,gate --seeds 1,2,3`；`--workers 1` 可串行排查。输出 `data/experiment_results.json`（已 gitignore）；服务端以当前 Python 解释器的子进程调用此 CLI。保留 `__main__` 保护以支持 Windows ProcessPool。
 - 无 lint/typecheck/CI 或前端构建链。内联 JS 语法检查（`web/abstract.html` 同理）：`node -e 'const fs=require("fs"),cp=require("child_process"); const s=fs.readFileSync("web/index.html","utf8"); for(const m of s.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)){if(m[1].trim())cp.execFileSync(process.execPath,["--check"],{input:m[1],stdio:["pipe","inherit","inherit"]});}'`（macOS/Linux）；PowerShell 提取脚本时必须 UTF-8 读取，避免 GBK 导致假语法错误。
 
@@ -43,7 +43,7 @@
 - 保持三栏正常文档流（左 KPI / 中地图 / 右控制）；用户明确拒绝悬浮面板遮挡地图。沿用现有 Anthropic 配色与 Poppins/Lora。
 - 图表在隐藏标签页初始化时宽度为 0，切页后必须 `chart.resize()`（现有切换逻辑已处理）。
 - `requirements.txt` 必须含 `websockets`：缺失时 uvicorn 对 `/ws` 返回 404、页面一直断线，而 `ws_smoke` 用 TestClient 测不出来——改依赖后要用真实浏览器连一次。
-- `机器人设计/期中后深化/沙盘/` 下的 `results.json`、结论和图 2–5 都是脚本生成物：改模型后重跑 `sim.lastmile` + `sim.lastmile_report`，不要手改数字。
+- `机器人设计/期中后深化/沙盘/` 下的 `results.json`、结论和图 2–6 都是脚本生成物：改模型后重跑 `sim.lastmile` + `sim.lastmile_report`，不要手改数字。
 - 地图画布由 `ResizeObserver` 跟随 `#stage` 尺寸重算，并按 `devicePixelRatio` 做 `setTransform`；机器人方阵打散后的位置存在 `S.robotPos`，绘制与悬停命中共用，别各算各的。
 
 ## 工作流

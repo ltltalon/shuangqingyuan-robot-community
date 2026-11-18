@@ -1,7 +1,7 @@
 """把 results.json 变成《耗时模拟结论.md》和 PPT 用图（PNG）。
 
 用法（先跑 sim.lastmile 生成 results.json）：
-    .venv/bin/python -X utf8 -m sim.lastmile_report            # 结论 + 4 张图
+    .venv/bin/python -X utf8 -m sim.lastmile_report            # 结论 + 图 2–6
     .venv/bin/python -X utf8 -m sim.lastmile_report --no-figs  # 只写结论（不需要 matplotlib）
 
 图 1（真实总图沙盘运行截图）来自真实页面截图，不在这里生成。
@@ -21,7 +21,8 @@ GRAY, GRAY_2, INK = "#9A9A9A", "#D5D5D5", "#2B2B2B"
 GATES = ["NE", "SE", "SW", "NW"]            # 按需求份额从大到小
 LEVELS = ["low", "mid", "high"]
 FIGS = dict(dist="图2_各门配送时长分布.png", turn="图3_周转时间分段.png",
-            levels="图4_三档车队对比.png", sweep="图5_各门车队规模与排队.png")
+            levels="图4_三档车队对比.png", sweep="图5_各门车队规模与排队.png",
+            whatif="图6_限速与装载敏感性.png")
 
 
 def m(v, nd=1):
@@ -133,8 +134,56 @@ def write_md(R: dict, path: Path):
     add("- 比例尺 ±20% 时周转在 "
         f"{m(sc['sens_scale08']['overall']['turn_mean'])}–{m(sc['sens_scale12']['overall']['turn_mean'])} 分钟之间。\n")
 
+    W = R.get("whatif")
+    if W:
+        add("## 七、怎样才能让车队够用\n")
+        add(f"> **情景说明：** 汇报稿的道路限速是 0.8 m/s。下面的 1.0 / 1.2 / 1.5 m/s 是「假如放宽限速」的情景，不是既定设计；单元内 0.5 m/s、门区 0.3 m/s 始终不变。\n")
+        add("**1. 只放宽道路限速（中位 200 单/h，存量 25 台，运营 21 台）**\n")
+        add("| 道路限速 m/s | 完整周转 | 单车运力 单/h | 总时长均值 | P90 | 积压峰值 |")
+        add("|---|---|---|---|---|---|")
+        for x in W["speeds"]:
+            v = sc[x["key"]]["overall"]
+            tag = "（设计值）" if x["road_speed"] == 0.8 else "（假如）"
+            add(f"| {x['road_speed']}{tag} | {m(v['turn_mean'])} | {v['cap_cycle']:.1f} | {m(v['total_mean'])} | {m(v['total_p90'])} | {v['queue_peak_mean']:.0f} 单 |")
+        fast = sc[W["speeds"][-1]["key"]]["overall"]
+        add(f"\n- 限速翻近一倍到 1.5 m/s，周转只从 {m(o['turn_mean'])} 降到 {m(fast['turn_mean'])} 分钟。楼内时间和门区慢行不随限速变，所以单靠提速不够。")
+        add(f"- 单车运力最多到 {fast['cap_cycle']:.1f} 单/小时，25 台仍然积压。\n")
+        add("**2. 组合方案：放宽限速 + 三舱都装外卖（每趟最多 3 单）+ 备用车上线**\n")
+        add("| 方案 | 25 台时总时长均值 | P90 | 完整周转 | 单车运力 单/h | 积压峰值 | 够用需要的车数（东北 / 东南 / 西南 / 西北） | 合计 |")
+        add("|---|---|---|---|---|---|---|---|")
+        if fit:
+            add(f"| 基准：0.8 m/s、2 单/趟、备用不上线 | {m(o['total_mean'])} | {m(o['total_p90'])} | {m(o['turn_mean'])} | {o['cap_cycle']:.1f} | {o['queue_peak_mean']:.0f} 单 | "
+                + " / ".join(str(fit['mid'][g]['with_spare']) for g in GATES) + f"（各含 1 备用） | {sum(fit['mid'][g]['with_spare'] for g in GATES)} 台 |")
+        for k, c in W["combos"].items():
+            v = sc[c["at_25"]]["overall"]
+            add(f"| {c['label']} | {m(v['total_mean'])} | {m(v['total_p90'])} | {m(v['turn_mean'])} | {v['cap_cycle']:.1f} | {v['queue_peak_mean']:.0f} 单 | "
+                + " / ".join(str(c['need'][g]['fleet']) for g in GATES) + f"（全部上线） | {c['need_total']} 台 |")
+        c12, c15 = W["combos"]["1.2"], W["combos"]["1.5"]
+        v12 = sc[c12["at_25"]]["overall"]
+        add(f"\n- 组合方案下 25 台明显好转：总时长均值从 {m(o['total_mean'], 0)} 分钟降到 {m(v12['total_mean'], 0)} 分钟（1.2 m/s），但仍有积压，还不算够用。")
+        if fit:
+            add(f"- 按同一判据，组合方案需要约 {c12['need_total']} 台（1.2 m/s）或 {c15['need_total']} 台（1.5 m/s），比基准的 {sum(fit['mid'][g]['with_spare'] for g in GATES)} 台少约三分之一。")
+        add("- 组合方案把备用车也算进运营，故障和充电时没有顶班车；要保留每站 1 台备用，各门再加 1 台。")
+        add("- 1.2 到 1.5 m/s 只再省 1 台左右，提速的收益到 1.2 m/s 基本用完。\n")
+        cs = W["capacity_search"]
+        flow = cs["operating"] * o["cap_cycle"]
+        r100 = next((x for x in cs["rows"] if x["demand"] == 100), None)
+        add("**3. 反过来算：基准参数下 25 台能接住多少需求**\n")
+        add("| 全社区需求 单/h | 总时长均值 | 排队等车位 P90 | 19:30 积压 | 四门都够用 |")
+        add("|---|---|---|---|---|")
+        for x in cs["rows"]:
+            if x["demand"] <= 130 or x["demand"] == 200:
+                add(f"| {x['demand']} | {m(x['total_mean'])} | {m(x['queue_p90'])} | {x['queue_at_peak_end']:.0f} 单 | {'是' if x['all_adequate'] else '否'} |")
+        add(f"\n- 按「够用」判据，25 台（运营 {cs['operating']} 台）能稳定接住约 **{cs['stable_demand']}–{cs['first_overload']} 单/h**，约为中位需求的四分之一到三成。")
+        add(f"- 只看流量平衡的上限是 {cs['operating']} 台 × {o['cap_cycle']:.1f} 单 ≈ {flow:.0f} 单/h。"
+            + (f"到 100 单/h 时排队 P90 已是 {m(r100['queue_p90'], 0)} 分钟。" if r100 else ""))
+        add("\n**出路小结**")
+        add("- 不改设计：按约 59 台配置，或把机器人服务范围收到约 50–60 单/h。")
+        add(f"- 放宽道路限速到 1.2 m/s、三舱都装外卖：约 {c12['need_total']} 台。前提是限速和大舱装外卖都要重新论证。")
+        add("- 再往下压车数，要动的是楼内时间（候梯、交付）和门到楼的路程，这两项占周转的一半以上。\n")
+
     src = sc["fitted_mid"] if fit else mid
-    add(f"## 七、按楼栋（{src['label']}）\n")
+    add(f"## 八、按楼栋（{src['label']}）\n")
     add("| 楼栋 | 门站 | 门到楼 m | 单数 | 总时长均值 | P50 | P90 |")
     add("|---|---|---|---|---|---|---|")
     for bid, b in src["buildings"].items():
@@ -143,7 +192,7 @@ def write_md(R: dict, path: Path):
     near = min(src["buildings"].items(), key=lambda kv: kv[1]["total_mean"])
     add(f"\n- 最慢 {far[0]} 号楼（均值 {m(far[1]['total_mean'])} 分钟），最快 {near[0]} 号楼（{m(near[1]['total_mean'])} 分钟）。差距主要来自门到楼的路程。\n")
 
-    add("## 八、全部假设\n")
+    add("## 九、全部假设\n")
     add("**来自队友存量测算**")
     add("- 晚高峰需求低 / 中 / 高 = 110 / 200 / 290 单/h；四门份额 东北 35%、东南 30%、西南 22%、西北 13%。")
     add("- 车队低 17（5/5/4/3）、中 25（8/7/6/4）、高 35（12/10/8/5），顺序为东北 / 东南 / 西南 / 西北，每站含 1 台备用。")
@@ -170,9 +219,9 @@ def write_md(R: dict, path: Path):
     add(f"- 未建模：{A['not_modeled']}。这些都只会让实际更慢。")
     add("")
 
-    add("## 九、文件与复现\n")
+    add("## 十、文件与复现\n")
     add("- `results.json`：全部方案、按门、按楼栋、车队规模扫描。")
-    add("- `图1_真实总图沙盘运行截图.png`、`" + "`、`".join(FIGS.values()) + "`。")
+    add("- `图1_真实总图沙盘运行截图.png`（存量 25 台）、`图1b_真实总图沙盘_配足车队.png`（59 台）、`" + "`、`".join(FIGS.values()) + "`。")
     add("- 复现：在仓库根目录运行")
     add("  - `.venv/bin/python -X utf8 -m sim.lastmile`（约半分钟）")
     add("  - `.venv/bin/python -X utf8 -m sim.lastmile_report`")
@@ -312,6 +361,71 @@ def make_figs(R: dict, out: Path):
         fig.suptitle("每个门要几台车才不排队 · 中位需求 200 单/h", fontsize=15, fontweight="bold", x=0.012, ha="left", y=1.04)
         finish(fig, FIGS["sweep"], -0.08)
 
+    if R.get("whatif"):
+        fig_whatif(R, out, plt, finish)
+
+
+def fig_whatif(R, out, plt, finish):
+    """图 6：限速与装载敏感性。"""
+    sc, W, fit = R["scenarios"], R["whatif"], R.get("fitted_fleet")
+    base = sc["base_mid"]["overall"]
+    fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.6), gridspec_kw=dict(wspace=0.3, width_ratios=[1.05, 1.35, 0.95]))
+    # (a) 周转 vs 道路限速
+    ax = axes[0]
+    sp = [(x["road_speed"], sc[x["key"]]["overall"]) for x in W["speeds"]]
+    cols = [GRAY, PURPLE_3, PURPLE_2, PURPLE]
+    for i, (v, o) in enumerate(sp):
+        t = o["turn_mean"] / 60
+        ax.bar(i, t, 0.62, color=cols[i], zorder=3)
+        ax.text(i, t + 0.5, f"{t:.1f}", ha="center", va="bottom", fontsize=11, color=INK, fontweight="bold")
+        ax.text(i, t / 2 + 6, f"{o['cap_cycle']:.1f}\n单/h", ha="center", va="center", fontsize=9.5,
+                color="white" if i != 1 else INK)
+    ax.axhline(12, color=INK, lw=1.3, ls=(0, (4, 3)), zorder=4)
+    ax.text(-0.45, 10.2, "假设 12 分钟", ha="left", fontsize=9.5, color="white",
+            bbox=dict(fc=INK, ec="none", pad=2), zorder=6)
+    ax.set_xticks(range(len(sp)), [f"{v}\n{'设计值' if v == 0.8 else '假如'}" for v, _ in sp])
+    ax.set_xlabel("道路限速（m/s）")
+    ax.set_ylabel("完整周转（分钟）")
+    ax.set_ylim(0, max(o["turn_mean"] for _, o in sp) / 60 * 1.15)
+    ax.set_title("只提速：周转（柱顶）与单车运力（柱内）", fontsize=12.5, fontweight="normal", pad=8)
+    # (b) 25 台时的总时长
+    ax = axes[1]
+    items = [(f"{v}", o, cols[i]) for i, (v, o) in enumerate(sp)]
+    items += [(f"组合\n{k}", sc[c["at_25"]]["overall"], PURPLE) for k, c in W["combos"].items()]
+    for i, (name, o, c) in enumerate(items):
+        mean, p90 = o["total_mean"] / 60, o["total_p90"] / 60
+        ax.bar(i, mean, 0.62, color=c, zorder=3, hatch="//" if name.startswith("组合") else None, edgecolor="white", linewidth=0)
+        ax.plot([i - 0.25, i + 0.25], [p90, p90], color=INK, lw=2, zorder=4)
+        ax.plot([i, i], [mean, p90], color=INK, lw=0.9, zorder=4)
+        ax.text(i, p90 + 2.5, f"{mean:.0f}", ha="center", va="bottom", fontsize=10.5, color=INK, fontweight="bold")
+    ax.axvline(len(sp) - 0.5, color=GRAY_2, lw=1)
+    ax.set_xticks(range(len(items)), [n for n, _, _ in items])
+    ax.set_xlabel("道路限速（m/s）｜组合 = 限速 + 三舱 + 备用车上线")
+    ax.set_ylabel("门站 → 入户门外（分钟）")
+    ax.set_ylim(0, base["total_p90"] / 60 * 1.18)
+    ax.set_title("25 台时的总时长：均值（柱）与 P90（横线）", fontsize=12.5, fontweight="normal", pad=8)
+    # (c) 够用需要的车数
+    ax = axes[2]
+    need = ([("基准\n0.8 · 2 单", sum(fit["mid"][g]["with_spare"] for g in GATES), GRAY)] if fit else [])
+    need += [(f"组合\n{k} · 3 单", c["need_total"], PURPLE) for k, c in W["combos"].items()]
+    for i, (name, n, c) in enumerate(need):
+        ax.bar(i, n, 0.62, color=c, zorder=3)
+        ax.text(i, n + 1.2, f"{n} 台", ha="center", va="bottom", fontsize=11.5, fontweight="bold", color=INK)
+    ax.axhline(25, color=INK, lw=1.3, ls=(0, (4, 3)), zorder=4)
+    ax.text(-0.45, 21.2, "存量 25 台", ha="left", fontsize=9.5, color="white",
+            bbox=dict(fc=INK, ec="none", pad=2), zorder=6)
+    ax.set_xticks(range(len(need)), [n for n, _, _ in need])
+    ax.set_ylabel("够用需要的车队（台）")
+    ax.set_ylim(0, max(n for _, n, _ in need) * 1.22)
+    ax.set_title("够用需要多少台", fontsize=12.5, fontweight="normal", pad=8)
+    for ax in axes:
+        ax.grid(axis="x", visible=False)
+        ax.tick_params(axis="x", length=0)
+    fig.suptitle("限速与装载敏感性 · 中位需求 200 单/h", fontsize=15, fontweight="bold", x=0.012, ha="left", y=1.04)
+    fig.text(0.988, -0.10, "0.8 m/s 为汇报稿限速；1.0 / 1.2 / 1.5 m/s 是「假如放宽限速」的情景，不是既定设计。单元内 0.5、门区 0.3 m/s 不变。",
+             fontsize=8.5, color=GRAY, ha="right", va="top")
+    finish(fig, FIGS["whatif"], -0.10)
+
 
 def main():
     ap = argparse.ArgumentParser(description="生成耗时模拟结论与图表")
@@ -329,7 +443,8 @@ def main():
         except ImportError:
             raise SystemExit("出图需要 matplotlib：.venv/bin/pip install matplotlib（或加 --no-figs 只写结论）")
         for f in FIGS.values():
-            print("已写", out / f)
+            if (out / f).exists():
+                print("已写", out / f)
 
 
 if __name__ == "__main__":

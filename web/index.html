@@ -526,7 +526,10 @@
             <div class="field"><label>候梯均值（秒，假设）</label><input id="f_lift_wait_s" type="number" min="0" max="600" step="5"></div>
             <div class="field"><label>无人在家比例</label><input id="f_absent_p" type="number" min="0" max="1" step="0.05"></div>
             <div class="field"><label>比例尺倍率</label><input id="f_scale" type="number" min="0.5" max="2" step="0.05"></div>
-            <div class="field full"><label>随机种子（决定订单流）</label><input id="f_seed" type="number" min="1" step="1"></div>
+            <div class="field"><label>道路限速（m/s）
+              <span class="info" title="主路和宅前路的限速。汇报稿的设计值是 0.8；调高只是「假如放宽限速」的情景。单元内 0.5、门区 0.3 不变。">?</span></label>
+              <input id="f_road_speed" type="number" min="0.3" max="3" step="0.1"></div>
+            <div class="field"><label>随机种子</label><input id="f_seed" type="number" min="1" step="1"></div>
           </div>
           <label class="toggle spread"><span>备用车也上线<small>默认每站留 1 台不上线（故障 / 充电备用）</small></span>
             <input type="checkbox" id="f_spare_active"><span class="sw"></span></label>
@@ -572,7 +575,7 @@ const SEGS = [
   ["cyc_handover", "交付（取件或机械臂放置）", "#8a877d"], ["cyc_return", "返站", "#788c5d"],
 ];
 const PARAM_KEYS = ["demand", "fleet_ne", "fleet_nw", "fleet_sw", "fleet_se", "cap", "max_wait_s",
-                    "floors", "lift_wait_s", "absent_p", "scale", "seed"];
+                    "floors", "lift_wait_s", "absent_p", "scale", "road_speed", "seed"];
 const S = { ws: null, world: null, snap: null, robotPos: [], view: null, series: [], lastMinute: -1,
             level: "mid", dirty: false, hover: null };
 

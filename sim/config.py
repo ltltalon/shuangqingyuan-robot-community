@@ -202,6 +202,7 @@ class StationParams:
     lift_wait_s: float = 55.0    # 上行候梯均值（秒）〔假设〕
     absent_p: float = 0.15       # 无人在家比例〔假设〕
     scale: float = 1.0           # 地图比例尺倍率（1.0 = 0.37 m/像素）
+    road_speed: float = 0.8      # 主路 / 宅前路限速（m/s）。汇报稿定 0.8；更高只用于「假如放宽限速」情景
     seed: int = 1
 
     @classmethod
@@ -236,6 +237,7 @@ class StationParams:
         kw["lift_wait_s"] = max(0.0, min(600.0, kw["lift_wait_s"]))
         kw["absent_p"] = max(0.0, min(1.0, kw["absent_p"]))
         kw["scale"] = max(0.5, min(2.0, kw["scale"]))
+        kw["road_speed"] = max(0.3, min(3.0, kw["road_speed"]))
         return cls(**kw)
 
     def fleet(self) -> dict[str, int]:

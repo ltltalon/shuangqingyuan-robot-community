@@ -9,6 +9,8 @@
   sens     中位需求下的敏感性：备用车上线、三舱、比例尺、候梯时间
   sweep    每个门「运营车数 1..N」逐一试，找出刚好够用的车数
   fitted   按 sweep 得到的车数（+1 备用）再跑一遍三档
+  whatif   「怎样才能让车队够用」：道路限速 1.0 / 1.2 / 1.5（假如放宽限速，非既定设计）、
+           限速 + 三舱 + 备用车上线的组合方案及其所需车数、25 台能稳定接住的需求
 
 统计口径：只统计 18:00–19:30 到站的订单 / 发车的车次；多种子合并后取分位数。
 总时长 = 骑手把外卖交到门站 → 机器人到达入户门外。
@@ -37,6 +39,9 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "机器人设计" / "期中后深化" / "沙盘"
 PEAK_H = (C.SITE_PEAK[1] - C.SITE_PEAK[0]) / 3600.0
 SWEEP_MAX = 30
+WHATIF_SPEEDS = (0.8, 1.0, 1.2, 1.5)      # 0.8 = 汇报稿设计值；其余为「假如放宽限速」
+COMBO_SPEEDS = (1.2, 1.5)
+DEMAND_GRID = tuple(range(50, 201, 10))   # 反推 25 台能接住的需求
 # 「够用」判据：订单到站后排队等车位 P90 ≤ 2 分钟，且 19:30 时积压平均 ≤ 2 单
 OK_QUEUE_P90 = 120.0
 OK_QUEUE_END = 2.0
@@ -163,7 +168,7 @@ def assumptions() -> dict:
     return dict(
         window="17:30 开局预热；统计 18:00–19:30 到站的订单；20:00 停止来单，送完为止",
         demand_profile="17:30–18:00 由 50% 升到 100%，18:00–19:30 满档，19:30–20:00 降到 40%",
-        speeds_mps=dict(C.SITE_SPEEDS, unit=C.SITE_UNIT_SPEED),
+        speeds_mps=dict(C.SITE_SPEEDS, road=d.road_speed, path=d.road_speed, unit=C.SITE_UNIT_SPEED),
         crowd_zone="四个门内约 23–27 m 的门区按 0.3 m/s",
         load_s=C.SITE_LOAD_S, slots=d.slots, max_wait_s=d.max_wait_s, cap=d.cap, berths=C.SITE_BERTHS,
         building_demand="门内各楼栋订单量按楼栋长度（≈户数）分配",
@@ -204,15 +209,32 @@ def main():
     scen["sens_lift05"] = ("中位 · 候梯时间减半", dict(level="mid", lift_wait_s=d.lift_wait_s / 2))
     scen["sens_lift20"] = ("中位 · 候梯时间加倍", dict(level="mid", lift_wait_s=d.lift_wait_s * 2))
 
+    # ---- 怎样才能让车队够用：限速 / 组合方案 / 25 台能接住多少 ----
+    for v in WHATIF_SPEEDS[1:]:
+        scen[f"speed_{v}"] = (f"中位 · 假如道路限速放宽到 {v} m/s", dict(level="mid", road_speed=v))
+    for v in COMBO_SPEEDS:
+        scen[f"combo_{v}"] = (f"中位 · 组合：道路 {v} m/s + 三舱 + 备用车上线（25 台）",
+                              dict(level="mid", road_speed=v, cap=3, spare_active=True))
+
     tasks = [(k, dict(v[1], seed=s)) for k, v in scen.items() for s in seeds]
     sweep_tasks = []
     if not a.no_sweep:
+        for v in COMBO_SPEEDS:
+            for n in range(1, SWEEP_MAX + 1):
+                pd = dict(level="custom", demand=C.SITE_LEVELS["mid"]["demand"], spare_active=True, cap=3,
+                          road_speed=v, fleet_ne=n, fleet_nw=n, fleet_sw=n, fleet_se=n)
+                sweep_tasks += [(f"csweep_{v}_{n}", dict(pd, seed=s)) for s in seeds]
+        mid_fleet = {f"fleet_{g.lower()}": n for g, n in C.SITE_LEVELS["mid"]["fleet"].items()}
+        for dem in DEMAND_GRID:
+            sweep_tasks += [(f"dsearch_{dem}", dict(level="custom", demand=float(dem), seed=s, **mid_fleet))
+                            for s in seeds]
         for lv, info in C.SITE_LEVELS.items():
             for n in range(1, SWEEP_MAX + 1):
                 pd = dict(level="custom", demand=info["demand"], spare_active=True,
                           fleet_ne=n, fleet_nw=n, fleet_sw=n, fleet_se=n)
                 sweep_tasks += [(f"sweep_{lv}_{n}", dict(pd, seed=s)) for s in seeds]
     progress = [0, len(tasks) + len(sweep_tasks) + (0 if a.no_sweep else 3 * len(seeds))]
+    scen_keys = list(scen)
     res = _pool(tasks + sweep_tasks, a.workers, progress)
 
     out = dict(
@@ -220,7 +242,7 @@ def main():
                   assumptions=assumptions(),
                   levels={lv: dict(name=i["name"], demand=i["demand"], fleet=i["fleet"])
                           for lv, i in C.SITE_LEVELS.items()}),
-        scenarios={k: aggregate(res[k], scen[k][0]) for k in scen},
+        scenarios={k: aggregate(res[k], scen[k][0]) for k in scen_keys},
     )
 
     if not a.no_sweep:
@@ -255,6 +277,44 @@ def main():
         fres = _pool(ftasks, a.workers, progress)
         for lv in C.SITE_LEVELS:
             out["scenarios"][f"fitted_{lv}"] = aggregate(fres[f"fitted_{lv}"], scen[f"fitted_{lv}"][0])
+
+        # 组合方案：各门刚好够用的车数（备用车上线，所以车数 = 运营车数）
+        combos = {}
+        for v in COMBO_SPEEDS:
+            need = {}
+            for g in C.SITE_GATES:
+                rows = [(n, aggregate(res[f"csweep_{v}_{n}"], "", by_building=False)["gates"][g])
+                        for n in range(1, SWEEP_MAX + 1)]
+                ok = [(n, b) for n, b in rows if b["adequate"]]
+                n, b = ok[0] if ok else (None, None)
+                need[g] = dict(fleet=n, total_mean=b and b["total_mean"], total_p90=b and b["total_p90"],
+                               queue_p90=b and b["queue_p90"], teammate=C.SITE_LEVELS["mid"]["fleet"][g])
+            combos[str(v)] = dict(
+                label=f"道路 {v} m/s + 三舱 + 备用车上线", road_speed=v, cap=3, spare_active=True,
+                need=need, need_total=sum(x["fleet"] for x in need.values()) if all(
+                    x["fleet"] for x in need.values()) else None,
+                at_25=f"combo_{v}")
+        # 25 台（运营 21）在基准参数下能稳定接住多少需求
+        search = []
+        for dem in DEMAND_GRID:
+            agg = aggregate(res[f"dsearch_{dem}"], "", by_building=False)
+            o = agg["overall"]
+            search.append(dict(
+                demand=dem, total_mean=o["total_mean"], total_p90=o["total_p90"], queue_p90=o["queue_p90"],
+                queue_peak_mean=o["queue_peak_mean"], queue_at_peak_end=o["queue_at_peak_end"], util=o["util"],
+                gates_adequate={g: agg["gates"][g]["adequate"] for g in C.SITE_GATES},
+                all_adequate=all(agg["gates"][g]["adequate"] for g in C.SITE_GATES)))
+        stable = [x["demand"] for x in search if x["all_adequate"]]
+        out["whatif"] = dict(
+            note="道路限速 1.0 / 1.2 / 1.5 m/s 超出汇报稿的 0.8 m/s，是「假如放宽限速」的情景，不是既定设计；"
+                 "单元内 0.5 m/s、门区 0.3 m/s 不变。",
+            speeds=[dict(road_speed=v, key="base_mid" if v == WHATIF_SPEEDS[0] else f"speed_{v}")
+                    for v in WHATIF_SPEEDS],
+            combos=combos,
+            capacity_search=dict(
+                fleet=C.SITE_LEVELS["mid"]["fleet"], operating=sum(C.SITE_LEVELS["mid"]["fleet"].values()) - 4,
+                rows=search, stable_demand=max(stable) if stable else None,
+                first_overload=min((x["demand"] for x in search if not x["all_adequate"]), default=None)))
 
     out["meta"]["elapsed_s"] = round(time.time() - t0, 1)
     path = Path(a.out)
