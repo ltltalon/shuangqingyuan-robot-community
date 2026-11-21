@@ -3,13 +3,15 @@
 1) 真实小区门站制沙盘：`/`、`/ws`（world 首包 + 状态流 + 控制 + 参数切换）、`/lastmile/results`、
    CAD 地图的字段与约束（轮廓、单元、户数份额、不接单的楼、连通）、订单落点与配对、
    车队测算（`sim.sizing` 与逐一扫描对照、`POST /site/size`）、使用手册 `/guide`、每门车数上限、
-   三维画面要用的东西（楼栋按层数分的段 `segments`、`/static/scene3d.js`、`/static/models/…`、`/vendor/three/…`）
+   三维画面要用的东西（楼栋按层数分的段 `segments`、`/static/scene3d.js` 导出的工厂、`/static/models.json`、`/static/models/…`、
+   `/vendor/three/…`、页面里的 import map 和「平面 | 三维」切换）
 2) 旧版抽象沙盘：`/abstract`、`/ws/abstract`、分析、导出、实验端点
 
 运行（无需启动服务）：.venv/bin/python -X utf8 tests/ws_smoke.py
 TestClient 不启动后台推进线程，所以这里只验证协议与控制，不验证时钟推进。
 """
 import io
+import json
 import pathlib
 import sys
 import time
@@ -149,9 +151,23 @@ with TestClient(app) as client:
     r = client.get("/static/scene3d.js")
     assert r.status_code == 200 and "javascript" in r.headers["content-type"], r.headers
     assert r.headers["cache-control"] == "no-cache" and "export" in r.text       # 改了文件，刷新页面就要生效
+    assert "export function createScene3D(" in r.text                          # 页面调用的工厂函数
+    assert 'from "three"' in r.text and "three/addons/controls/OrbitControls.js" in r.text   # 经 import map 解析，不走 CDN
+    assert "http://" not in r.text and "https://" not in r.text
+    models = client.get("/static/models.json")                                  # 三维画面先问哪些模型在，缺文件时不发请求
+    assert models.status_code == 200 and models.headers["cache-control"] == "no-cache"
+    assert models.json() == {n: (web / "models" / n).is_file() for n in ("robot.glb", "station.glb")}, models.json()
     for name in ("robot.glb", "station.glb"):                                    # 可选模型：没有就是 404，页面用内置形状
         r = client.get(f"/static/models/{name}")
         assert r.status_code == (200 if (web / "models" / name).exists() else 404), (name, r.status_code)
+    # 页面：声明了 import map，第四步有「平面 | 三维」切换；three.js 只在切到三维时用 import() 加载，打开页面时不加载
+    page = client.get("/").text
+    assert '<script type="importmap">' in page and page.index('<script type="importmap">') < page.index("<script>")
+    imap = page.split('<script type="importmap">', 1)[1].split("</script>", 1)[0]
+    assert json.loads(imap) == {"imports": {"three": "/vendor/three/three.module.min.js", "three/addons/": "/vendor/three/addons/"}}
+    assert 'id="segMode"' in page and 'data-v="2d"' in page and 'data-v="3d"' in page and ">三维</button>" in page
+    assert 'import("/static/scene3d.js")' in page and 'type="module"' not in page and "/vendor/three/" not in page.replace(imap, "")
+    assert 'id="stage3d"' in page and 'id="segCam"' in page and 'id="chkGhost"' in page
     for missing in ("/static/models/no-such-model.glb", "/static/models/%2e%2e/index.html", "/static/index.html",
                     "/static/vendor/echarts.min.js", "/static/"):
         assert client.get(missing).status_code == 404, missing
@@ -166,7 +182,7 @@ with TestClient(app) as client:
     assert 'from"./three.core.min.js"' in client.get("/vendor/three/three.module.min.js").text
     assert 'const t="185"' in client.get("/vendor/three/three.core.min.js").text            # three.js r185（0.185.1）
     assert client.get("/vendor/three/LICENSE").status_code == 200
-    print("三维画面静态文件: scene3d.js 200 | models 缺文件 404 | three.js r185", len(three), "个文件")
+    print("三维画面: scene3d.js 导出 createScene3D | models.json + 缺文件 404 | 页面 import map + 平面/三维切换 | three.js r185", len(three), "个文件")
 
 # 仿真核心：整晚跑完、订单全部送达、时间分段自洽（不依赖 Web）
 from sim import config as C

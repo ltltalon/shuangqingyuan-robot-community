@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>双清苑配送机器人沙盘 · 需要多少台</title>
+<!-- 三维画面用的 three.js（随仓库提交，离线可用）。只有切到「三维」时才会真正加载 -->
+<script type="importmap">
+{"imports": {"three": "/vendor/three/three.module.min.js", "three/addons/": "/vendor/three/addons/"}}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23d97757'/%3E%3Cpath d='M6 16.5h4.5a2.5 2.5 0 0 0 2.5-2.5v-4a2.5 2.5 0 0 1 2.5-2.5H18' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='6' cy='16.5' r='1.9' fill='%23fff'/%3E%3Ccircle cx='18' cy='7.5' r='1.9' fill='%23fff'/%3E%3C/svg%3E">
 <style>
   @font-face { font-family: "Poppins"; src: url("/vendor/fonts/poppins-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -194,7 +198,15 @@
   .note.bad { background: var(--danger-soft); color: var(--danger); }
   .livegrid { display: grid; grid-template-columns: minmax(0, 1fr) 288px; }
   #stage { position: relative; height: clamp(520px, 84vh, 800px); background: #f3f1ea; overflow: hidden; }
-  #cv { position: absolute; inset: 0; }
+  #cv, #stage3d { position: absolute; inset: 0; }
+  #stage3d { background: #f3f1ec; }
+  /* 平面 / 三维：只在一种画面里出现的东西 */
+  #step4:not(.is3d) .only3d, #step4.is3d .only2d { display: none !important; }
+  .viewbar { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 8px 16px; border-bottom: 1px solid var(--line);
+             background: var(--surface-2); }
+  .viewbar .lbl { font-size: 12.5px; color: var(--muted); }
+  .viewbar .seg { background: var(--surface); }
+  .seg.act button.on { background: var(--ink); color: var(--bg); }
   #hint { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); color: var(--muted); pointer-events: none; }
   .tooltip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 9px;
              padding: 8px 11px; font-size: 12px; line-height: 1.55; box-shadow: 0 6px 18px rgba(20,20,19,.18);
@@ -367,40 +379,58 @@
           <div class="stat" id="statWait"><b id="nWait">—</b><span>正在排队等车</span></div>
         </div>
         <div class="ctl">
+          <div class="seg small" id="segMode" title="平面图和三维模型看的是同一个演示">
+            <button type="button" data-v="2d" class="on">平面</button><button type="button" data-v="3d">三维</button></div>
           <button class="btn dark" id="btnPause" type="button">暂停</button>
           <button class="btn" id="btnReset" type="button">重新开始</button>
           <span class="lbl">播放速度</span><div class="seg small" id="segSpeed"></div>
         </div>
       </div>
+      <div class="viewbar only3d" id="viewbar">
+        <span class="lbl">视角</span>
+        <div class="seg small act" id="segCam">
+          <button type="button" data-v="top" title="从正上方往下看，上方是北">俯视</button><button type="button" data-v="oblique" class="on" title="从东南方向斜着看整个小区">斜视</button><button type="button" data-v="reset" title="回到打开三维画面时的样子">复位</button></div>
+        <label class="toggle"><input type="checkbox" id="chkGhost">楼体半透明（看清楼后面的路和机器人）</label>
+      </div>
+      <div class="note bad" id="note3d" hidden></div>
       <div class="note bad" id="noteConn" hidden>和沙盘服务的连接断开了，正在自动重连。画面先停住，连上以后继续。</div>
       <div class="note" id="noteDone" hidden>今晚的外卖已经全部送完。<button type="button" class="btn dark" id="btnAgain">重新开始</button></div>
       <div class="note" id="noteDiff" hidden>画面里的机器人数量和第二步的结果不一样（可能在别的窗口改过）。<button type="button" class="btn dark" id="btnSync">按第二步的结果重新开始</button></div>
       <div class="livegrid">
         <div id="stage">
           <canvas id="cv"></canvas>
+          <div id="stage3d" hidden></div>
           <div id="hint">正在连接沙盘服务…</div>
           <div class="tooltip" id="tip"></div>
         </div>
         <aside class="side">
           <div>
-            <h3>圆点是机器人，颜色表示它在做什么</h3>
+            <h3 class="only2d">圆点是机器人，颜色表示它在做什么</h3>
+            <h3 class="only3d">机器人的颜色表示它在做什么</h3>
             <ul class="key" id="keyRobots"></ul>
+            <p class="key only3d" style="margin-top:6px"><small>机器人放大约 5 倍显示（真实只有半米见方），脚下的圆圈和车身同一个颜色。</small></p>
           </div>
           <div>
-            <h3>楼的颜色表示归哪个门送</h3>
+            <h3 class="only2d">楼的颜色表示归哪个门送</h3>
+            <h3 class="only3d">楼顶边沿的颜色表示归哪个门送</h3>
             <ul class="key" id="keyGates"></ul>
           </div>
           <div>
             <h3>其他记号</h3>
             <ul class="key">
-              <li><span class="sw"><i class="d" style="background:#141413;width:16px;height:16px;border:0"></i></span><span>黑圆圈 ①–④：四个人行门。旁边的黑色标签是门名，有外卖排队等车时会写「排队几单」，超过 4 单变红</span></li>
-              <li><span class="sw"><i class="b" style="background:#fff;border-color:#8a877d;height:13px"></i></span><span>门旁的小方框：门站，机器人在这里装外卖、等待</span></li>
-              <li><span class="sw"><i class="d" style="background:#d97757;width:15px;height:15px;border:0"></i></span><span>楼上的橙色圆圈数字：这栋楼还有几单没送到</span></li>
+              <li class="only2d"><span class="sw"><i class="d" style="background:#141413;width:16px;height:16px;border:0"></i></span><span>黑圆圈 ①–④：四个人行门。旁边的黑色标签是门名，有外卖排队等车时会写「排队几单」，超过 4 单变红</span></li>
+              <li class="only3d"><span class="sw"><i class="d" style="background:#141413;width:16px;height:16px;border:0"></i></span><span>门上方的黑色牌子 ①–④：四个人行门和门名，有外卖排队等车时会写「排队几单」，超过 4 单变红</span></li>
+              <li class="only2d"><span class="sw"><i class="b" style="background:#fff;border-color:#8a877d;height:13px"></i></span><span>门旁的小方框：门站，机器人在这里装外卖、等待</span></li>
+              <li class="only3d"><span class="sw"><i class="b" style="background:#f4f1ea;border-color:#8a877d;height:13px"></i></span><span>门旁的小亭子和白线车位：门站，机器人在这里装外卖、等待</span></li>
+              <li><span class="sw"><i class="d" style="background:#d97757;width:15px;height:15px;border:0"></i></span><span class="only2d">楼上的橙色圆圈数字：这栋楼还有几单没送到</span><span class="only3d">楼顶上方的橙色圆圈数字：这栋楼还有几单没送到</span></li>
               <li><span class="sw"><i style="width:18px;border-top:2px dashed #6a9bcc"></i></span><span>虚线：机器人接下来要走的路</span></li>
+              <li class="only3d"><span class="sw"><i class="b" style="background:linear-gradient(#a4553d 0 70%,#c8beb1 70%)"></i></span><span>住宅楼高 = 层数 × 2.9 米；高低不同的楼按单元分段拉高</span></li>
+              <li class="only3d"><span class="sw"><i class="b" style="background:#e8e4db"></i></span><span>浅色体块：不接外卖的楼和配套建筑。商业楼、配电房图上没有层数，高度是示意</span></li>
             </ul>
             <label class="toggle" style="margin-top:10px"><input type="checkbox" id="chkPath" checked>显示机器人要走的路</label>
           </div>
-          <div class="key"><small>鼠标停在机器人、门或楼上，可以看详情。</small></div>
+          <div class="key only2d"><small>鼠标停在机器人、门或楼上，可以看详情。</small></div>
+          <div class="key only3d"><small>左键拖动：转动视角；右键拖动：平移；滚轮：拉近拉远。鼠标停在机器人、门或楼上，可以看详情。</small></div>
         </aside>
       </div>
       <div class="timeline">
@@ -462,7 +492,8 @@ const SEGS = [
 ];
 const S = { ws: null, world: null, snap: null, robotPos: [], view: null, hover: null,
             cap: 2, result: null, resultKey: null, computing: false, wantLive: null,
-            formInit: false, autoDone: false, charts: [], lastMatch: 0, fresh: true };
+            formInit: false, autoDone: false, charts: [], lastMatch: 0, fresh: true,
+            mode: "2d", scene3d: null, loading3d: false };
 
 const min1 = v => v == null ? "—" : (v / 60).toFixed(1);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -737,37 +768,101 @@ function hitTest(mx, my) {
   for (const b of S.world.buildings) if (inPoly(wx, wy, b.poly)) return { b };
   return null;
 }
+/* 悬停提示的文字：平面图和三维画面共用。h 是 hitTest（平面）或三维画面 pick() 的结果，结构相同 */
+function tipHtml(h) {
+  if (h.r) {
+    const g = S.world.gates[h.r[4]];
+    return `<div class="tt-h">${h.r[0]} 号机器人 · ${STATE[h.r[3]].name}</div>
+            <div class="tt-b">属于${g.name}的门站 · 车上有 ${h.r[5]} 单</div>`;
+  }
+  if (h.g) {
+    const gs = S.snap.gates[h.gi];
+    return `<div class="tt-h">${CIRCLED[h.g.no] || h.g.no} ${h.g.name} · 负责 ${ranges(h.g.buildings)} 号楼</div>
+            <div class="tt-b">这一片 ${h.g.households} 户，全小区 ${(h.g.share * 100).toFixed(0)}% 的外卖从这个门进<br>共 ${gs.fleet} 台机器人${gs.fleet > gs.operating ? `（${gs.operating} 台出车 + ${gs.fleet - gs.operating} 台备用）` : ""} · 排队等车 ${gs.queue} 单</div>`;
+  }
+  const st = S.snap.buildings[h.b.id] || [0, 0], g = S.world.gates.find(x => x.id === h.b.gate);
+  return h.b.orders
+    ? `<div class="tt-h">${h.b.name} · 归${g.name}送</div>
+       <div class="tt-b">最高 ${h.b.floors} 层 · ${h.b.units.length} 个单元 · ${h.b.households} 户<br>还没送到 ${st[0]} 单 · 已送到 ${st[1]} 单</div>`
+    : `<div class="tt-h">${h.b.name}</div><div class="tt-b">不是住宅，不接外卖</div>`;
+}
+const is3D = () => S.mode === "3d" && !!S.scene3d;
+function redrawHover() { if (is3D()) S.scene3d.setHover(S.hover); else renderMap(); }
 function showTip(ev) {
   const tip = $("tip");
   if (!S.world || !S.snap) return;
   const rect = stage.getBoundingClientRect(), mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
-  const h = hitTest(mx, my); S.hover = h;
-  if (!h) { tip.style.opacity = 0; renderMap(); return; }
-  let html = "";
-  if (h.r) {
-    const g = S.world.gates[h.r[4]];
-    html = `<div class="tt-h">${h.r[0]} 号机器人 · ${STATE[h.r[3]].name}</div>
-            <div class="tt-b">属于${g.name}的门站 · 车上有 ${h.r[5]} 单</div>`;
-  } else if (h.g) {
-    const gs = S.snap.gates[h.gi];
-    html = `<div class="tt-h">${CIRCLED[h.g.no] || h.g.no} ${h.g.name} · 负责 ${ranges(h.g.buildings)} 号楼</div>
-            <div class="tt-b">这一片 ${h.g.households} 户，全小区 ${(h.g.share * 100).toFixed(0)}% 的外卖从这个门进<br>共 ${gs.fleet} 台机器人${gs.fleet > gs.operating ? `（${gs.operating} 台出车 + ${gs.fleet - gs.operating} 台备用）` : ""} · 排队等车 ${gs.queue} 单</div>`;
-  } else {
-    const st = S.snap.buildings[h.b.id] || [0, 0], g = S.world.gates.find(x => x.id === h.b.gate);
-    html = h.b.orders
-      ? `<div class="tt-h">${h.b.name} · 归${g.name}送</div>
-         <div class="tt-b">最高 ${h.b.floors} 层 · ${h.b.units.length} 个单元 · ${h.b.households} 户<br>还没送到 ${st[0]} 单 · 已送到 ${st[1]} 单</div>`
-      : `<div class="tt-h">${h.b.name}</div><div class="tt-b">不是住宅，不接外卖</div>`;
-  }
-  tip.innerHTML = html; tip.style.opacity = 1;
+  // 三维画面里按着鼠标拖动（转视角、平移）时不弹提示
+  const h = is3D() ? (ev.buttons ? null : S.scene3d.pick(mx, my)) : hitTest(mx, my);
+  S.hover = h;
+  if (!h) { tip.style.opacity = 0; redrawHover(); return; }
+  tip.innerHTML = tipHtml(h); tip.style.opacity = 1;
   const tw = tip.offsetWidth, th = tip.offsetHeight;
   tip.style.left = Math.min(W - tw - 6, Math.max(6, mx + 14)) + "px";
   tip.style.top = Math.min(H - th - 6, Math.max(6, my + 14)) + "px";
-  renderMap();
+  redrawHover();
 }
 stage.addEventListener("mousemove", showTip);
-stage.addEventListener("mouseleave", () => { S.hover = null; $("tip").style.opacity = 0; renderMap(); });
-$("chkPath").addEventListener("change", renderMap);
+stage.addEventListener("mouseleave", () => { S.hover = null; $("tip").style.opacity = 0; redrawHover(); });
+$("chkPath").addEventListener("change", () => { if (S.scene3d) S.scene3d.setRoutes($("chkPath").checked); if (!is3D()) renderMap(); });
+
+/* ======================== 平面 / 三维 ======================== */
+/* 三维画面（web/scene3d.js + three.js）第一次切到「三维」时才加载；选过哪种画面记在浏览器里 */
+const VIEW_KEY = "sqy-view";
+function savedMode() { try { return localStorage.getItem(VIEW_KEY) === "3d" ? "3d" : "2d"; } catch (e) { return "2d"; } }
+function saveMode(m) { try { localStorage.setItem(VIEW_KEY, m); } catch (e) { /* 存不了就每次从平面图开始 */ } }
+function hasWebGL2() { try { return !!document.createElement("canvas").getContext("webgl2"); } catch (e) { return false; } }
+function setHint(text) { const h = $("hint"); h.textContent = text || ""; h.style.display = text ? "" : "none"; }
+function applyMode() {
+  const three = is3D();
+  $("step4").classList.toggle("is3d", S.mode === "3d");
+  document.querySelectorAll("#segMode button").forEach(b => b.classList.toggle("on", b.dataset.v === S.mode));
+  cv.hidden = three; $("stage3d").hidden = !three;
+  if (S.scene3d) S.scene3d.setVisible(three);
+  S.hover = null; $("tip").style.opacity = 0;
+  if (!three) renderMap();
+}
+function setMode(m) {
+  S.mode = m; saveMode(m); $("note3d").hidden = true;
+  applyMode();
+  if (m === "3d") ensure3D();
+}
+function fail3D(text, err) {
+  if (err) console.warn("三维画面没能载入：", err);
+  S.mode = "2d"; saveMode("2d"); applyMode(); setHint("");
+  $("note3d").textContent = text; $("note3d").hidden = false;
+}
+function setCamBtn(v) { document.querySelectorAll("#segCam button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); }
+function ensure3D() {
+  if (S.scene3d || S.loading3d || !S.world) return;      // 地图数据还没到：onWorld 里会再调一次
+  if (!hasWebGL2()) { fail3D("这台电脑的浏览器打不开三维画面（不支持 WebGL 2），先看平面图。"); return; }
+  S.loading3d = true;
+  setHint("正在载入三维画面…");
+  import("/static/scene3d.js")
+    .then(mod => {
+      S.scene3d = mod.createScene3D($("stage3d"), S.world, { STATE, GATE_COLOR, font: FONT, onUserMove: () => setCamBtn(null) });
+      S.scene3d.setRoutes($("chkPath").checked); S.scene3d.setGhost($("chkGhost").checked);
+      if (S.snap) S.scene3d.update(S.snap);
+      S.loading3d = false; applyMode();
+      return S.scene3d.ready;
+    })
+    .then(() => setHint(""))
+    .catch(err => {
+      S.loading3d = false;
+      if (S.scene3d) { try { S.scene3d.dispose(); } catch (e) { /* 已经坏了 */ } S.scene3d = null; }
+      fail3D("三维画面没能载入，先看平面图。可以刷新页面再试一次。", err);
+    });
+}
+$("segMode").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (b && b.dataset.v !== S.mode) setMode(b.dataset.v);
+});
+$("segCam").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b || !S.scene3d) return;
+  if (b.dataset.v === "reset") $("chkGhost").checked = false;
+  S.scene3d.setView(b.dataset.v);
+  setCamBtn(b.dataset.v === "reset" ? "oblique" : b.dataset.v);
+});
+$("chkGhost").addEventListener("change", () => { if (S.scene3d) S.scene3d.setGhost($("chkGhost").checked); });
 
 /* ======================== 第一步：条件 ======================== */
 const FIELDS = [      // [输入框, 叫法, 最小, 最大, 单位]
@@ -1048,12 +1143,14 @@ function onWorld(w) {
   const btns = Object.keys(names).filter(k => lv[k]).map(k => `<button type="button" data-v="${lv[k].demand}">${names[k]} ${trim(lv[k].demand)}</button>`);
   if (btns.length) { $("presets").innerHTML = "<span>队友测算过三种估计：</span>" + btns.join(""); syncPresets(); }
   const noOrder = w.buildings.filter(b => !b.orders).map(b => b.id);
+  // 平面图：楼按门着色；三维：红砖楼，楼顶边沿用门的颜色
   $("keyGates").innerHTML = w.gates.map(g =>
-    `<li><span class="sw"><i class="b" style="background:${GATE_TINT[g.id]}"></i></span><span>${CIRCLED[g.no] || g.no} ${esc(g.name)} <small>${ranges(g.buildings.filter(b => !noOrder.includes(b)))} 号楼</small></span></li>`).join("") +
-    `<li><span class="sw"><i class="b" style="background:${NO_ORDER_FILL}"></i></span><span>灰色 <small>不接外卖的楼${noOrder.length ? `（${noOrder.join("、")} 号楼）` : ""}和配套建筑</small></span></li>`;
-  $("hint").style.display = "none";
+    `<li><span class="sw"><i class="b only2d" style="background:${GATE_TINT[g.id]}"></i><i class="b only3d" style="background:linear-gradient(${GATE_COLOR[g.id]} 0 38%,#a4553d 38%)"></i></span><span>${CIRCLED[g.no] || g.no} ${esc(g.name)} <small>${ranges(g.buildings.filter(b => !noOrder.includes(b)))} 号楼</small></span></li>`).join("") +
+    `<li class="only2d"><span class="sw"><i class="b" style="background:${NO_ORDER_FILL}"></i></span><span>灰色 <small>不接外卖的楼${noOrder.length ? `（${noOrder.join("、")} 号楼）` : ""}和配套建筑</small></span></li>`;
+  if (!S.loading3d) setHint("");
   fitView(); renderMap(); renderAssumptions();
   if (S.result) renderResult();          // 结果先到、地图后到时，补上「负责几号楼」
+  if (S.mode === "3d") ensure3D();       // 上次看的是三维：地图数据到了就建三维画面
 }
 $("segSpeed").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (b) send({ type: "set_speed", value: +b.dataset.v });
@@ -1069,7 +1166,8 @@ function onState(snap) {
     if (S.wantLive && !sameAsLive(S.wantLive)) send({ type: "set_params", params: S.wantLive });
   }
   updateLive(snap);
-  if (!S.raf) S.raf = requestAnimationFrame(() => { S.raf = 0; renderMap(); });
+  if (S.scene3d) S.scene3d.update(snap);
+  if (!is3D() && !S.raf) S.raf = requestAnimationFrame(() => { S.raf = 0; renderMap(); });
 }
 function setConn(state) {
   const c = $("chipConn");
@@ -1125,6 +1223,7 @@ $("lnkData").addEventListener("click", async ev => {
 function autoCompute() { if (!S.autoDone) { S.autoDone = true; compute(true); } }
 setCap(2); syncPresets();
 resizeMap();
+S.mode = savedMode(); applyMode();       // 上次选的画面（三维要等地图数据到了再加载）
 connect();
 setTimeout(autoCompute, 1500);
 </script>

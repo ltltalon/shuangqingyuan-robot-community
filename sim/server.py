@@ -3,7 +3,8 @@
 两套沙盘共用一个服务：
 - `/` + `/ws`：真实小区（双清苑）门站制沙盘（sim/station.py），默认页面。
   `/guide` 使用手册（docs/GUIDE.md 排成网页），`/guide.md` 是原文。
-  `/static/scene3d.js` 三维画面的脚本（web/scene3d.js），`/static/models/…` 可选的三维模型（web/models/）。
+  `/static/scene3d.js` 三维画面的脚本（web/scene3d.js），`/static/models/…` 可选的三维模型（web/models/），
+  `/static/models.json` 哪些可选模型在（三维画面先问它，缺文件时控制台不留 404）。
   `/lastmile/results` 返回批量耗时模拟结果（sim.lastmile 生成的 results.json）。
   `POST /site/size` 车队测算：给定需求和条件，返回四个门各要几台车（子进程运行 sim.sizing）。
 - `/abstract` + `/ws/abstract`：旧版抽象网格沙盘（待命策略对照实验）。
@@ -188,8 +189,17 @@ async def guide_md():
 
 @app.get("/static/scene3d.js")
 async def scene3d_js():
-    """三维画面的脚本。/static/ 下只开放它和 /static/models/，不是整个 web/ 目录。"""
+    """三维画面的脚本。/static/ 下只开放它、/static/models.json 和 /static/models/，不是整个 web/ 目录。"""
     return FileResponse(WEB_SCENE3D, media_type="text/javascript", headers=NO_CACHE)
+
+
+MODEL_FILES = ("robot.glb", "station.glb")        # 三维画面认的可选模型（见 web/models/README.md）
+
+
+@app.get("/static/models.json")
+async def models_json():
+    """哪些可选模型在：三维画面先问这里，只去取存在的文件。直接试探会让浏览器控制台留下一条 404。"""
+    return JSONResponse({name: (MODELS_DIR / name).is_file() for name in MODEL_FILES}, headers=NO_CACHE)
 
 
 @app.get("/lastmile/results")

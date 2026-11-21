@@ -7,17 +7,17 @@
 ## 运行与验证（在仓库根目录）
 - macOS/Linux：首次运行 `python3 -m venv .venv`、`.venv/bin/pip install -r requirements.txt`；以下使用 `.venv/bin/python`。Windows 用 `py` 替换它，保留 `-X utf8` 避免中文乱码。
 - 启动：`.venv/bin/python -X utf8 -m sim.server` → http://127.0.0.1:8000；需要持续预览时后台运行。端口冲突先用 `lsof -nP -iTCP:8000 -sTCP:LISTEN` 确认进程，不要盲杀；可改用 `.venv/bin/python -X utf8 -c "from sim.server import main; main(8002)"`。
-- 回归：`.venv/bin/python -X utf8 tests/ws_smoke.py`。这是普通脚本，不是 pytest；无需启动服务，覆盖两套沙盘的 WS 协议与控制（`/ws`、`/ws/abstract`）、门站仿真的分段自洽、CAD 地图的约束（轮廓、单元、户数份额、不接单的楼、连通）、订单落点与配对、车队测算（`sim.sizing` 与逐一扫描对照、`POST /site/size`，约 20 秒）、`/guide`、三维画面要用的东西（楼栋分段 `segments`、`/static/scene3d.js`、`/static/models/…`、`/vendor/three/…`），以及 `/analysis`、`/report.html`、`/export`、实验状态端点，但不实际跑批量实验。脚本没有 `__main__` 保护，里面直接调 `size_fleet` 时必须 `workers=1`。它不执行页面里的 JS：改了 `web/index.html` 要用真实浏览器看一遍（见「工作流」）。
+- 回归：`.venv/bin/python -X utf8 tests/ws_smoke.py`。这是普通脚本，不是 pytest；无需启动服务，覆盖两套沙盘的 WS 协议与控制（`/ws`、`/ws/abstract`）、门站仿真的分段自洽、CAD 地图的约束（轮廓、单元、户数份额、不接单的楼、连通）、订单落点与配对、车队测算（`sim.sizing` 与逐一扫描对照、`POST /site/size`，约 20 秒）、`/guide`、三维画面要用的东西（楼栋分段 `segments`、`/static/scene3d.js` 导出 `createScene3D`、`/static/models.json`、`/static/models/…`、`/vendor/three/…`，页面里的 import map 和「平面 | 三维」切换），以及 `/analysis`、`/report.html`、`/export`、实验状态端点，但不实际跑批量实验。脚本没有 `__main__` 保护，里面直接调 `size_fleet` 时必须 `workers=1`。它不执行页面里的 JS：改了 `web/index.html` 要用真实浏览器看一遍（见「工作流」）。
 - 无头仿真：`.venv/bin/python -X utf8 -m sim.station`（真实小区，三档各跑一晚）；`.venv/bin/python -X utf8 -m sim.sim`（抽象沙盘，跑到第 2 天 19:30 并检查 KPI/导出）。
 - 耗时模拟：`.venv/bin/python -X utf8 -m sim.lastmile`（约两分半钟；`--workers 1` 串行、`--no-sweep` 跳过车队扫描、`--no-scan` 跳过需求—车数扫描、`--scan-demands 50,75,…` 改扫描网格，`--out 路径/results.json` 改输出位置）→ `机器人设计/期中后深化/沙盘/results.json`；再 `.venv/bin/python -X utf8 -m sim.lastmile_report` 写《耗时模拟结论.md》和图 2–7b（PNG + 同名 SVG；需要 matplotlib；`--no-figs` 只写结论，`--no-svg` 只出 PNG）。图 1、图 1b 是真实页面截图，需另行用 headless Chrome 截。
 - 车队测算：`.venv/bin/python -X utf8 -m sim.sizing --demand 150`（其它条件 `--set cap=3 --set road_speed=0.8`，`--json` 输出完整结果，`--seeds 5` 改种子数）。默认 10 个种子，需求 50–300 单/h 约 1–2.5 秒。
 - 配对实验：`.venv/bin/python -X utf8 -m sim.experiment --policies off,gate --seeds 1,2,3`；`--workers 1` 可串行排查。输出 `data/experiment_results.json`（已 gitignore）；服务端以当前 Python 解释器的子进程调用此 CLI。保留 `__main__` 保护以支持 Windows ProcessPool。
-- 无 lint/typecheck/CI 或前端构建链。内联 JS 语法检查（`web/abstract.html`、`web/guide.html` 同理）：`node -e 'const fs=require("fs"),cp=require("child_process"); const s=fs.readFileSync("web/index.html","utf8"); for(const m of s.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)){if(m[1].trim())cp.execFileSync(process.execPath,["--check"],{input:m[1],stdio:["pipe","inherit","inherit"]});}'`（macOS/Linux）；PowerShell 提取脚本时必须 UTF-8 读取，避免 GBK 导致假语法错误。
+- 无 lint/typecheck/CI 或前端构建链。内联 JS 语法检查（`web/abstract.html`、`web/guide.html` 同理；跳过 `type="importmap"`，那是 JSON）：`node -e 'const fs=require("fs"),cp=require("child_process"); const s=fs.readFileSync("web/index.html","utf8"); for(const m of s.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(/importmap/.test(m[1]))continue; if(m[2].trim())cp.execFileSync(process.execPath,["--check"],{input:m[2],stdio:["pipe","inherit","inherit"]});}'`（macOS/Linux）；PowerShell 提取脚本时必须 UTF-8 读取，避免 GBK 导致假语法错误。三维画面的 ES 模块：`node --input-type=module --check < web/scene3d.js`（PowerShell：`Get-Content web/scene3d.js -Raw -Encoding UTF8 | node --input-type=module --check`）。**不要用 `node --check web/scene3d.js`**：Node 22 对带 `import`/`export` 的 `.js` 文件会静默通过，语法错了也不报。
 
 ## 架构
 - 仿真核心不依赖 Web；`sim/server.py` 用 `_lock` 协调线程与请求。全局 `_site`（门站制 `StationSim`）服务 `/` + `/ws`；全局 `_state`（抽象主仿真 + 同参数/种子的对照 twin）服务 `/abstract` + `/ws/abstract`，且只在该页面有连接时推进。`reset`/`set_params` 重建仿真并解除暂停；抽象沙盘相同策略不建 twin。
 - **必须通过 `sim.server.main()` 启动**：后台推进线程不在 FastAPI lifespan 中；直接 `uvicorn sim.server:app` 或 TestClient 只提供接口，不推进时钟。页面刷新不重置仿真：`/` 打开时用服务端正在演示的条件填表单并自动测算一次，只有测算出的 `live_params` 与正在演示的参数不同才发 `set_params`。
-- 静态文件只开三处，不是整个 `web/`：`/vendor`（`web/vendor/`）、`/static/scene3d.js`（`web/scene3d.js`，三维画面的 ES 模块）、`/static/models/…`（`web/models/`，可选的 `robot.glb` / `station.glb`，要求见该目录 README；没有就返回 404，页面用内置的简化形状）。后两处带 `Cache-Control: no-cache`，改了文件刷新页面就生效；`sim/server.py` 给 `.js` 固定了 JavaScript 的 MIME 类型（浏览器不执行类型不对的模块）。world 首包（`SiteMap.static()`）里给三维画面的数据：`buildings[].segments`（厘米精度）、`backdrop.redline / control`，其余沿用二维画面已有的字段。
+- 静态文件只开四处，不是整个 `web/`：`/vendor`（`web/vendor/`）、`/static/scene3d.js`（`web/scene3d.js`，三维画面的 ES 模块）、`/static/models/…`（`web/models/`，可选的 `robot.glb` / `station.glb`，要求见该目录 README；没有就返回 404，页面用内置的简化形状）、`/static/models.json`（这两个文件在不在，三维画面先问它）。后三处带 `Cache-Control: no-cache`，改了文件刷新页面就生效；`sim/server.py` 给 `.js` 固定了 JavaScript 的 MIME 类型（浏览器不执行类型不对的模块）。world 首包（`SiteMap.static()`）里给三维画面的数据：`buildings[].segments`（厘米精度）、`backdrop.redline / control`，其余沿用二维画面已有的字段。
 - `_site` 是全局唯一的一份演示，所有打开 `/` 的窗口共用。页面发现演示参数与自己的测算结果不一致时只提示，由人点按钮对齐；不要改成自动抢回（两个窗口会互相重置）。
 
 ### 真实小区 · 门站制
@@ -36,11 +36,22 @@
 - `/ws` 的 `set_params` 把每门车数夹在 1–`config.SITE_FLEET_MAX`（61 = `sizing.SIZE_MAX` 60 台出车 + 1 台备用），保证测算出的车队能原样演示；改 `SIZE_MAX` 要同步改它（`ws_smoke` 有断言）。
 
 ### 页面 `web/index.html`（四步单页）
-- 从上往下：开头一句话 +「它模拟什么」四格 → 第一步设定条件（外卖量 / 每台几单 / 速度，折叠的「更多假设」）→ 第二步结果（共需几台 + 四个门 + 一张小表）→ 第三步为什么（一句总结 + 四点 + 每门一张「少一台会怎样」小图）→ 第四步演示（地图、图例、时间轴）→ 页脚（假设、使用手册 `/guide`、`/lastmile/results` 下载、`/abstract`）。这个结构是用户批准的：不要加回实时 KPI 栏、车队状态条、各门指标卡、大表格或标签页。
+- 从上往下：开头一句话 +「它模拟什么」四格 → 第一步设定条件（外卖量 / 每台几单 / 速度，折叠的「更多假设」）→ 第二步结果（共需几台 + 四个门 + 一张小表）→ 第三步为什么（一句总结 + 四点 + 每门一张「少一台会怎样」小图）→ 第四步演示（地图、图例、时间轴；顶栏「平面 | 三维」切换，三维时多一行视角按钮，见下一节）→ 页脚（假设、使用手册 `/guide`、`/lastmile/results` 下载、`/abstract`）。这个结构是用户批准的：不要加回实时 KPI 栏、车队状态条、各门指标卡、大表格或标签页。
 - 第二、三步的数全部来自一次 `POST /site/size` 的返回（`renderResult` / `renderWhy`），页面不自己算指标；一个速度输入同时写 `road_speed` 和 `path_speed`。算完用返回的 `live_params` 让演示换成同一支车队。队友三档（world 首包的 `levels`）只借用外卖量做三个快捷按钮，不用它的车队。
 - 状态都要有着落：计算中、条件改了没重算（结果变灰并提示，不把旧数当现数）、输入越界（页面先拦，不发请求）、400 / 503 / 504 / 连不上、`hit_limit`（红底说明超出范围）、WS 断开、一晚送完、演示与结果不一致。
 - **文字规则（用户定，严格）**：读者是第一次接触这个项目的人。页面上不出现 P50 / P90 / 周转 / 运力 / 样本 / 积压峰值 / 接单位 / 种子 / 档位，改说它的意思（「九成订单在 X 分钟内送到」「一趟来回」「排队等车的外卖」）；不用 初期 / 试点 / 首期 / 试走；不加英文副标题。每个数都要有新手看得懂的名字，要一段话才能解释的数不放页面。页面源码的注释里也别写这些词（接口字段名如 `queue_p90` 除外），方便 grep 自查。
 - `/guide` 由 `web/guide.html` 在浏览器里把 `docs/GUIDE.md`（`/guide.md`）排成网页，自带一个只认手册现有写法的小解析器（标题、段落、列表、表格、引用、代码块、加粗、行内代码、链接）；手册里用别的 Markdown 写法前先看它认不认。
+
+### 三维画面 `web/scene3d.js`
+- 第四步顶栏「平面 | 三维」切换，选择记在 `localStorage` 的 `sqy-view`（读写包 try/catch）。第一次切到三维才 `import("/static/scene3d.js")`，three.js 由 `<head>` 里的 import map 解析；平面图下一个 three.js 文件都不请求。没有 WebGL 2、或模块载入失败：`#note3d` 给一句白话说明，留在平面图。三维时多一行 `.viewbar`（俯视 / 斜视 / 复位、楼体半透明），都在文档流里，不浮在地图上。
+- 页面和三维画面只通过工厂返回的对象打交道：`createScene3D(container, world, { STATE, GATE_COLOR, font, onUserMove })` → `update(snap)`、`setVisible(bool)`、`resize()`、`setRoutes(bool)`、`setGhost(bool)`、`setView("top" | "oblique" | "reset")`、`pick(x, y)`、`setHover(h)`、`dispose()`、`ready`（第一帧画完）。`pick` 返回和平面图 `hitTest` 同样的 `{ r }` / `{ g, gi }` / `{ b }`，悬停提示的文字只在 `tipHtml()` 一处。`_debug` 只给自动化检查用（镜头、控制器、状态计数、屏幕坐标）。两种画面共用 `#stage`、控制、三个数、时间轴、图例和 `#chkPath`；切回平面不销毁三维，只停画。
+- 坐标：地图米制，x 朝东、y 朝南；三维里是 (x, 高度, y)，北是 −z。住宅楼高 = `floors × 2.9`，按 `segments` 分段拉高，段与段的公共墙只做高出相邻段的部分；红砖贴图和窗都在代码里画（一张贴图 = 一层楼高），uv 按墙长和高度给，不拉伸。14、24 号楼和配套建筑是浅色体块；配套建筑没有层数，高度是示意（商业 12.6 m，其余 7.2 m），有路穿过的体块首层让出通道（东北门）。
+- 要和平面图一起改的：状态颜色 `STATE`、门的颜色 `GATE_COLOR`（页面传进去）；门站排车顺序 LOADING → IDLE → SPARE、列数 `max(3, ceil(√车数))`（`layoutTargets` 对应 `layoutRobots`）；楼内的机器人停在单元门外、同一个门的并排；`tipHtml`。快照里 robots 的字段改了，`layoutTargets` 要同步改。
+- 机器人放大约 5 倍；脚下状态色圆环拉远时放大，保证至少约 16 像素。车上几单、楼上未送达、门牌是固定像素大小的 Sprite。两帧快照之间沿路网插值（中间经过的节点取上一帧的 path），时长按实测的快照间隔，不越过目标。
+- 绘制按需：只有三维可见、页面在前台、第四步在视口里（IntersectionObserver）时才跑 rAF，而且只在镜头在动、插值没走完、快照变了时重画；像素比上限 2。阴影 `renderer.shadowMap.autoUpdate = false`，静态场景变了（门站亭子挪位、半透明开关、模型载入）才设 `needsUpdate`；机器人不投影。PCFSoftShadowMap 在 r185 已废弃（会出警告），用 PCFShadowMap + `shadow.radius`。
+- 地面各层靠真实高差分开（常量 `LV`，相邻层至少约 5 cm，镜头近裁剪面 3 m），**不要用 `polygonOffsetFactor`**：远看时它按斜率折成半米以上的深度，曾把整片草地盖在铺地下面。只在贴在面上的窗、门、地面文字上用少量 `polygonOffsetUnits`。
+- 镜头：OrbitControls，距离 60–900 m，镜头仰角 8°–85°，观察点每帧夹在用地范围内（y = 0），平移贴地面（`screenSpacePanning = false`）。滚轮只在三维画布上缩放，不滚页面。
+- 可选模型：先 `GET /static/models.json`，文件在才用 GLTFLoader 取（直接试探会在控制台留一条 404），按内置形状的占地自动缩放；材质名带 `body` 的部分按状态着色。
 
 ### 抽象网格（旧）
 - `Simulation.tick`：订单到达/预测观测 → 移动/状态机 → FIFO 派单 → 策略 → 60s 指标采样。再平衡途中的机器人也可接单；改道不能瞬移。`advance()` 使用高峰（含爬坡）0.5s / 闲时 2.0s 步长。
@@ -70,7 +81,7 @@
 
 ## 工作流
 - 每批改动先验证（`ws_smoke` + 端点检查 + `node --check`），再作为新的本地 commit 提交；无 remote。
-- UI 改动后重启服务并打开实际监听地址给用户看（默认 http://127.0.0.1:8000）。真实小区页面改动后至少用真实浏览器过一遍：自动测算出结果、改条件重算、1440 和 900 宽都没有横向滚动条、控制台没有报错；页面上的台数要和 `sim.sizing` 同条件的输出一致。
+- UI 改动后重启服务并打开实际监听地址给用户看（默认 http://127.0.0.1:8000）。真实小区页面改动后至少用真实浏览器过一遍：自动测算出结果、改条件重算、1440 和 900 宽都没有横向滚动条、控制台没有报错；页面上的台数要和 `sim.sizing` 同条件的输出一致。改了 `web/scene3d.js` 还要切到三维看一遍（headless Chrome 不带 `--disable-gpu`）：默认斜视、俯视、门站近景、半透明，控制台没有错误和警告（three.js 的废弃警告也算）。
 - `docs/GUIDE.md` 是面向用户的中文手册，页面上的「使用手册」（`/guide`）打开的就是它：增删页面参数、指标口径或图表时同步更新它（用户明确要求"小白也能看懂"）。
 - `docs/PLAN.md` 是抽象沙盘的历史设计（旧区域策略、默认规模等），当前行为以代码为准；§8 的真实地图接入点已由 `world.load_site()` 实现，真实订单流仍未接入。
 - 只提交自己改的文件；仓库根目录和 `机器人设计/` 下有很多用户未跟踪的 pptx / pdf，不要 `git add`。
