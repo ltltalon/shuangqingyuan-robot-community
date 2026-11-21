@@ -2,7 +2,7 @@
 
 1) 真实小区门站制沙盘：`/`、`/ws`（world 首包 + 状态流 + 控制 + 参数切换）、`/lastmile/results`、
    CAD 地图的字段与约束（轮廓、单元、户数份额、不接单的楼、连通）、订单落点与配对、
-   车队测算（`sim.sizing` 与逐一扫描对照、`POST /site/size`）
+   车队测算（`sim.sizing` 与逐一扫描对照、`POST /site/size`）、使用手册 `/guide`、每门车数上限
 2) 旧版抽象沙盘：`/abstract`、`/ws/abstract`、分析、导出、实验端点
 
 运行（无需启动服务）：.venv/bin/python -X utf8 tests/ws_smoke.py
@@ -34,6 +34,12 @@ def wait_state(ws, pred, timeout=10):
 with TestClient(app) as client:
     r = client.get("/")
     assert r.status_code == 200 and "双清苑" in r.text
+    # 页面是「设条件 → 算台数 → 解释 → 演示」一页四步：入口按钮和它调用的接口都在
+    assert "计算所需机器人" in r.text and "/site/size" in r.text and 'id="stage"' in r.text
+    r = client.get("/guide")                              # 使用手册：网页壳 + 手册原文
+    assert r.status_code == 200 and "/guide.md" in r.text
+    r = client.get("/guide.md")
+    assert r.status_code == 200 and "双清苑" in r.text and r.headers["content-type"].startswith("text/markdown")
     with client.websocket_connect("/ws") as ws:
         first = ws.receive_json()
         assert first["kind"] == "world"
@@ -87,6 +93,12 @@ with TestClient(app) as client:
         assert len(s["robots"]) == 23 and s["state_counts"]["SPARE"] == 0 and s["params"]["cap"] == 3
         assert s["params"]["road_speed"] == 1.0 and s["params"]["path_speed"] == 0.6   # 两个速度各管各的
         print("set_params 生效: 高位 35 台 → 自定义", len(s["robots"]), "台，备用上线，3 单/趟")
+
+        # 测算出的车队要能原样演示：每门最多 60 台出车 + 1 台备用（以前页面只收 1–40 台）
+        ws.send_json({"type": "set_params", "params": {"demand": 800, "fleet_ne": 61, "fleet_nw": 46, "fleet_sw": 999, "fleet_se": 0}})
+        s = wait_state(ws, lambda s: s["params"]["demand"] == 800)
+        assert [g["fleet"] for g in s["gates"]] == [61, 46, 61, 1] and len(s["robots"]) == 169, [g["fleet"] for g in s["gates"]]
+        print("set_params: 每门车数夹到 1–61，测算上限内的车队都放得进演示")
 
         ws.send_json({"type": "set_params", "params": {"level": "mid"}})
         s = wait_state(ws, lambda s: s["params"]["level"] == "mid" and len(s["robots"]) == 25)
@@ -215,6 +227,8 @@ assert (p.level, p.demand, sum(p.fleet().values())) == ("mid", 200, 25)
 
 # ---------------- 车队测算 ----------------
 from sim import sizing
+
+assert C.SITE_FLEET_MAX == sizing.SIZE_MAX + 1          # 实时演示的每门车数上限 = 测算上限 + 1 台备用
 
 # 向下确认的规则：够用与否不单调时（5 台够、6 台不够、7 台又够），从哪一档起步都要回到 5
 def check_wanted(p90s):

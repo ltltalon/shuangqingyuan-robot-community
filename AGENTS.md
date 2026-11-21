@@ -1,22 +1,23 @@
 # AGENTS.md
 
 小区配送机器人调度沙盘。Python 仿真核心 + FastAPI/WebSocket + 单页 Canvas/ECharts 前端。一个服务里有两套沙盘：
-- **真实小区 · 门站制**（默认页 `/`，`sim/station.py`）：按双清苑 CAD 总图运行（真实轮廓、路网、单元门、层数、户数），输出最后一公里配送耗时。真实订单流仍是合成的（按户数分配）。
+- **真实小区 · 门站制**（默认页 `/`，`sim/station.py`）：按双清苑 CAD 总图运行（真实轮廓、路网、单元门、层数、户数）。页面的任务是「设几个条件 → 算出四个门站各要几台机器人 → 说明原因 → 演示」，不是盯着一堆实时指标看。真实订单流仍是合成的（按户数分配），外卖量由使用者自己填。
 - **抽象网格 · 待命策略对照**（`/abstract`，`sim/sim.py`）：原 Demo 的闭环 + 配对实验，保持可用，不再扩展。
 
 ## 运行与验证（在仓库根目录）
 - macOS/Linux：首次运行 `python3 -m venv .venv`、`.venv/bin/pip install -r requirements.txt`；以下使用 `.venv/bin/python`。Windows 用 `py` 替换它，保留 `-X utf8` 避免中文乱码。
 - 启动：`.venv/bin/python -X utf8 -m sim.server` → http://127.0.0.1:8000；需要持续预览时后台运行。端口冲突先用 `lsof -nP -iTCP:8000 -sTCP:LISTEN` 确认进程，不要盲杀；可改用 `.venv/bin/python -X utf8 -c "from sim.server import main; main(8002)"`。
-- 回归：`.venv/bin/python -X utf8 tests/ws_smoke.py`。这是普通脚本，不是 pytest；无需启动服务，覆盖两套沙盘的 WS 协议与控制（`/ws`、`/ws/abstract`）、门站仿真的分段自洽、CAD 地图的约束（轮廓、单元、户数份额、不接单的楼、连通）、订单落点与配对、车队测算（`sim.sizing` 与逐一扫描对照、`POST /site/size`，约 20 秒），以及 `/analysis`、`/report.html`、`/export`、实验状态端点，但不实际跑批量实验。脚本没有 `__main__` 保护，里面直接调 `size_fleet` 时必须 `workers=1`。
+- 回归：`.venv/bin/python -X utf8 tests/ws_smoke.py`。这是普通脚本，不是 pytest；无需启动服务，覆盖两套沙盘的 WS 协议与控制（`/ws`、`/ws/abstract`）、门站仿真的分段自洽、CAD 地图的约束（轮廓、单元、户数份额、不接单的楼、连通）、订单落点与配对、车队测算（`sim.sizing` 与逐一扫描对照、`POST /site/size`，约 20 秒）、`/guide`，以及 `/analysis`、`/report.html`、`/export`、实验状态端点，但不实际跑批量实验。脚本没有 `__main__` 保护，里面直接调 `size_fleet` 时必须 `workers=1`。它不执行页面里的 JS：改了 `web/index.html` 要用真实浏览器看一遍（见「工作流」）。
 - 无头仿真：`.venv/bin/python -X utf8 -m sim.station`（真实小区，三档各跑一晚）；`.venv/bin/python -X utf8 -m sim.sim`（抽象沙盘，跑到第 2 天 19:30 并检查 KPI/导出）。
-- 耗时模拟：`.venv/bin/python -X utf8 -m sim.lastmile`（约一分钟，`--workers 1` 串行、`--no-sweep` 跳过车队扫描，`--out 路径/results.json` 改输出位置）→ `机器人设计/期中后深化/沙盘/results.json`；再 `.venv/bin/python -X utf8 -m sim.lastmile_report` 写《耗时模拟结论.md》和图 2–6（需要 matplotlib；`--no-figs` 只写结论）。图 1、图 1b 是真实页面截图，需另行用 headless Chrome 截。
+- 耗时模拟：`.venv/bin/python -X utf8 -m sim.lastmile`（约两分半钟；`--workers 1` 串行、`--no-sweep` 跳过车队扫描、`--no-scan` 跳过需求—车数扫描、`--scan-demands 50,75,…` 改扫描网格，`--out 路径/results.json` 改输出位置）→ `机器人设计/期中后深化/沙盘/results.json`；再 `.venv/bin/python -X utf8 -m sim.lastmile_report` 写《耗时模拟结论.md》和图 2–7b（PNG + 同名 SVG；需要 matplotlib；`--no-figs` 只写结论，`--no-svg` 只出 PNG）。图 1、图 1b 是真实页面截图，需另行用 headless Chrome 截。
 - 车队测算：`.venv/bin/python -X utf8 -m sim.sizing --demand 150`（其它条件 `--set cap=3 --set road_speed=0.8`，`--json` 输出完整结果，`--seeds 5` 改种子数）。默认 10 个种子，需求 50–300 单/h 约 1–2.5 秒。
 - 配对实验：`.venv/bin/python -X utf8 -m sim.experiment --policies off,gate --seeds 1,2,3`；`--workers 1` 可串行排查。输出 `data/experiment_results.json`（已 gitignore）；服务端以当前 Python 解释器的子进程调用此 CLI。保留 `__main__` 保护以支持 Windows ProcessPool。
-- 无 lint/typecheck/CI 或前端构建链。内联 JS 语法检查（`web/abstract.html` 同理）：`node -e 'const fs=require("fs"),cp=require("child_process"); const s=fs.readFileSync("web/index.html","utf8"); for(const m of s.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)){if(m[1].trim())cp.execFileSync(process.execPath,["--check"],{input:m[1],stdio:["pipe","inherit","inherit"]});}'`（macOS/Linux）；PowerShell 提取脚本时必须 UTF-8 读取，避免 GBK 导致假语法错误。
+- 无 lint/typecheck/CI 或前端构建链。内联 JS 语法检查（`web/abstract.html`、`web/guide.html` 同理）：`node -e 'const fs=require("fs"),cp=require("child_process"); const s=fs.readFileSync("web/index.html","utf8"); for(const m of s.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)){if(m[1].trim())cp.execFileSync(process.execPath,["--check"],{input:m[1],stdio:["pipe","inherit","inherit"]});}'`（macOS/Linux）；PowerShell 提取脚本时必须 UTF-8 读取，避免 GBK 导致假语法错误。
 
 ## 架构
 - 仿真核心不依赖 Web；`sim/server.py` 用 `_lock` 协调线程与请求。全局 `_site`（门站制 `StationSim`）服务 `/` + `/ws`；全局 `_state`（抽象主仿真 + 同参数/种子的对照 twin）服务 `/abstract` + `/ws/abstract`，且只在该页面有连接时推进。`reset`/`set_params` 重建仿真并解除暂停；抽象沙盘相同策略不建 twin。
-- **必须通过 `sim.server.main()` 启动**：后台推进线程不在 FastAPI lifespan 中；直接 `uvicorn sim.server:app` 或 TestClient 只提供接口，不推进时钟。页面刷新不重置仿真。
+- **必须通过 `sim.server.main()` 启动**：后台推进线程不在 FastAPI lifespan 中；直接 `uvicorn sim.server:app` 或 TestClient 只提供接口，不推进时钟。页面刷新不重置仿真：`/` 打开时用服务端正在演示的条件填表单并自动测算一次，只有测算出的 `live_params` 与正在演示的参数不同才发 `set_params`。
+- `_site` 是全局唯一的一份演示，所有打开 `/` 的窗口共用。页面发现演示参数与自己的测算结果不一致时只提示，由人点按钮对齐；不要改成自动抢回（两个窗口会互相重置）。
 
 ### 真实小区 · 门站制
 - 地图 `sim/maps/shuangqingyuan.json` 是**生成物，不要手改**。流水线：`双清苑总平面图.dwg` →（`tools/dwg_extract.mjs`，离线一次性，Node + 仓库外装的 `@mlightcad/libredwg-web`，用法见脚本头）→ `sim/maps/src/shuangqingyuan_dwg.json` →（`tools/build_site_map.py` + 人工判断 `sim/maps/src/overrides.json`）→ 地图、`sim/maps/src/核对表.md`、`preview/*.png`。要改地图就改 `overrides.json`（每条带 why），再跑 `.venv/bin/python -X utf8 tools/build_site_map.py`（`--no-preview` 不出图），然后重跑 `ws_smoke` 和批量模拟。不要用 GUI 程序打开 DWG。
@@ -26,11 +27,19 @@
 - `sim/config.py` 末尾的 `SITE_*` 常量和 `StationParams` 集中了全部门站参数，注释里标了来源：〔存量〕队友测算、〔汇报〕最终汇报稿、〔假设〕无实测。候梯、交付等楼内时间都是假设，新增假设要同步写进 `lastmile.assumptions()` 和 `docs/GUIDE.md` A6；路程、退距、楼层、户数来自地图〔CAD〕，不是假设（`StationParams.floors` 只是某个单元缺层数时的备用值，现在用不到）。院内行驶速度默认 1.2 m/s 是用户设定（汇报稿 v9 写 0.8，不改）：`road_speed` 管主路、`path_speed` 管宅前路和沿楼那一段，页面一个输入框同时改两个；门区 0.3、单元内 0.5 不变。参数依据表在 `lastmile.parameter_basis()` 和 GUIDE A6 各有一份，要同步改，不要添加没核对过的引用。
 - `StationSim.tick`（步长 1 s）：骑手到站 → 在途机器人推进 → 各门站补位 / 装舱 / 发车 → 每分钟采样 → 结束判定。订单流和楼内随机量在 `_generate()` 里用两个独立 RNG 预生成（`rng_a`：到站时刻、门、楼栋；`rng_b`：单元、楼层、无人在家、候梯、停靠、交付），只由 seed、需求和楼内参数决定；换车队、舱数、行驶速度、备用车策略时订单完全相同（配对，`ws_smoke` 有断言）。
 - 默认参数是「自定义、100 单/h」（用户设定：真实需求未知，由使用者自己填）；默认车队 8 / 4 / 6 / 7 只是实时画面的起始车队。`level` 为 low / mid / high 时 `from_dict` 用队友那一档覆盖需求和车队，其它一律是 custom。批量模拟 `sim.lastmile` 显式写三档，不依赖默认值。
-- 车队测算 `sim/sizing.py`：`size_fleet(params, seeds)` 返回四个门各要几台车。「够用」判据（每门、多种子合并：排队 P90 ≤ 120 秒且 19:30 积压平均 ≤ 2 单）只在 `sizing.is_adequate` 定义，`sim.lastmile` 的车队扫描也用它；`run_one` / `aggregate` 也在这里，两边共用。所需运营车数 = 从 1 台往上数第一个够用的车数，备用车不上线时每站另加 1 台。四个门不共用车、订单流不随车队变，所以一次仿真给四个门各设一个车数（`fleet_exact`，不受 1–40 台的页面限制）；先用每门 1 台量出单车最大运力定起点，再各门独立上下试，答案下方要连续确认到「明显不够」（指标超过判据 2 倍）才停，上限 60 台（超过报 `hit_limit`）。改搜索逻辑后要保证与逐一扫描一致（`ws_smoke` 有对照）。门的编号、名称、份额从地图读，不要写死。队友的低 / 中 / 高三档车队是按规划权重分到各门的，和按户数的到站份额不一致（西北门最紧），三档只作对照。
+- 车队测算 `sim/sizing.py`：`size_fleet(params, seeds)` 返回四个门各要几台车。「够用」判据（每门、多种子合并：排队 P90 ≤ 120 秒且 19:30 积压平均 ≤ 2 单）只在 `sizing.is_adequate` 定义，`sim.lastmile` 的车队扫描也用它；`run_one` / `aggregate` 也在这里，两边共用。所需运营车数 = 从 1 台往上数第一个够用的车数，备用车不上线时每站另加 1 台。四个门不共用车、订单流不随车队变，所以一次仿真给四个门各设一个车数（`fleet_exact`，不受 `from_dict` 的车数上限限制）；先用每门 1 台量出单车最大运力定起点，再各门独立上下试，答案下方要连续确认到「明显不够」（指标超过判据 2 倍）才停，上限 60 台（超过报 `hit_limit`）。改搜索逻辑后要保证与逐一扫描一致（`ws_smoke` 有对照）。门的编号、名称、份额从地图读，不要写死。队友的低 / 中 / 高三档车队是按规划权重分到各门的，和按户数的到站份额不一致（西北门最紧），三档只作对照。
 - `POST /site/size`：请求体是 `StationParams` 的字段（都可省略；`fleet_*`、`seed` 不参与），另可带 `seeds`（个数或列表，最多 20）。超范围的值按 `from_dict` 夹取并在 `params` 里回显；不认识的字段、非数字返回 400，请求体不是 JSON 对象返回 422。服务端在线程池里起子进程 `python -m sim.sizing --stdin`（子进程自带进程池），不占事件循环、不拿 `_lock`、不动 `_site`；同时只跑一个，后到的请求排队（最多等 60 秒，否则 503）。返回字段见 `docs/GUIDE.md` A8，时间单位都是秒。
 - 规则：每站 `slots=2` 台接单中；一单一舱，`cap` 满或收到第一单满 `max_wait_s` 即发车；多单按总行驶时间最短排序。备用车（每站 1 台）默认不上线，`spare_active` 才参与。
 - 口径：总时长 = 到站 → 入户门外（`Order.door`），不含交付；完整周转 = 收到第一单 → 回站。批量结果只统计 18:00–19:30 到站的订单 / 发车的车次。`order_rows()` 的五段之和必须等于 total，`ws_smoke` 有断言。
-- `/ws` 快照：robots 为 `[id,x,y,state,gate_idx,舱内单数,path_node_indices]`（米；节点索引对应 world 首包的 `node_ids`），state ∈ SPARE/IDLE/LOADING/OUT/INDOOR/BACK；修改需同步 `web/index.html` 与 `ws_smoke`。
+- `/ws` 快照：robots 为 `[id,x,y,state,gate_idx,舱内单数,path_node_indices]`（米；节点索引对应 world 首包的 `node_ids`），state ∈ SPARE/IDLE/LOADING/OUT/INDOOR/BACK；修改需同步 `web/index.html` 与 `ws_smoke`。页面只用 robots、`gates[].queue/fleet/operating`、buildings、`created/delivered/waiting`、`params`、`hour/t/phase/paused/finished/speed`；快照里的 `kpi`、`assumed`、`state_counts` 和各门的分段指标页面已不显示（`ws_smoke` 仍断言它们存在）。
+- `/ws` 的 `set_params` 把每门车数夹在 1–`config.SITE_FLEET_MAX`（61 = `sizing.SIZE_MAX` 60 台出车 + 1 台备用），保证测算出的车队能原样演示；改 `SIZE_MAX` 要同步改它（`ws_smoke` 有断言）。
+
+### 页面 `web/index.html`（四步单页）
+- 从上往下：开头一句话 +「它模拟什么」四格 → 第一步设定条件（外卖量 / 每台几单 / 速度，折叠的「更多假设」）→ 第二步结果（共需几台 + 四个门 + 一张小表）→ 第三步为什么（一句总结 + 四点 + 每门一张「少一台会怎样」小图）→ 第四步演示（地图、图例、时间轴）→ 页脚（假设、使用手册 `/guide`、`/lastmile/results` 下载、`/abstract`）。这个结构是用户批准的：不要加回实时 KPI 栏、车队状态条、各门指标卡、大表格或标签页。
+- 第二、三步的数全部来自一次 `POST /site/size` 的返回（`renderResult` / `renderWhy`），页面不自己算指标；一个速度输入同时写 `road_speed` 和 `path_speed`。算完用返回的 `live_params` 让演示换成同一支车队。队友三档（world 首包的 `levels`）只借用外卖量做三个快捷按钮，不用它的车队。
+- 状态都要有着落：计算中、条件改了没重算（结果变灰并提示，不把旧数当现数）、输入越界（页面先拦，不发请求）、400 / 503 / 504 / 连不上、`hit_limit`（红底说明超出范围）、WS 断开、一晚送完、演示与结果不一致。
+- **文字规则（用户定，严格）**：读者是第一次接触这个项目的人。页面上不出现 P50 / P90 / 周转 / 运力 / 样本 / 积压峰值 / 接单位 / 种子 / 档位，改说它的意思（「九成订单在 X 分钟内送到」「一趟来回」「排队等车的外卖」）；不用 初期 / 试点 / 首期 / 试走；不加英文副标题。每个数都要有新手看得懂的名字，要一段话才能解释的数不放页面。页面源码的注释里也别写这些词（接口字段名如 `queue_p90` 除外），方便 grep 自查。
+- `/guide` 由 `web/guide.html` 在浏览器里把 `docs/GUIDE.md`（`/guide.md`）排成网页，自带一个只认手册现有写法的小解析器（标题、段落、列表、表格、引用、代码块、加粗、行内代码、链接）；手册里用别的 Markdown 写法前先看它认不认。
 
 ### 抽象网格（旧）
 - `Simulation.tick`：订单到达/预测观测 → 移动/状态机 → FIFO 派单 → 策略 → 60s 指标采样。再平衡途中的机器人也可接单；改道不能瞬移。`advance()` 使用高峰（含爬坡）0.5s / 闲时 2.0s 步长。
@@ -46,16 +55,20 @@
 - `_thresholds()` 用 8%/5% 阈值（最少 4/3 台）、每轮 `max(1, pool_size // 100)` 台预算抑制反复搬运；调参要同时检查到门 P90 与空驶/单。
 - 「跳过闲时」是 600× 真实快进，不是瞬移结算；不要恢复 `resolved_by=timejump` 的旧行为。
 - 前端资源在 `web/vendor/`（ECharts 5.5 + Poppins/Lora 字体，均已提交），通过 `/vendor` 提供，要求离线可用；不要换运行时 CDN。Bootstrap 已移除，勿再引入。
-- 保持三栏正常文档流（左 KPI / 中地图 / 右控制）；用户明确拒绝悬浮面板遮挡地图。沿用现有 Anthropic 配色与 Poppins/Lora。
-- 图表在隐藏标签页初始化时宽度为 0，切页后必须 `chart.resize()`（现有切换逻辑已处理）。
+- 真实小区页面保持「四步单页」的正常文档流（见上）；抽象沙盘页保持三栏（左 KPI / 中地图 / 右控制）。用户明确拒绝悬浮面板遮挡地图：图例、控制、提示条都放在地图旁边或上方的文档流里，只有悬停提示框可以浮在地图上。沿用现有 Anthropic 配色与 Poppins/Lora。
+- 图表在隐藏的容器里初始化时宽度为 0，显示后必须 `chart.resize()`（抽象沙盘的切页逻辑已处理）。真实小区页面的小图在结果到达、容器可见时才创建，窗口尺寸变化时对 `S.charts` 统一 resize；重算前先 `dispose` 旧图。
 - `requirements.txt` 必须含 `websockets`：缺失时 uvicorn 对 `/ws` 返回 404、页面一直断线，而 `ws_smoke` 用 TestClient 测不出来——改依赖后要用真实浏览器连一次。
-- `机器人设计/期中后深化/沙盘/` 下的 `results.json`、结论和图 2–6 都是脚本生成物：改模型后重跑 `sim.lastmile` + `sim.lastmile_report`，不要手改数字。
-- 地图画布由 `ResizeObserver` 跟随 `#stage` 尺寸重算，并按 `devicePixelRatio` 做 `setTransform`；机器人方阵打散后的位置存在 `S.robotPos`，绘制与悬停命中共用，别各算各的。
+- `机器人设计/期中后深化/沙盘/` 下的 `results.json`、结论和图 2–7b 都是脚本生成物：改模型后重跑 `sim.lastmile` + `sim.lastmile_report`，不要手改数字。
+- `results.json` 除 `meta / scenarios / sweep / fitted_fleet / whatif` 外还有：`demand_scan`（需求 × 速度 / 舱数 → 各门所需车数，每个点在子进程里串行调用 `size_fleet(workers=1)`，不嵌套进程池；`checks` 记录它和逐台扫描的对照）、`seed_ci`（各方案每个种子的均值及其 95% t 区间）、`fleet_robustness`（前一半 / 后一半 / 留一法重算的车数）、`criterion`（够用判据）。新增内容只能加新的顶层键，已有键的结构不要动。
+- 《耗时模拟结论.md》的结构是：一、一句话结论；二、要点；三、怎么读这些数；四节起是附录。章节编号集中在 `lastmile_report.SEC`，正文里的数字全部从 results.json 算出，不要写死；图 7 / 7b 来自 `demand_scan`。
+- `lastmile.fleet_by_seed_subsets()` 为了快，自己按 `aggregate` 的口径重算了「够用」（排队 P90、19:30 积压先四舍五入到 0.1 再判）；全种子的结果会和 `fitted_fleet` 核对，对不上直接报错。改 `sizing.aggregate` 的口径时要同步改它。
+- 地图画布由 `ResizeObserver` 跟随 `#stage` 尺寸重算，并按 `devicePixelRatio` 做 `setTransform`；机器人方阵打散后的位置存在 `S.robotPos`，绘制与悬停命中共用，别各算各的。门站方框的列数随该门车数变（`layoutRobots`），并夹在画布内。
+- CSS 类名别和状态类撞车：连接状态用 `.chip.live`，所以地图两栏叫 `.livegrid`（曾因叫 `.live` 把顶栏的状态标签撑宽）。
 - 真实小区页的底图（CAD 线稿、路面、路名）画在离屏画布上（`staticLayer()`），只在窗口或取景变化时重画；`drawStatic()` 通过全局 `ctx` 画图，调用时 `ctx` 被临时换成离屏 context。取景范围由 `fitView()` 从地图数据（用地边界、门、门站、路名位置）算，不要写死偏移。楼栋、单元门、机器人每帧重画。
 
 ## 工作流
 - 每批改动先验证（`ws_smoke` + 端点检查 + `node --check`），再作为新的本地 commit 提交；无 remote。
-- UI 改动后重启服务并打开实际监听地址给用户看（默认 http://127.0.0.1:8000）。
-- `docs/GUIDE.md` 是面向用户的中文手册：增删页面参数、指标口径或图表时同步更新它（用户明确要求"小白也能看懂"）。
+- UI 改动后重启服务并打开实际监听地址给用户看（默认 http://127.0.0.1:8000）。真实小区页面改动后至少用真实浏览器过一遍：自动测算出结果、改条件重算、1440 和 900 宽都没有横向滚动条、控制台没有报错；页面上的台数要和 `sim.sizing` 同条件的输出一致。
+- `docs/GUIDE.md` 是面向用户的中文手册，页面上的「使用手册」（`/guide`）打开的就是它：增删页面参数、指标口径或图表时同步更新它（用户明确要求"小白也能看懂"）。
 - `docs/PLAN.md` 是抽象沙盘的历史设计（旧区域策略、默认规模等），当前行为以代码为准；§8 的真实地图接入点已由 `world.load_site()` 实现，真实订单流仍未接入。
 - 只提交自己改的文件；仓库根目录和 `机器人设计/` 下有很多用户未跟踪的 pptx / pdf，不要 `git add`。

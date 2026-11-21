@@ -2,7 +2,7 @@
 
 一个服务，两套沙盘：
 
-- **双清苑真实小区 · 门站制**（默认页面）：按 CAD 总图的四个人行门、2–24 号楼的真实轮廓、单元门和内部路网运行，模拟晚餐高峰「骑手交到门站 → 机器人送到入户门外」的耗时，检验存量测算的车队够不够。订单按户数分到各门、各楼、各单元，楼层用各单元的实际层数。
+- **双清苑真实小区 · 门站制**（默认页面）：按 CAD 总图的四个人行门、2–24 号楼的真实轮廓、单元门和内部路网运行，模拟晚餐高峰「骑手交到门站 → 机器人送到入户门外」。页面只有一页、四步：填晚高峰的外卖量等几个条件 → 几秒钟算出四个门站各要几台机器人 → 说明这个数是怎么来的 → 在总图上按算出的台数演示一个晚上。订单按户数分到各门、各楼、各单元，楼层用各单元的实际层数。
 - **抽象网格 · 待命策略对照**（`/abstract`）：原 Demo，用合成订单流 + 简化地图跑通「订单 → 预测 → 待命分布 → 派单 → 取送 → KPI 回流」闭环，内置配对实验与自动结论报告。
 
 ## 运行
@@ -15,8 +15,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Windows �
 最后一公里耗时模拟（真实小区）：
 
 ```bash
-.venv/bin/python -X utf8 -m sim.lastmile          # 三档需求 × 车队、敏感性、车队规模扫描 → results.json
-.venv/bin/python -X utf8 -m sim.lastmile_report   # 《耗时模拟结论.md》+ PNG 图
+.venv/bin/python -X utf8 -m sim.lastmile          # 三档需求 × 车队、敏感性、车队规模扫描、需求—车数扫描 → results.json（约两分半钟）
+.venv/bin/python -X utf8 -m sim.lastmile_report   # 《耗时模拟结论.md》+ 图 2–7b（PNG 和 SVG）
 ```
 
 输出在 `机器人设计/期中后深化/沙盘/`。
@@ -29,7 +29,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Windows �
 
 四个门的到站份额按片区户数算（东北 28.9%、西北 27.9%、西南 21.4%、东南 21.8%）；14 号楼和 24 号楼（幼儿园）不接单。逐楼的层数、户数、单元数据见 `sim/maps/src/核对表.md`，算法说明见 `docs/GUIDE.md` A6。
 
-车队测算（自己填一个需求，算出四个门各要几台车，几秒钟出结果）：
+车队测算（自己填一个需求，算出四个门各要几台车，几秒钟出结果）。页面的第一步到第三步就是它；也可以用命令行或接口：
 
 ```bash
 .venv/bin/python -X utf8 -m sim.sizing --demand 150                 # 其它条件用 --set，例如 --set cap=3
@@ -44,7 +44,7 @@ curl -X POST http://127.0.0.1:8000/site/size -H 'content-type: application/json'
 .venv/bin/python -X utf8 tests/ws_smoke.py    # 两套沙盘的 WS 控制、参数切换、分析、导出、实验端点回归
 ```
 
-> 页面上的数字和参数看不懂？读 **[docs/GUIDE.md](docs/GUIDE.md)**（A 部分讲真实小区沙盘，B 部分讲抽象沙盘）。
+> 页面上的数字和参数看不懂？读 **[docs/GUIDE.md](docs/GUIDE.md)**（A 部分讲真实小区沙盘，B 部分讲抽象沙盘）。服务开着的时候，页面右上角的「使用手册」（`/guide`）打开的也是它。
 
 以下各节讲的是抽象沙盘（`/abstract`）。
 

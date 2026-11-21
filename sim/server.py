@@ -2,6 +2,7 @@
 
 两套沙盘共用一个服务：
 - `/` + `/ws`：真实小区（双清苑）门站制沙盘（sim/station.py），默认页面。
+  `/guide` 使用手册（docs/GUIDE.md 排成网页），`/guide.md` 是原文。
   `/lastmile/results` 返回批量耗时模拟结果（sim.lastmile 生成的 results.json）。
   `POST /site/size` 车队测算：给定需求和条件，返回四个门各要几台车（子进程运行 sim.sizing）。
 - `/abstract` + `/ws/abstract`：旧版抽象网格沙盘（待命策略对照实验）。
@@ -39,6 +40,8 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
 WEB_INDEX = WEB_DIR / "index.html"
 WEB_ABSTRACT = WEB_DIR / "abstract.html"
+WEB_GUIDE = WEB_DIR / "guide.html"
+GUIDE_FILE = ROOT / "docs" / "GUIDE.md"
 LASTMILE_FILE = ROOT / "机器人设计" / "期中后深化" / "沙盘" / "results.json"
 VENDOR_DIR = WEB_DIR / "vendor"
 DATA_DIR = ROOT / "data"
@@ -150,6 +153,17 @@ async def index():
 @app.get("/abstract")
 async def abstract():
     return FileResponse(WEB_ABSTRACT)
+
+
+@app.get("/guide")
+async def guide():
+    """使用手册：web/guide.html 在浏览器里把 docs/GUIDE.md 排成网页（不依赖第三方库）。"""
+    return FileResponse(WEB_GUIDE)
+
+
+@app.get("/guide.md")
+async def guide_md():
+    return Response(GUIDE_FILE.read_text(encoding="utf-8"), media_type="text/markdown; charset=utf-8")
 
 
 @app.get("/lastmile/results")

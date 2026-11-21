@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23d97757'/%3E%3Cpath d='M6 16.5h4.5a2.5 2.5 0 0 0 2.5-2.5v-4a2.5 2.5 0 0 1 2.5-2.5H18' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='6' cy='16.5' r='1.9' fill='%23fff'/%3E%3Ccircle cx='18' cy='7.5' r='1.9' fill='%23fff'/%3E%3C/svg%3E">
+<title>使用手册 · 双清苑配送机器人沙盘</title>
+<style>
+  @font-face { font-family: "Poppins"; src: url("/vendor/fonts/poppins-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Poppins"; src: url("/vendor/fonts/poppins-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+  :root { --bg: #faf9f5; --surface: #fff; --surface-2: #f4f2ec; --line: #e8e6dc; --ink: #141413; --ink-2: #3d3d3a;
+          --muted: #8a877d; --orange-ink: #a4502f; --orange-soft: #f6e5df; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.75; -webkit-font-smoothing: antialiased;
+         font-family: "Poppins", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif; }
+  .bar { display: flex; gap: 12px; align-items: center; padding: 12px 24px; border-bottom: 1px solid var(--line); font-weight: 600; }
+  .bar a { margin-left: auto; font-weight: 400; font-size: 13.5px; }
+  a { color: var(--orange-ink); }
+  main { max-width: 900px; margin: 0 auto; padding: 16px 24px 80px; }
+  h1 { font-size: 26px; margin: 40px 0 12px; line-height: 1.35; }
+  h2 { font-size: 20px; margin: 34px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16.5px; margin: 26px 0 8px; } h4 { font-size: 15px; margin: 20px 0 6px; }
+  p { margin: 10px 0; color: var(--ink-2); }
+  ul, ol { margin: 8px 0; padding-left: 24px; color: var(--ink-2); } li { margin: 3px 0; }
+  blockquote { margin: 12px 0; padding: 4px 16px; border-left: 3px solid #e3c2b5; background: var(--orange-soft); border-radius: 0 8px 8px 0; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .88em; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
+  pre { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; line-height: 1.55; }
+  pre code { background: none; padding: 0; font-size: 12.5px; }
+  .tw { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--surface); }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border: 1px solid var(--line); }
+  th { background: var(--surface-2); font-weight: 600; white-space: nowrap; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 30px 0; }
+</style>
+</head>
+<body>
+<div class="bar">双清苑配送机器人沙盘 · 使用手册 <a href="/">← 回到沙盘页面</a></div>
+<main id="doc"><p>正在读取手册…</p></main>
+<script>
+"use strict";
+/* 把 docs/GUIDE.md 排成网页。只认手册里用到的写法：标题、段落、列表、表格、引用、代码块、分隔线、加粗、行内代码、链接。 */
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function inline(s) {
+  const codes = [];
+  s = esc(s).replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+       .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => /^(https?:|\/|#)/.test(u) ? `<a href="${u}">${t}</a>` : t)
+       .replace(/(^|[^"=])(https?:\/\/[\w.:/#?=&%-]*[\w/#=&%-])/g, '$1<a href="$2">$2</a>');
+  return s.replace(/\u0000(\d+)\u0000/g, (m, i) => `<code>${codes[+i]}</code>`);
+}
+const cells = line => line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, "|"));
+const isItem = l => /^\s*([-*]|\d+\.)\s+/.test(l);
+function render(lines) {
+  let out = "", i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (!l.trim()) { i++; continue; }
+    let m;
+    if (/^```/.test(l)) {                                    // 代码块
+      const buf = []; i++;
+      while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
+      i++; out += `<pre><code>${esc(buf.join("\n"))}</code></pre>`;
+    } else if ((m = l.match(/^(#{1,4})\s+(.*)$/))) {          // 标题
+      out += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`; i++;
+    } else if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { out += "<hr>"; i++; }
+    else if (/^>/.test(l)) {                                 // 引用：去掉 > 后当作一段小文档
+      const buf = [];
+      while (i < lines.length && /^>/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ""));
+      out += `<blockquote>${render(buf)}</blockquote>`;
+    } else if (/^\s*\|/.test(l) && i + 1 < lines.length && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1]) && lines[i + 1].includes("-")) {
+      const head = cells(l), rows = []; i += 2;              // 表格
+      while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++]));
+      out += `<div class="tw"><table><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>` +
+             rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("") + "</tbody></table></div>";
+    } else if (isItem(l)) {                                  // 列表：缩进更深的行归到上一条里
+      const base = l.match(/^\s*/)[0].length, ordered = /^\s*\d+\./.test(l), items = [];
+      while (i < lines.length && lines[i].trim() && (isItem(lines[i]) || lines[i].match(/^\s*/)[0].length > base)) {
+        const ind = lines[i].match(/^\s*/)[0].length;
+        if (ind <= base && isItem(lines[i])) items.push({ text: lines[i].replace(/^\s*([-*]|\d+\.)\s+/, ""), sub: [] });
+        else if (items.length) items[items.length - 1].sub.push(lines[i].slice(Math.min(ind, base + 2)));
+        i++;
+      }
+      const tag = ordered ? "ol" : "ul";
+      out += `<${tag}>${items.map(it => `<li>${inline(it.text)}${it.sub.length ? render(it.sub) : ""}</li>`).join("")}</${tag}>`;
+    } else {                                                 // 段落：换行照原样保留
+      const buf = [];
+      while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|```|>|\s*\|)/.test(lines[i]) && !isItem(lines[i])) buf.push(lines[i++].trim());
+      out += `<p>${buf.map(inline).join("<br>")}</p>`;
+    }
+  }
+  return out;
+}
+fetch("/guide.md").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(t => { document.getElementById("doc").innerHTML = render(t.replace(/\r/g, "").split("\n")); })
+  .catch(() => { document.getElementById("doc").innerHTML = "<p>手册读取失败。它的原文在仓库的 docs/GUIDE.md。</p>"; });
+</script>
+</body>
+</html>

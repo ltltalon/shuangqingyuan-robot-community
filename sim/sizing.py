@@ -67,7 +67,7 @@ def sweep_point(block: dict, n: int) -> dict:
 # ---------- 单次仿真与多种子汇总（批量模拟共用） ----------
 def run_one(task: tuple) -> dict:
     """跑一晚。task = (key, 参数字典)。参数字典里的 fleet_exact = {门: 台数} 直接指定各门车数，
-    不受页面 1–40 台的限制（车队测算用）。"""
+    不受 StationParams.from_dict 的车数上限（config.SITE_FLEET_MAX）限制（车队测算用）。"""
     key, pdict = task
     p = C.StationParams.from_dict(pdict)
     exact = pdict.get("fleet_exact")

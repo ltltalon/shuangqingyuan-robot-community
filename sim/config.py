@@ -176,6 +176,8 @@ SITE_UNIT_SPEED = 0.5                               # 单元内（门厅、楼�
 
 # ---- 门站〔汇报〕----
 SITE_BERTHS = 6                  # 每站泊位（只影响画面，不限制数量）
+SITE_FLEET_MAX = 61              # 每个门站最多几台车（含备用）= 车队测算的上限 sizing.SIZE_MAX（60 台出车）+ 1 台备用，
+                                 # 这样测算出的车队总能原样放进实时演示；改 SIZE_MAX 要同步改这里（ws_smoke 有断言）
 SITE_LOAD_S = 20.0               # 骑手选门牌 + 放入舱格，每单〔假设〕
 # 单元门到道路的退距、单元沿路的位置不再是假设：每个单元的实际数值在地图的 units 里〔CAD〕
 
@@ -243,7 +245,7 @@ class StationParams:
             kw["level"] = "custom"
         kw["demand"] = max(10.0, min(800.0, kw["demand"]))
         for g in SITE_GATES:
-            kw[f"fleet_{g.lower()}"] = max(1, min(40, kw[f"fleet_{g.lower()}"]))
+            kw[f"fleet_{g.lower()}"] = max(1, min(SITE_FLEET_MAX, kw[f"fleet_{g.lower()}"]))
         kw["cap"] = max(1, min(3, kw["cap"]))
         kw["slots"] = max(1, min(4, kw["slots"]))
         kw["max_wait_s"] = max(0.0, min(1800.0, kw["max_wait_s"]))

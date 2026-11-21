@@ -3,551 +3,433 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>双清苑配送机器人沙盘 · 门站制</title>
+<title>双清苑配送机器人沙盘 · 需要多少台</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23d97757'/%3E%3Cpath d='M6 16.5h4.5a2.5 2.5 0 0 0 2.5-2.5v-4a2.5 2.5 0 0 1 2.5-2.5H18' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='6' cy='16.5' r='1.9' fill='%23fff'/%3E%3Ccircle cx='18' cy='7.5' r='1.9' fill='%23fff'/%3E%3C/svg%3E">
 <style>
   @font-face { font-family: "Poppins"; src: url("/vendor/fonts/poppins-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
   @font-face { font-family: "Poppins"; src: url("/vendor/fonts/poppins-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
   @font-face { font-family: "Poppins"; src: url("/vendor/fonts/poppins-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
   @font-face { font-family: "Lora"; src: url("/vendor/fonts/lora-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-  @font-face { font-family: "Lora"; src: url("/vendor/fonts/lora-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
   @font-face { font-family: "Lora"; src: url("/vendor/fonts/lora-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
   :root {
     --bg: #faf9f5; --surface: #ffffff; --surface-2: #f4f2ec; --line: #e8e6dc; --line-2: #dcd8cc;
     --ink: #141413; --ink-2: #3d3d3a; --muted: #8a877d; --muted-2: #b0aea5;
     --orange: #d97757; --orange-ink: #a4502f; --orange-soft: #f6e5df;
-    --blue: #6a9bcc; --blue-ink: #3d6a96; --blue-soft: #e6eef6;
+    --blue: #6a9bcc; --blue-soft: #e6eef6;
     --green: #788c5d; --green-ink: #536340; --green-soft: #eef2e8;
-    --danger: #b3402c; --danger-soft: #f7e3de; --sand: #d6d1c4;
+    --danger: #b3402c; --danger-soft: #f7e3de;
     --radius: 14px;
     --shadow: 0 1px 2px rgba(20,20,19,.04), 0 6px 20px rgba(20,20,19,.045);
     --sans: "Poppins", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
     --serif: "Lora", Georgia, "PingFang SC", "Microsoft YaHei", serif;
   }
   * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body {
-    background: var(--bg); color: var(--ink); overflow: hidden;
-    font-family: var(--sans); font-size: 13px; line-height: 1.45;
-    display: flex; flex-direction: column; -webkit-font-smoothing: antialiased;
-  }
-  button, select, input { font-family: inherit; font-size: inherit; color: inherit; }
-  h1, h2, h3 { margin: 0; }
-  .num { font-variant-numeric: tabular-nums; }
-  .muted { color: var(--muted); }
-  .ic { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6;
-        stroke-linecap: round; stroke-linejoin: round; flex: none; }
-  .ic.fill { fill: currentColor; stroke: none; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px;
+         line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  button, input { font-family: inherit; font-size: inherit; color: inherit; }
+  h1, h2, h3, p, ul, ol { margin: 0; }
+  .num, td, .inp { font-variant-numeric: tabular-nums; }
+  [hidden] { display: none !important; }
 
   /* ---------- 顶栏 ---------- */
-  header {
-    flex: none; height: 60px; display: flex; align-items: center; gap: 20px;
-    padding: 0 20px; background: var(--bg); border-bottom: 1px solid var(--line);
-  }
-  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .brand .logo { width: 30px; height: 30px; flex: none; }
-  .brand h1 { font-size: 15.5px; font-weight: 600; letter-spacing: -.1px; line-height: 1.2; white-space: nowrap; }
-  .brand .sub { font-family: var(--serif); font-style: italic; font-size: 11.5px; color: var(--muted); }
-  .tabs { display: flex; gap: 2px; background: var(--surface-2); border: 1px solid var(--line);
-          border-radius: 11px; padding: 3px; }
-  .tab {
-    display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent;
-    color: var(--muted); font-size: 12.5px; font-weight: 500; padding: 6px 14px;
-    border-radius: 8px; cursor: pointer; transition: color .15s, background .15s;
-  }
-  .tab:hover { color: var(--ink-2); }
-  .tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(20,20,19,.08); }
-  .hud { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-  .chip {
-    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 5px 11px;
-    border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
-    color: var(--ink-2); white-space: nowrap;
-  }
-  .chip b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .top { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 12px 24px;
+         border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .brand .logo { width: 28px; height: 28px; flex: none; }
+  .top .links { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 5px 11px; border-radius: 999px;
+          border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); white-space: nowrap; }
   .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted-2); flex: none; }
   .chip.live .dot { background: var(--green); box-shadow: 0 0 0 3px rgba(120,140,93,.2); }
   .chip.down { color: var(--danger); } .chip.down .dot { background: var(--danger); }
   .chip.peak { background: var(--orange-soft); border-color: #ecc8ba; color: var(--orange-ink); }
   .chip.peak .dot { background: var(--orange); }
-  .chip.paused { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 
   /* ---------- 按钮 / 控件 ---------- */
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    font-size: 12.5px; font-weight: 500; padding: 7px 14px; border-radius: 9px;
-    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-    cursor: pointer; text-decoration: none; white-space: nowrap;
-    transition: background .15s, border-color .15s, opacity .15s;
-  }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 500;
+         padding: 7px 14px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+         cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .15s, border-color .15s, opacity .15s; }
   .btn:hover { border-color: var(--muted-2); background: #fdfcf9; }
-  .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-  .btn.primary:hover { background: #2b2b28; }
-  .btn.orange { background: var(--orange); border-color: var(--orange); color: #fff; }
-  .btn.orange:hover { background: #c96a4b; }
-  .btn.small { padding: 5px 10px; font-size: 12px; }
-  .btn.icon { padding: 7px 10px; }
+  .btn.dark { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .btn.dark:hover { background: #2b2b28; }
+  .btn.go { width: 100%; margin-top: 18px; padding: 12px; font-size: 15.5px; font-weight: 600; border-radius: 11px;
+            background: var(--orange); border-color: var(--orange); color: #fff; }
+  .btn.go:hover { background: #c96a4b; }
+  .btn.go.nudge { box-shadow: 0 0 0 4px var(--orange-soft); }
   .btn:disabled { opacity: .55; cursor: default; }
-  .btn:focus-visible, .tab:focus-visible, .seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px;
-         background: var(--surface-2); border: 1px solid var(--line); }
-  .seg button { border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 500;
-                padding: 4px 10px; border-radius: 7px; cursor: pointer; }
+  .btn:focus-visible, .seg button:focus-visible, .presets button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--blue); outline-offset: 2px; }
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+  .seg button { border: 0; background: transparent; color: var(--muted); font-weight: 500; padding: 5px 14px;
+                border-radius: 7px; cursor: pointer; }
   .seg button:hover { color: var(--ink-2); }
-  .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(20,20,19,.1); }
-  .seg.full { display: flex; } .seg.full button { flex: 1; padding: 6px 0; }
-  .toggle { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 12px;
-            color: var(--ink-2); cursor: pointer; user-select: none; }
-  .toggle input { position: absolute; opacity: 0; pointer-events: none; }
-  .toggle .sw { position: relative; width: 30px; height: 18px; border-radius: 999px; background: var(--line-2);
-                transition: background .15s; flex: none; }
-  .toggle .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
-                       border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.18); transition: transform .15s; }
-  .toggle input:checked + .sw { background: var(--orange); }
-  .toggle input:checked + .sw::after { transform: translateX(12px); }
-  .toggle input:focus-visible + .sw { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .toggle.spread { display: flex; justify-content: space-between; width: 100%; }
-  .toggle small { display: block; color: var(--muted); font-size: 11px; }
-  .info { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px;
-          border-radius: 50%; border: 1px solid var(--muted-2); color: var(--muted); font-size: 9.5px;
-          font-weight: 600; cursor: help; flex: none; line-height: 1; }
+  .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(20,20,19,.12); }
+  .seg.small button { font-size: 12.5px; padding: 4px 10px; }
 
-  /* ---------- 布局 ---------- */
-  main { flex: 1; display: flex; min-height: 0; }
-  .tabpane { display: none; flex: 1; min-height: 0; min-width: 0; }
-  .tabpane.active { display: flex; }
-  .col { flex: none; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-  .col.left { width: 300px; border-right: 1px solid var(--line); }
-  .col.right { width: 320px; border-left: 1px solid var(--line); }
-  .col::-webkit-scrollbar, .scroll::-webkit-scrollbar { width: 6px; }
-  .col::-webkit-scrollbar-thumb, .scroll::-webkit-scrollbar-thumb { background: #ddd9cc; border-radius: 3px; }
-  .center { flex: 1; min-width: 0; display: flex; padding: 14px; }
+  /* ---------- 页面骨架：一页从上往下读 ---------- */
+  .page { max-width: 1240px; margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 26px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card.pad { padding: 18px 20px 20px; }
+  .step-hd { display: flex; align-items: baseline; gap: 6px 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .step-no { font-size: 12px; font-weight: 600; color: var(--orange-ink); background: var(--orange-soft);
+             padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+  .step-hd h2 { font-size: 19px; font-weight: 600; letter-spacing: -.2px; }
+  .step-hd .sub { color: var(--muted); font-size: 13px; }
+  .duo { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 22px; align-items: start; }
 
-  /* ---------- 卡片 ---------- */
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-          box-shadow: var(--shadow); overflow: hidden; flex: none; }
-  .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        padding: 11px 14px 10px; border-bottom: 1px solid var(--line); }
-  .hd .t { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
-  .cap { font-size: 11.5px; color: var(--muted); }
-  .cap.warn { color: var(--orange-ink); font-weight: 500; }
-  .bd { padding: 12px 14px; }
-  .bd.tight { padding: 6px 8px 4px; }
-  .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 500;
-          padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted);
-          white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .pill.good { background: var(--green-soft); color: var(--green-ink); }
-  .pill.bad { background: var(--danger-soft); color: var(--danger); }
-  .empty { color: var(--muted); font-size: 12.5px; padding: 14px 0; text-align: center; }
+  /* ---------- 开头 ---------- */
+  .intro h1 { font-size: 28px; font-weight: 600; letter-spacing: -.4px; line-height: 1.3; }
+  .lead { font-family: var(--serif); font-size: 16px; line-height: 1.8; color: var(--ink-2); max-width: 860px; margin-top: 8px; }
+  .how-cap { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+  .how { list-style: none; padding: 0; margin-top: 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .how li { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px;
+            background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .how li + li::before { content: ""; position: absolute; left: -11px; top: 50%; width: 7px; height: 7px; margin-top: -4px;
+                         border-top: 1.6px solid var(--muted-2); border-right: 1.6px solid var(--muted-2); transform: rotate(45deg); }
+  .how .ico { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--orange-soft); color: var(--orange-ink);
+              display: flex; align-items: center; justify-content: center; }
+  .how svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .how b { display: block; font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .how small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
 
-  /* ---------- 网格单元：分隔线由阴影 + 外层裁剪构成，列数变化时无需改边框 ---------- */
-  .cells { display: grid; }
-  .cells > * { box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
+  /* ---------- 第一步：条件 ---------- */
+  .q + .q { margin-top: 16px; }
+  .q .t { display: block; font-weight: 600; }
+  .q .hint { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin-top: 5px; }
+  .inrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .inp { width: 104px; font-size: 18px; font-weight: 600; padding: 5px 10px; border-radius: 9px; border: 1px solid var(--line-2);
+         background: var(--surface); outline: none; transition: border-color .15s, box-shadow .15s; }
+  .inp:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+  .inp.bad { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+  .unit { color: var(--muted); font-size: 13px; }
+  .presets { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .presets button { border: 1px solid var(--line-2); background: var(--surface); border-radius: 999px; padding: 2px 11px;
+                    font-size: 12.5px; cursor: pointer; color: var(--ink-2); }
+  .presets button:hover { border-color: var(--muted-2); }
+  .presets button.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  details.more { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line-2); }
+  details.more summary, details.assume summary { cursor: pointer; font-weight: 500; color: var(--ink-2); }
+  details.more summary span { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+  details.more .q:first-of-type { margin-top: 12px; }
+  details.more .inp { width: 84px; font-size: 15px; }
+  .msg { margin-top: 10px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .msg:empty { display: none; }
+  .msg.err { color: var(--danger); background: var(--danger-soft); padding: 8px 12px; border-radius: 9px; }
 
-  /* ---------- KPI ---------- */
-  .hero { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-  .hero .big { font-size: 40px; font-weight: 600; letter-spacing: -1.5px; line-height: 1; }
-  .hero .unit { font-size: 13px; color: var(--muted); }
-  .hero .pill { margin-left: auto; align-self: center; }
-  .hero-sub { margin-top: 8px; font-size: 12px; color: var(--muted); }
-  .hero-sub b { color: var(--ink-2); font-weight: 500; }
-  .cmp { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12px;
-         color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
-  .cmp b { color: var(--ink-2); font-weight: 500; }
-  .tiles { grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
-  .tile { padding: 10px 14px 12px; }
-  .tile .l { font-size: 11.5px; color: var(--muted); }
-  .tile .v { font-size: 18px; font-weight: 600; letter-spacing: -.3px; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .tile .v small { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 2px; letter-spacing: 0; }
-  .tile .v.alert { color: var(--orange-ink); }
-  .meter { height: 4px; border-radius: 2px; background: var(--surface-2); margin-top: 6px; overflow: hidden; }
-  .meter i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--green); transition: width .3s; }
+  /* ---------- 第二步：结果 ---------- */
+  .stale-bar { display: none; align-items: center; gap: 10px; margin-bottom: 14px; padding: 9px 14px; border-radius: 10px;
+               background: var(--orange-soft); color: var(--orange-ink); font-weight: 500; }
+  .is-stale .stale-bar { display: flex; }
+  .is-stale .fade, .is-busy .fade { opacity: .35; filter: grayscale(.6); transition: opacity .15s; }
+  .empty { color: var(--muted); padding: 36px 0; text-align: center; }
+  .total { display: flex; align-items: flex-end; gap: 8px 28px; flex-wrap: wrap; margin-bottom: 14px; }
+  .total .k { color: var(--muted); font-size: 13px; }
+  .total .v { font-size: 68px; font-weight: 600; line-height: 1.05; letter-spacing: -2.5px; white-space: nowrap; }
+  .total .v small { font-size: 18px; font-weight: 500; letter-spacing: 0; margin-left: 6px; color: var(--ink-2); }
+  .total p { flex: 1 1 260px; max-width: 400px; font-size: 13.5px; color: var(--ink-2); line-height: 1.65; margin-bottom: 9px; }
+  .total p b { font-weight: 600; color: var(--ink); }
+  .gates4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .gtile { border: 1px solid var(--line); border-top-width: 4px; border-radius: 12px; padding: 10px 12px 11px; }
+  .gname { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+  .gno { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%;
+         color: #fff; font-size: 11.5px; font-weight: 600; flex: none; }
+  .gtile .n { font-size: 32px; font-weight: 600; line-height: 1.15; letter-spacing: -.8px; margin-top: 6px; }
+  .gtile .n small { font-size: 14px; font-weight: 500; letter-spacing: 0; margin-left: 3px; color: var(--ink-2); }
+  .gtile .s { font-size: 12.5px; color: var(--ink-2); }
+  .gtile .z { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .tbl { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13.5px; }
+  .tbl th, .tbl td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  .tbl th { color: var(--muted); font-weight: 500; font-size: 12.5px; line-height: 1.4; vertical-align: bottom; }
+  .tbl th:first-child, .tbl td:first-child { text-align: left; padding-left: 2px; }
+  .tbl td b { font-weight: 600; }
+  .tbl td small { color: var(--muted); font-size: 12px; margin-left: 4px; }
+  .tbl tr.sum td { border-bottom: 0; font-weight: 600; background: var(--surface-2); }
+  .tbl tr.sum td:first-child { padding-left: 10px; border-radius: 8px 0 0 8px; } .tbl tr.sum td:last-child { border-radius: 0 8px 8px 0; }
+  .meta { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .warn { margin-bottom: 14px; padding: 10px 14px; border-radius: 10px; background: var(--danger-soft); color: var(--danger); }
 
-  /* ---------- 结论 ---------- */
-  .insight { display: flex; flex-direction: column; gap: 9px; }
-  .insight .row { display: flex; gap: 9px; font-family: var(--serif); font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
-  .insight .row .dot { flex: none; width: 6px; height: 6px; border-radius: 50%; margin-top: 8px; background: var(--orange); }
-  .insight .row b { font-family: var(--sans); font-weight: 600; color: var(--ink); }
+  /* ---------- 第三步：为什么 ---------- */
+  .sum-line { font-family: var(--serif); font-size: 16px; line-height: 1.8; padding: 14px 18px; border-radius: 12px;
+              background: var(--surface-2); }
+  .sum-line b, .pt b { font-family: var(--sans); font-weight: 600; }
+  .why-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+  .why-grid .wide { grid-column: 1 / -1; }
+  .pt { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--line); align-content: start; }
+  .pt.last { border-bottom: 0; padding-bottom: 0; }
+  .pt .i { font-weight: 600; color: var(--orange-ink); font-size: 15.5px; }
+  .pt h3 { font-size: 15.5px; font-weight: 600; line-height: 1.5; }
+  .pt p { font-family: var(--serif); color: var(--ink-2); font-size: 14px; line-height: 1.75; margin-top: 3px; max-width: 880px; }
+  .divs { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 6px 28px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+  .divs span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .segbar { display: flex; height: 22px; border-radius: 7px; overflow: hidden; margin-top: 10px; max-width: 880px; background: var(--surface-2); }
+  .segbar i { display: block; height: 100%; } .segbar i + i { box-shadow: inset 1.5px 0 0 #fff; }
+  .seglegend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 12.5px; color: var(--ink-2); }
+  .seglegend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .seglegend i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .seglegend b { font-weight: 600; }
+  .curves { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .curve { border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px 10px; min-width: 0; }
+  .curve .ch { height: 158px; margin-top: 2px; }
+  .curve .c { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; padding: 0 2px; }
+  .curve .c b { color: var(--ink); }
+  .curve .c .less { color: var(--danger); }
+  .axis-key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .axis-key span { display: inline-flex; align-items: center; gap: 6px; }
+  .axis-key i { display: inline-block; flex: none; }
+  .crit { align-self: center; margin-top: 14px; padding: 11px 15px; border-radius: 10px; border: 1px dashed var(--line-2); font-size: 13.5px; color: var(--ink-2); }
+  .crit b { font-weight: 600; color: var(--ink); }
 
-  /* ---------- 地图 ---------- */
-  .map-card { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-  .map-hd { flex: none; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-            padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  .map-hd .grow { flex: 1; }
-  .map-hd .t { font-size: 13px; font-weight: 600; }
-  .heat-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
-  .heat-legend .ramp { width: 76px; height: 8px; border-radius: 4px; border: 1px solid var(--line);
-    background: linear-gradient(90deg, #f4f1e8, #f6e0d3 30%, #e6b096 60%, #d97757 82%, #a94f35); }
-  #stage { position: relative; flex: 1; min-height: 240px; background: #f3f1ea; overflow: hidden; }
-  #cv { position: absolute; inset: 0; cursor: default; }
-  #hint { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
-          color: var(--muted); font-size: 13px; letter-spacing: .5px; pointer-events: none; }
-  .tooltip {
-    position: absolute; pointer-events: none; background: var(--ink); color: var(--bg);
-    border-radius: 9px; padding: 8px 11px; font-size: 11.5px; line-height: 1.55;
-    box-shadow: 0 6px 18px rgba(20,20,19,.18); opacity: 0; transition: opacity .1s;
-    z-index: 5; white-space: nowrap;
-  }
+  /* ---------- 第四步：地图 ---------- */
+  .livebar { display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .clock { display: flex; align-items: center; gap: 8px; }
+  .clock b { font-size: 24px; font-weight: 600; letter-spacing: -.5px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 20px; }
+  .stat b { display: block; font-size: 20px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .stat.hot b { color: var(--danger); }
+  .ctl { margin-left: auto; display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+  .ctl .lbl { font-size: 12.5px; color: var(--muted); }
+  .note { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 9px 16px; border-bottom: 1px solid var(--line);
+          background: var(--surface-2); color: var(--ink-2); font-size: 13px; }
+  .note.bad { background: var(--danger-soft); color: var(--danger); }
+  .livegrid { display: grid; grid-template-columns: minmax(0, 1fr) 288px; }
+  #stage { position: relative; height: clamp(520px, 84vh, 800px); background: #f3f1ea; overflow: hidden; }
+  #cv { position: absolute; inset: 0; }
+  #hint { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); color: var(--muted); pointer-events: none; }
+  .tooltip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 9px;
+             padding: 8px 11px; font-size: 12px; line-height: 1.55; box-shadow: 0 6px 18px rgba(20,20,19,.18);
+             opacity: 0; transition: opacity .1s; z-index: 5; white-space: nowrap; }
   .tooltip .tt-h { font-weight: 600; margin-bottom: 2px; }
   .tooltip .tt-b { color: #d6d3c8; }
-  .fleet { flex: none; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 7px 14px;
-           padding: 10px 14px; border-top: 1px solid var(--line); }
-  .fleet .t { font-size: 12px; font-weight: 600; white-space: nowrap; }
-  .fleet .t span { font-weight: 400; color: var(--muted); margin-left: 4px; }
-  .stack { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--surface-2); }
-  .stack i { display: block; height: 100%; transition: width .3s; }
-  .stack i + i { box-shadow: inset 1px 0 0 rgba(255,255,255,.75); }
-  .legend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 11.5px; color: var(--muted); }
-  .legend span { display: inline-flex; align-items: center; gap: 5px; }
-  .legend i { width: 8px; height: 8px; border-radius: 50%; }
-  .legend b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .timeline { flex: none; display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 3px 12px;
-              padding: 10px 14px 6px; border-top: 1px solid var(--line); }
-  .tl-day { font-size: 12px; font-weight: 600; white-space: nowrap; }
-  .tl-track { position: relative; height: 18px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
-  .tl-past { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(20,20,19,.05); }
-  .tl-band { position: absolute; top: 0; bottom: 0; background: #f1dbd0; color: var(--orange-ink);
-             font-size: 10px; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
-  .tl-band.ramp { background: #f7ece6; }
+  .side { border-left: 1px solid var(--line); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
+  .side h3 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .key { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+  .key li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; }
+  .key .sw { display: flex; align-items: center; justify-content: center; height: 19px; }
+  .key .d { width: 11px; height: 11px; border-radius: 50%; border: 1.2px solid #fff; box-shadow: 0 0 0 1px rgba(20,20,19,.12); }
+  .key .b { width: 18px; height: 11px; border-radius: 3px; border: 1px solid #b9b3a2; }
+  .key small { color: var(--muted); font-size: 12px; }
+  .toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; user-select: none; }
+  .toggle input { accent-color: var(--orange); width: 15px; height: 15px; margin: 0; }
+  .timeline { padding: 12px 16px 14px; border-top: 1px solid var(--line); }
+  .tl-track { position: relative; height: 24px; border-radius: 7px; background: var(--surface-2); overflow: hidden; }
+  .tl-band { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; overflow: hidden;
+             font-size: 11.5px; white-space: nowrap; color: var(--muted); box-shadow: inset 1px 0 0 #fff; }
+  .tl-band.peak { background: #f1dbd0; color: var(--orange-ink); font-weight: 500; }
+  .tl-band.ramp { background: #f7ece6; color: var(--orange-ink); }
+  .tl-past { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(20,20,19,.07); }
   .tl-now { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); }
-  .tl-labels { grid-column: 2; display: flex; justify-content: space-between; font-size: 10px; color: var(--muted);
-               font-variant-numeric: tabular-nums; }
-  .replay { flex: none; display: flex; align-items: center; gap: 12px; padding: 6px 14px 10px; }
-  .live-badge { display: inline-flex; align-items: center; gap: 6px; width: 176px; flex: none;
-                font-size: 11.5px; color: var(--muted); white-space: nowrap; }
-  .live-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--danger); animation: blink 1.6s infinite; }
-  .live-badge.past .dot { background: var(--blue); animation: none; }
-  @keyframes blink { 50% { opacity: .35; } }
-  .replay input[type=range] { flex: 1; accent-color: var(--orange); }
+  .tl-labels { position: relative; height: 16px; margin-top: 3px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tl-labels span { position: absolute; transform: translateX(-50%); }
+  .tl-labels span:first-child { transform: none; } .tl-labels span:last-child { transform: translateX(-100%); }
+  .tl-note { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
 
-  /* ---------- 表单 ---------- */
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .field.full { grid-column: 1 / -1; }
-  .field label, .flabel { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); }
-  .field input, .field select {
-    width: 100%; font-size: 12.5px; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line);
-    background: var(--surface); outline: none; transition: border-color .15s, box-shadow .15s;
+  /* ---------- 页脚 ---------- */
+  details.assume { padding: 14px 18px; }
+  details.assume ul { margin-top: 10px; padding-left: 20px; font-size: 13.5px; color: var(--ink-2); line-height: 1.8; max-width: 940px; }
+  details.assume li b { font-weight: 600; color: var(--ink); }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; font-size: 13.5px; }
+  .foot-links a { color: var(--orange-ink); text-decoration: none; border-bottom: 1px solid #e3c2b5; }
+  .foot-links a:hover { border-bottom-color: var(--orange-ink); }
+  .foot-links small { color: var(--muted); font-size: 12.5px; }
+
+  /* ---------- 窄一些的窗口（约 900 px 也不出横向滚动条） ---------- */
+  @media (max-width: 1120px) {
+    .duo { grid-template-columns: minmax(0, 1fr); }
+    .curves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .why-grid { grid-template-columns: minmax(0, 1fr); }
+    .how { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .how li + li::before { display: none; }
+    .livegrid { grid-template-columns: minmax(0, 1fr); }
+    .side { border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
+    #stage { height: clamp(480px, 92vw, 760px); }
   }
-  .field select {
-    appearance: none; -webkit-appearance: none; padding-left: 8px; padding-right: 22px; background-repeat: no-repeat;
-    background-position: right 7px center;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a877d' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  @media (max-width: 720px) {
+    .page { padding: 20px 14px 48px; } .top { padding: 10px 14px; }
+    .intro h1 { font-size: 23px; }
+    .gates4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .how, .curves, .side, .divs { grid-template-columns: minmax(0, 1fr); }
+    .tbl-wrap { overflow-x: auto; } .tbl { min-width: 560px; }
+    .ctl { margin-left: 0; }
   }
-  .field input:focus, .field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
-  .field.dirty input, .field.dirty select { border-color: var(--orange); background-color: #fffaf7; }
-  .stack-v { display: flex; flex-direction: column; gap: 12px; }
-
-  /* ---------- 大门待命 ---------- */
-  .gate + .gate { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
-  .gate-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
-  .gname { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 500; }
-  .gname .gid { width: 20px; height: 20px; border-radius: 6px; background: var(--ink); color: var(--bg);
-                font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
-  .gstat { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; display: inline-flex; gap: 6px; align-items: center; }
-  .bar { position: relative; height: 8px; border-radius: 4px; background: var(--surface-2); }
-  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; transition: width .3s; }
-  .bar .mark { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); }
-  .share { display: grid; grid-template-columns: 26px 1fr 32px; align-items: center; gap: 8px;
-           font-size: 11px; color: var(--muted); margin-top: 5px; }
-  .sbar { height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
-  .sbar i { display: block; height: 100%; border-radius: 2px; transition: width .3s; }
-  .sbar i.pred { background: var(--blue); } .sbar i.truth { background: #bdb7a8; }
-  .share .sv { text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-
-  /* ---------- 榜单 ---------- */
-  .rank { display: grid; grid-template-columns: 18px 54px 1fr 38px 48px; align-items: center; gap: 8px;
-          padding: 5px 0; font-size: 12.5px; }
-  .rank .rk { width: 18px; height: 18px; border-radius: 50%; background: var(--surface-2); color: var(--muted);
-              font-size: 10.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
-  .rank:first-child .rk { background: var(--orange); color: #fff; }
-  .rank .trail { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
-  .rank .trail i { display: block; height: 100%; border-radius: 3px; background: var(--orange); }
-  .rank .n { text-align: right; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
-  .tag { justify-self: end; font-size: 10px; padding: 1px 7px; border-radius: 999px; white-space: nowrap;
-         background: var(--green-soft); color: var(--green-ink); border: 1px solid #cfd8bf; }
-
-  /* ---------- 标签页 ---------- */
-  .scroll { overflow-y: auto; width: 100%; padding: 22px 24px 48px; }
-  .page { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-  .page-hd { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
-  .page-hd .acts { margin-left: auto; display: flex; gap: 8px; }
-  .page h2 { font-size: 21px; font-weight: 600; letter-spacing: -.3px; }
-  .lead { font-family: var(--serif); color: var(--ink-2); font-size: 13.5px; line-height: 1.7; max-width: 780px; margin: 6px 0 0; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .chart { width: 100%; height: 260px; }
-  .chart.small { height: 220px; }
-  .banner { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 10px;
-            background: var(--blue-soft); color: #2f5577; font-size: 12.5px; line-height: 1.6; }
-  .banner .ic { margin-top: 3px; }
-
-  /* 配对对比 */
-  .versus { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 18px;
-            border-bottom: 1px solid var(--line); }
-  .side { display: flex; align-items: center; gap: 10px; }
-  .side .sq { width: 10px; height: 10px; border-radius: 3px; flex: none; }
-  .side .pname { font-size: 15px; font-weight: 600; }
-  .vs { font-size: 11px; font-weight: 600; color: var(--muted); padding: 3px 8px; border-radius: 6px; background: var(--surface-2); }
-  .versus .cap { margin-left: auto; }
-  .duels { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-  .duel { padding: 14px 18px 16px; }
-  .duel .l { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
-  .duel .va { font-size: 24px; font-weight: 600; letter-spacing: -.5px; margin-top: 6px; font-variant-numeric: tabular-nums; }
-  .duel .va small { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 2px; letter-spacing: 0; }
-  .duel .vb { font-size: 12px; color: var(--muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
-  .duel .bars { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
-  .duel .bars i { display: block; height: 5px; border-radius: 3px; min-width: 2px; transition: width .3s; }
-  .duel .bars i.a { background: var(--orange); } .duel .bars i.b { background: var(--sand); }
-
-  /* 批量实验 */
-  .batch-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
-  .chk { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px;
-         border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 12.5px;
-         cursor: pointer; user-select: none; transition: background .15s, border-color .15s; }
-  .chk input { position: absolute; opacity: 0; pointer-events: none; }
-  .chk .box { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--muted-2);
-              display: inline-flex; align-items: center; justify-content: center; flex: none; }
-  .chk input:checked ~ .box { background: var(--orange); border-color: var(--orange); }
-  .chk input:checked ~ .box::after { content: ""; width: 7px; height: 4px; border-left: 1.8px solid #fff;
-              border-bottom: 1.8px solid #fff; transform: translate(0, -1px) rotate(-45deg); }
-  .chk:has(input:checked) { border-color: #ecc8ba; background: #fdf6f3; }
-  .chk input:focus-visible ~ .box { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .run-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
-  .progress { flex: 1; height: 6px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
-  .progress .fill { height: 100%; width: 0; background: var(--orange); transition: width .3s; }
-  .results { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
-  .table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  .table th, .table td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); }
-  .table th { color: var(--muted); font-weight: 500; font-size: 11.5px; background: var(--surface-2); }
-  .table tr:last-child td { border-bottom: 0; }
-  .table .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .table tr.hl td { background: #fdf8f5; }
-  .table .base { font-size: 10.5px; color: var(--muted); margin-left: 6px; }
-  .tbl-wrap { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .foot { font-size: 11.5px; color: var(--muted); }
-
-  /* 结论报告 */
-  .stats { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-  .stat { padding: 14px 18px 16px; }
-  .stat .l { font-size: 12px; color: var(--muted); }
-  .stat .v { font-size: 24px; font-weight: 600; letter-spacing: -.5px; margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .stat .v small { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 2px; letter-spacing: 0; }
-  .stat .s { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-  .finding { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .finding:last-child { border-bottom: 0; }
-  .finding .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--orange-soft);
-                color: var(--orange-ink); font-size: 12px; font-weight: 600;
-                display: inline-flex; align-items: center; justify-content: center; }
-  .finding .tx { font-family: var(--serif); font-size: 13.5px; line-height: 1.7; color: var(--ink-2); padding-top: 1px; }
-  .finding .tx b { font-family: var(--sans); font-weight: 600; color: var(--ink); }
-
-  /* ---------- 响应式 ---------- */
-  @media (max-width: 1360px) {
-    .col.left { width: 272px; } .col.right { width: 296px; }
-    .hero .big { font-size: 34px; }
-    .brand .sub { display: none; }
-  }
-  @media (max-width: 1100px) {
-    .batch-form { grid-template-columns: 1fr 1fr; }
-    .pair { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 1024px) {
-    html, body { height: auto; }
-    body { overflow: auto; }
-    header { height: auto; flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
-    .hud { margin-left: 0; flex-wrap: wrap; }
-    main { display: block; }
-    .tabpane.active { display: block; }
-    #pane-live.active { display: flex; flex-direction: column; }
-    .center { order: -1; }
-    #stage { flex: none; height: 62vh; min-height: 380px; }
-    .col.left, .col.right { width: auto; border: 0; overflow: visible; }
-    .scroll { overflow: visible; padding: 16px; }
-  }
-  /* ---------- 真实小区沙盘追加样式 ---------- */
-  .seglist { display: flex; flex-direction: column; gap: 6px; }
-  .segbar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--surface-2); }
-  .segbar i { display: block; height: 100%; transition: width .3s; }
-  .segbar i + i { box-shadow: inset 1px 0 0 rgba(255,255,255,.8); }
-  .segrow { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); }
-  .segrow i { width: 8px; height: 8px; border-radius: 2px; }
-  .segrow b { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .gstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; }
-  .gstats div { background: var(--surface-2); border-radius: 7px; padding: 5px 4px; text-align: center; font-size: 10.5px; color: var(--muted); }
-  .gstats b { display: block; font-size: 13.5px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .gstats div.hot { background: var(--danger-soft); color: var(--danger); } .gstats div.hot b { color: var(--danger); }
-  .gline { margin-top: 6px; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
-  .gline b { color: var(--ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
-  .ctl-row { display: flex; gap: 8px; align-items: center; }
-  .ctl-row .btn { flex: 1; }
-  .note { font-size: 11.5px; color: var(--muted); line-height: 1.6; }
-  .tl-labels.site { position: relative; height: 12px; display: block; }
-  .tl-labels.site span { position: absolute; transform: translateX(-50%); }
-  .assume { margin: 0; padding-left: 18px; font-family: var(--serif); font-size: 13px; line-height: 1.8; color: var(--ink-2); }
-  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  @media (max-width: 1100px) { .trio { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 
-<header>
+<header class="top">
   <div class="brand">
     <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
       <rect width="24" height="24" rx="7" fill="#d97757"/>
       <path d="M6 16.5h4.5a2.5 2.5 0 0 0 2.5-2.5v-4a2.5 2.5 0 0 1 2.5-2.5H18" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>
       <circle cx="6" cy="16.5" r="1.9" fill="#fff"/><circle cx="18" cy="7.5" r="1.9" fill="#fff"/>
     </svg>
-    <div>
-      <h1>双清苑配送机器人沙盘</h1>
-      <div class="sub">gate-station last-mile sandbox</div>
-    </div>
+    双清苑配送机器人沙盘
   </div>
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="live" role="tab">实时沙盘</button>
-    <button class="tab" data-tab="result" role="tab">耗时模拟结果</button>
-  </nav>
-  <div class="hud">
-    <span id="chipConn" class="chip"><span class="dot"></span><span>连接中</span></span>
-    <span id="chipPhase" class="chip"><span class="dot"></span><span>—</span></span>
-    <span id="chipClock" class="chip">—</span>
-    <span id="chipPaused" class="chip paused" style="display:none">已暂停</span>
-    <a class="btn" href="/abstract" title="旧版抽象网格沙盘：待命策略对照实验">抽象沙盘</a>
+  <div class="links">
+    <span id="chipConn" class="chip"><span class="dot"></span><span>正在连接</span></span>
+    <a class="btn" href="/guide" target="_blank" rel="noopener">使用手册</a>
+    <a class="btn" href="/abstract" title="另一个沙盘：示意地图上比较机器人空闲时停在哪里">抽象沙盘</a>
   </div>
 </header>
 
-<main>
-  <!-- ============ 实时沙盘 ============ -->
-  <section id="pane-live" class="tabpane active">
-    <aside class="col left">
-      <div class="card">
-        <div class="hd">
-          <span class="t">配送总时长
-            <span class="info" title="骑手把外卖交到门站 → 机器人到达入户门外。包含：排队等车位、舱内等发车、院内行驶、同车前一单的楼内时间、本单上楼。">?</span></span>
-          <span class="cap" id="kScope">—</span>
-        </div>
-        <div class="bd">
-          <div class="hero">
-            <span class="big num" id="kTotal">—</span><span class="unit">分钟 · 均值</span>
-          </div>
-          <div class="hero-sub">P50 <b id="kP50">—</b> · P90 <b id="kP90">—</b> · 样本 <b id="kN">—</b> 单</div>
-          <div class="cmp"><span>排队等车位</span><span><b id="kQueue">—</b></span></div>
-        </div>
-        <div class="cells tiles">
-          <div class="tile"><div class="l">完整周转（假设 12 分钟）</div><div class="v" id="kTurn">—</div></div>
-          <div class="tile"><div class="l">单车运力（假设 10 单/h）</div><div class="v" id="kCap">—</div></div>
-          <div class="tile"><div class="l">平均每趟</div><div class="v" id="kPer">—</div></div>
-          <div class="tile"><div class="l">到站 / 送达 / 站内积压</div><div class="v" id="kOrders">—</div></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="hd"><span class="t">周转时间分段</span><span class="cap">每趟均值 · 分钟</span></div>
-        <div class="bd">
-          <div class="segbar" id="segBar"></div>
-          <div class="seglist" id="segList" style="margin-top:10px"><div class="empty">等第一趟车回站…</div></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="hd"><span class="t">各门站内积压</span><span class="cap">等车位的订单数</span></div>
-        <div class="bd tight"><div id="trendChart" style="height:170px"></div></div>
-      </div>
-    </aside>
+<main class="page">
 
-    <section class="center">
-      <div class="card map-card">
-        <div class="map-hd">
-          <span class="t">双清苑总图</span>
-          <span class="cap" id="mapCap">—</span>
-          <span class="grow"></span>
-          <label class="toggle"><input type="checkbox" id="chkPath" checked><span class="sw"></span>行驶路线</label>
+  <!-- ============ 开头：这页做什么 ============ -->
+  <section class="intro">
+    <h1>晚高峰送外卖，四个门站各需要多少台机器人？</h1>
+    <p class="lead">小区真实的外卖量没有人准确知道，所以由你来填。填好晚高峰的外卖量，这个页面几秒钟内算出双清苑四个门站各需要多少台配送机器人，说明这个数是怎么来的，并演示机器人怎么跑。</p>
+    <div class="how-cap">它模拟的是这样一件事：</div>
+    <ol class="how">
+      <li><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div>
+        <div><b>骑手把外卖交到门站</b><small>四个人行门各有一个门站，骑手不进小区</small></div></li>
+      <li><div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="10" rx="2"/><path d="M5 11h14"/><circle cx="8.5" cy="18.5" r="1.5"/><circle cx="15.5" cy="18.5" r="1.5"/></svg></div>
+        <div><b>机器人装 <span id="howCap">2</span> 单出发</b><small>装满，或者等够时间，就出发</small></div></li>
+      <li><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="10" height="18" rx="1"/><path d="M7.5 7h3M7.5 11h3M7.5 15h3"/><path d="M19 18V8M16.5 10.5L19 8l2.5 2.5"/></svg></div>
+        <div><b>进楼乘电梯，送到家门口</b><small>住户取走；没人在家就放在门口</small></div></li>
+      <li><div class="ico"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></div>
+        <div><b>回到门站，接下一趟</b><small>一趟来回花多久，决定了要多少台</small></div></li>
+    </ol>
+  </section>
+
+  <div class="duo">
+    <!-- ============ 第一步：设定条件 ============ -->
+    <section id="step1">
+      <div class="step-hd"><span class="step-no">第一步</span><h2>设定条件</h2></div>
+      <form class="card pad" id="frm" novalidate>
+        <div class="q">
+          <label class="t" for="f_demand">晚高峰整个小区每小时有多少单外卖？</label>
+          <div class="inrow"><input class="inp" id="f_demand" type="number" inputmode="decimal" min="10" max="800" step="10" value="100"><span class="unit">单/小时</span></div>
+          <div class="presets" id="presets"><span>队友测算过三种估计：</span>
+            <button type="button" data-v="110">低 110</button><button type="button" data-v="200">中 200</button><button type="button" data-v="290">高 290</button></div>
         </div>
-        <div id="stage">
-          <canvas id="cv"></canvas>
-          <div id="hint">正在连接仿真服务…</div>
-          <div class="tooltip" id="tip"></div>
+        <div class="q">
+          <span class="t">每台机器人一趟装几单？</span>
+          <div class="inrow"><div class="seg" id="segCap"><button type="button" data-v="2">2 单</button><button type="button" data-v="3">3 单</button></div></div>
+          <div class="hint">机器人有两个小格和一个大格，一单占一格。2 单 = 只用小格装外卖；3 单 = 大格也用上。</div>
         </div>
-        <div class="fleet">
-          <span class="t">车队状态<span id="fleetTotal">—</span></span>
-          <div class="stack" id="fleetBar"></div>
-          <div class="legend" id="legend"></div>
+        <div class="q">
+          <label class="t" for="f_speed">机器人在小区里开多快？</label>
+          <div class="inrow"><input class="inp" id="f_speed" type="number" inputmode="decimal" min="0.3" max="3" step="0.1" value="1.2"><span class="unit">米/秒</span></div>
+          <div class="hint">1.2 米/秒大约是成年人正常走路的速度。</div>
         </div>
-        <div class="timeline">
-          <span class="tl-day">晚餐高峰</span>
-          <div class="tl-track">
-            <div class="tl-past" id="tlPast"></div>
-            <div class="tl-band ramp" id="tlWarm">预热</div>
-            <div class="tl-band" id="tlPeak">统计高峰 18:00–19:30</div>
-            <div class="tl-band ramp" id="tlTail">收尾</div>
-            <div class="tl-now" id="tlNow" style="left:0%"></div>
+        <details class="more" id="more">
+          <summary>更多假设 <span>（一般不用改）</span></summary>
+          <div class="q">
+            <label class="t" for="f_lift">机器人上楼平均要等多久电梯？</label>
+            <div class="inrow"><input class="inp" id="f_lift" type="number" inputmode="decimal" min="0" max="600" step="5" value="55"><span class="unit">秒</span></div>
+            <div class="hint">没有现场实测，55 秒是假设。</div>
           </div>
-          <div class="tl-labels site" id="tlLabels"></div>
-        </div>
-      </div>
+          <div class="q">
+            <label class="t" for="f_absent">多大比例的订单没人在家？</label>
+            <div class="inrow"><input class="inp" id="f_absent" type="number" inputmode="decimal" min="0" max="100" step="5" value="15"><span class="unit">%</span></div>
+            <div class="hint">没人开门时，机器人等一会儿，再把外卖放在门口，比正常交付多花约一分钟。</div>
+          </div>
+          <div class="q">
+            <label class="t" for="f_wait">装上第一单后，最多再等几分钟就出发？</label>
+            <div class="inrow"><input class="inp" id="f_wait" type="number" inputmode="decimal" min="0" max="30" step="1" value="5"><span class="unit">分钟</span></div>
+            <div class="hint">等久一点更容易装满，但先装上的那一单要多等。</div>
+          </div>
+        </details>
+        <button class="btn go" id="btnGo" type="submit">计算所需机器人</button>
+        <div class="msg" id="formMsg" role="status"></div>
+      </form>
     </section>
 
-    <aside class="col right">
-      <div class="card">
-        <div class="hd"><span class="t">运行控制</span><span class="cap" id="runCap">—</span></div>
-        <div class="bd stack-v">
-          <div class="ctl-row">
-            <button class="btn primary" id="btnPause">暂停</button>
-            <button class="btn" id="btnReset">重跑本轮</button>
-          </div>
-          <div>
-            <div class="flabel" style="margin-bottom:5px">仿真速度（1 秒真实时间 = 多少秒仿真）</div>
-            <div class="seg full" id="segSpeed"></div>
-          </div>
-        </div>
+    <!-- ============ 第二步：结果 ============ -->
+    <section id="step2">
+      <div class="step-hd"><span class="step-no">第二步</span><h2>结果：需要多少台</h2></div>
+      <div class="card pad" id="resCard">
+        <div class="stale-bar">条件已修改，下面还是上一次的结果。<button type="button" class="btn dark" id="btnRedo">重新计算</button></div>
+        <div class="empty" id="resEmpty">正在按默认条件计算…</div>
+        <div class="fade" id="resBody" hidden></div>
       </div>
-      <div class="card">
-        <div class="hd"><span class="t">四个门站</span><span class="cap">接单 / 待命 / 在途 / 积压</span></div>
-        <div class="bd" id="gateList"><div class="empty">等待数据…</div></div>
-      </div>
-      <div class="card">
-        <div class="hd"><span class="t">参数</span><span class="cap" id="dirtyCap"></span></div>
-        <div class="bd stack-v">
-          <div>
-            <div class="flabel" style="margin-bottom:5px">需求与车队档位
-              <span class="info" title="队友存量测算的三档：低 110 单/h · 17 台；中 200 单/h · 25 台；高 290 单/h · 35 台。改下面的数字会变成「自定义」。">?</span></div>
-            <div class="seg full" id="segLevel">
-              <button data-v="low">低位</button><button data-v="mid">中位</button><button data-v="high">高位</button><button data-v="custom">自定义</button>
-            </div>
-          </div>
-          <div class="form-grid">
-            <div class="field full"><label>全社区晚高峰需求（单/小时）</label><input id="f_demand" type="number" min="10" max="800" step="10"></div>
-            <div class="field"><label>① 东北门车数</label><input id="f_fleet_ne" type="number" min="1" max="40"></div>
-            <div class="field"><label>② 西北门车数</label><input id="f_fleet_nw" type="number" min="1" max="40"></div>
-            <div class="field"><label>③ 西南门车数</label><input id="f_fleet_sw" type="number" min="1" max="40"></div>
-            <div class="field"><label>④ 东南门车数</label><input id="f_fleet_se" type="number" min="1" max="40"></div>
-            <div class="field"><label>每趟最多几单
-              <span class="info" title="2 = 只用两个小舱装外卖（基准）；3 = 大舱也装外卖（敏感性）。一单一舱，不混舱。">?</span></label>
-              <select id="f_cap"><option value="2">2 单（两小舱）</option><option value="3">3 单（含大舱）</option></select></div>
-            <div class="field"><label>最长等单（秒）</label><input id="f_max_wait_s" type="number" min="0" max="1800" step="30"></div>
-            <div class="field"><label>候梯均值（秒，假设）</label><input id="f_lift_wait_s" type="number" min="0" max="600" step="5"></div>
-            <div class="field"><label>无人在家比例</label><input id="f_absent_p" type="number" min="0" max="1" step="0.05"></div>
-            <div class="field"><label>行驶速度（m/s）
-              <span class="info" title="主路和宅前路上的行驶速度，这里两个一起改。默认 1.2，在文献范围内；汇报稿写的是 0.8。单元内 0.5、门区 0.3 不变。">?</span></label>
-              <input id="f_road_speed" type="number" min="0.3" max="3" step="0.1"></div>
-            <div class="field"><label>随机种子</label><input id="f_seed" type="number" min="1" step="1"></div>
-          </div>
-          <label class="toggle spread"><span>备用车也上线<small>默认每站留 1 台不上线（故障 / 充电备用）</small></span>
-            <input type="checkbox" id="f_spare_active"><span class="sw"></span></label>
-          <button class="btn orange" id="btnApply">应用并重跑</button>
-        </div>
-      </div>
-    </aside>
+    </section>
+  </div>
+
+  <!-- ============ 第三步：为什么 ============ -->
+  <section id="step3">
+    <div class="step-hd"><span class="step-no">第三步</span><h2>为什么是这个数</h2></div>
+    <div class="card pad" id="whyCard">
+      <div class="empty" id="whyEmpty">算出结果后，这里会说明原因。</div>
+      <div class="fade" id="whyBody" hidden></div>
+    </div>
   </section>
 
-  <!-- ============ 耗时模拟结果 ============ -->
-  <section id="pane-result" class="tabpane">
-    <div class="scroll"><div class="page" id="resultPage">
-      <div class="page-hd">
-        <div><h2>最后一公里配送耗时模拟</h2>
-          <p class="lead" id="resLead">读取批量模拟结果…</p></div>
-        <div class="acts"><button class="btn" id="btnReload">重新读取</button></div>
+  <!-- ============ 第四步：看它怎么跑 ============ -->
+  <section id="step4">
+    <div class="step-hd"><span class="step-no">第四步</span><h2>看它怎么跑</h2><span class="sub" id="liveCap">按算出的台数，在小区真实总图上演示一个晚上</span></div>
+    <div class="card" style="overflow:hidden">
+      <div class="livebar">
+        <div class="clock"><b id="clock">--:--</b><span id="chipPhase" class="chip"><span class="dot"></span><span>—</span></span></div>
+        <div class="stats">
+          <div class="stat"><b id="nCreated">—</b><span>已到门站的外卖</span></div>
+          <div class="stat"><b id="nDone">—</b><span>已送到家门口</span></div>
+          <div class="stat" id="statWait"><b id="nWait">—</b><span>正在排队等车</span></div>
+        </div>
+        <div class="ctl">
+          <button class="btn dark" id="btnPause" type="button">暂停</button>
+          <button class="btn" id="btnReset" type="button">重新开始</button>
+          <span class="lbl">播放速度</span><div class="seg small" id="segSpeed"></div>
+        </div>
       </div>
-      <div id="resBody"></div>
-    </div></div>
+      <div class="note bad" id="noteConn" hidden>和沙盘服务的连接断开了，正在自动重连。画面先停住，连上以后继续。</div>
+      <div class="note" id="noteDone" hidden>今晚的外卖已经全部送完。<button type="button" class="btn dark" id="btnAgain">重新开始</button></div>
+      <div class="note" id="noteDiff" hidden>画面里的机器人数量和第二步的结果不一样（可能在别的窗口改过）。<button type="button" class="btn dark" id="btnSync">按第二步的结果重新开始</button></div>
+      <div class="livegrid">
+        <div id="stage">
+          <canvas id="cv"></canvas>
+          <div id="hint">正在连接沙盘服务…</div>
+          <div class="tooltip" id="tip"></div>
+        </div>
+        <aside class="side">
+          <div>
+            <h3>圆点是机器人，颜色表示它在做什么</h3>
+            <ul class="key" id="keyRobots"></ul>
+          </div>
+          <div>
+            <h3>楼的颜色表示归哪个门送</h3>
+            <ul class="key" id="keyGates"></ul>
+          </div>
+          <div>
+            <h3>其他记号</h3>
+            <ul class="key">
+              <li><span class="sw"><i class="d" style="background:#141413;width:16px;height:16px;border:0"></i></span><span>黑圆圈 ①–④：四个人行门。旁边的黑色标签是门名，有外卖排队等车时会写「排队几单」，超过 4 单变红</span></li>
+              <li><span class="sw"><i class="b" style="background:#fff;border-color:#8a877d;height:13px"></i></span><span>门旁的小方框：门站，机器人在这里装外卖、等待</span></li>
+              <li><span class="sw"><i class="d" style="background:#d97757;width:15px;height:15px;border:0"></i></span><span>楼上的橙色圆圈数字：这栋楼还有几单没送到</span></li>
+              <li><span class="sw"><i style="width:18px;border-top:2px dashed #6a9bcc"></i></span><span>虚线：机器人接下来要走的路</span></li>
+            </ul>
+            <label class="toggle" style="margin-top:10px"><input type="checkbox" id="chkPath" checked>显示机器人要走的路</label>
+          </div>
+          <div class="key"><small>鼠标停在机器人、门或楼上，可以看详情。</small></div>
+        </aside>
+      </div>
+      <div class="timeline">
+        <div class="tl-track">
+          <div class="tl-band ramp" id="tlWarm">预热</div>
+          <div class="tl-band peak" id="tlPeak">高峰（结果只统计这一段）</div>
+          <div class="tl-band ramp" id="tlTail">收尾</div>
+          <div class="tl-band" id="tlAfter">不再来新单，送完就结束</div>
+          <div class="tl-past" id="tlPast"></div>
+          <div class="tl-now" id="tlNow" style="left:0%"></div>
+        </div>
+        <div class="tl-labels" id="tlLabels"></div>
+        <p class="tl-note">这条是今晚的时间轴，黑线是现在。预热时外卖逐渐变多，收尾时逐渐变少。画面演示的是模拟的其中一个晚上；第二步的结果只统计高峰这一段到门站的外卖。</p>
+      </div>
+    </div>
   </section>
+
+  <!-- ============ 页脚 ============ -->
+  <footer>
+    <details class="card assume">
+      <summary>模型用了哪些假设</summary>
+      <ul id="assumeList"><li>连接上沙盘服务后显示。</li></ul>
+    </details>
+    <div class="foot-links">
+      <a href="/guide" target="_blank" rel="noopener">使用手册</a>
+      <span><a href="/lastmile/results" id="lnkData">详细实验数据（下载）</a> <small id="dataMsg">提前批量算好的全部方案，数据文件</small></span>
+      <a href="/abstract">抽象沙盘</a>
+    </div>
+  </footer>
 </main>
 
 <script src="/vendor/echarts.min.js"></script>
@@ -555,58 +437,48 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const FONT = getComputedStyle(document.body).fontFamily;
+/* 机器人的六种状态：名字用白话；颜色与第三步的时间条一致 */
 const STATE = {
-  LOADING: { name: "接单中", color: "#d97757" },
-  IDLE:    { name: "站内待命", color: "#b0aea5" },
-  OUT:     { name: "去程行驶", color: "#6a9bcc" },
-  INDOOR:  { name: "楼内交付", color: "#141413" },
-  BACK:    { name: "返站", color: "#788c5d" },
+  LOADING: { name: "在门站装外卖", color: "#d97757" },
+  IDLE:    { name: "在门站等着", color: "#b0aea5" },
+  OUT:     { name: "去送外卖", color: "#6a9bcc" },
+  INDOOR:  { name: "在楼里送", color: "#141413" },
+  BACK:    { name: "送完回门站", color: "#788c5d" },
   SPARE:   { name: "备用", color: "#e3dfd2" },
 };
-const ORDER = ["LOADING", "IDLE", "OUT", "INDOOR", "BACK", "SPARE"];
+const STATE_KEY = [
+  ["LOADING", "在门站装外卖"], ["IDLE", "在门站等着轮到自己"], ["OUT", "去送外卖（数字 = 车上还有几单）"],
+  ["INDOOR", "在楼里：等电梯、上楼、交给住户"], ["BACK", "送完，回门站"], ["SPARE", "备用车，不出车"],
+];
 const GATE_TINT = { NE: "#f3d9cf", NW: "#d9e5f1", SW: "#e1e8d5", SE: "#eee2c4" };
 const GATE_COLOR = { NE: "#d97757", NW: "#6a9bcc", SW: "#788c5d", SE: "#b08d3c" };
 const NO_ORDER_FILL = "#e9e6dc";      // 不接外卖订单的楼（14、24 号楼）
+const CIRCLED = ["", "①", "②", "③", "④"];
+/* 一趟来回的五段（字段名是 /site/size 返回的 turnaround 里的键） */
 const SEGS = [
-  ["cyc_load", "站内装载等待", "#d97757"], ["cyc_drive", "去程行驶（含宅前路）", "#6a9bcc"],
-  ["cyc_indoor", "楼内（门禁 / 候梯 / 乘梯 / 走道）", "#141413"],
-  ["cyc_handover", "交付（取件或机械臂放置）", "#8a877d"], ["cyc_return", "返站", "#788c5d"],
+  ["load_wait", "在门站等单、装车", "#d97757"], ["drive_out", "开到楼下", "#6a9bcc"],
+  ["indoor", "在楼里（等电梯、上下楼）", "#141413"], ["handover", "交给住户", "#8a877d"],
+  ["drive_back", "开回门站", "#788c5d"],
 ];
-const PARAM_KEYS = ["demand", "fleet_ne", "fleet_nw", "fleet_sw", "fleet_se", "cap", "max_wait_s",
-                    "lift_wait_s", "absent_p", "road_speed", "seed"];
-const S = { ws: null, world: null, snap: null, robotPos: [], view: null, series: [], lastMinute: -1,
-            level: "custom", dirty: false, hover: null };
+const S = { ws: null, world: null, snap: null, robotPos: [], view: null, hover: null,
+            cap: 2, result: null, resultKey: null, computing: false, wantLive: null,
+            formInit: false, autoDone: false, charts: [], lastMatch: 0, fresh: true };
 
 const min1 = v => v == null ? "—" : (v / 60).toFixed(1);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const hhmm = t => { const m = Math.round(t / 60); return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
-
-/* ======================== 图表 ======================== */
-function axisStyle() {
-  return { axisLine: { lineStyle: { color: "#dcd8cc" } }, axisTick: { show: false },
-           axisLabel: { color: "#8a877d", fontSize: 10.5, fontFamily: FONT },
-           splitLine: { lineStyle: { color: "#eeebe2" } } };
-}
-function baseOption(extra = {}) {
-  return Object.assign({
-    animation: false, textStyle: { fontFamily: FONT },
-    grid: { left: 36, right: 12, top: 26, bottom: 24 },
-    tooltip: { trigger: "axis", backgroundColor: "#141413", borderWidth: 0,
-               textStyle: { color: "#faf9f5", fontSize: 11.5, fontFamily: FONT } },
-    legend: { top: 0, right: 0, itemWidth: 10, itemHeight: 6, textStyle: { color: "#8a877d", fontSize: 10.5, fontFamily: FONT } },
-  }, extra);
-}
-const chartTrend = echarts.init($("trendChart"));
-const resultCharts = [];
-function updateTrend() {
-  if (!S.world) return;
-  chartTrend.setOption(baseOption({
-    xAxis: Object.assign({ type: "category", data: S.series.map(p => hhmm(p.t)), boundaryGap: false }, axisStyle()),
-    yAxis: Object.assign({ type: "value", minInterval: 1 }, axisStyle()),
-    series: S.world.gates.map(g => ({
-      name: g.name, type: "line", showSymbol: false, lineStyle: { width: 1.6 },
-      color: GATE_COLOR[g.id], data: S.series.map(p => p.q[g.id]) })),
-  }), true);
+const trim = v => String(+(+v).toFixed(2));            // 100.0 → "100"，1.20 → "1.2"
+const gateBadge = g => `<span class="gno" style="background:${GATE_COLOR[g.id]}">${g.no}</span>`;
+/* [5,6,7,8,9] → "5–9"；[2,3,4,10,11,12] → "2–4、10–12" */
+function ranges(ids) {
+  const out = []; let a = null, b = null;
+  for (const v of [...ids].sort((x, y) => x - y)) {
+    if (b !== null && v === b + 1) { b = v; continue; }
+    if (a !== null) out.push(a === b ? `${a}` : `${a}–${b}`);
+    a = b = v;
+  }
+  if (a !== null) out.push(a === b ? `${a}` : `${a}–${b}`);
+  return out.join("、");
 }
 
 /* ======================== 地图 ======================== */
@@ -738,7 +610,7 @@ function drawBuildings(snap) {
   const fs = Math.max(10, Math.min(14, K(11))), dot = Math.max(1.3, Math.min(2.4, K(1.2)));
   for (const b of S.world.buildings) {
     const st = snap && snap.buildings[b.id] || [0, 0], hov = S.hover && S.hover.b === b;
-    // 真实轮廓；按所属门着色，不接单的楼用中性色
+    // 真实轮廓；按归哪个门着色，不接外卖的楼用中性色
     ctx.fillStyle = b.orders ? GATE_TINT[b.gate] : NO_ORDER_FILL;
     ctx.strokeStyle = hov ? "#141413" : b.orders ? "#b9b3a2" : "#cbc6b7";
     ctx.lineWidth = hov ? 1.6 : 1;
@@ -772,12 +644,16 @@ function layoutRobots(snap) {
   S.berths = [];
   w.gates.forEach((g, gi) => {
     let cx = X(g.station[0]);
-    const cy = Y(g.station[1]), cols = 3;
+    // 列数跟这个门的车数走（车多时不排成一长条），一晚之内不变
+    const cols = Math.max(3, Math.ceil(Math.sqrt(snap.gates[gi].fleet)));
     const list = [...atGate[gi].LOADING, ...atGate[gi].IDLE, ...atGate[gi].SPARE];
-    const rows = Math.max(2, Math.ceil(list.length / cols));
-    // 泊位框是示意，按屏幕像素画；压到门的编号圆点时往旁边让开
-    const gx = X(g.pos[0]), gy = Y(g.pos[1]), bw = cols * cell + 6, top = cy - cell - 3, bh = rows * cell + 6;
+    const rows = Math.max(2, Math.ceil(list.length / cols)), bw = cols * cell + 6, bh = rows * cell + 6;
+    // 泊位框是示意，按屏幕像素画；车很多时框会变大，别画出地图外面
+    const cy = Math.max(cell + 7, Math.min(Y(g.station[1]), H - bh + cell - 1)), top = cy - cell - 3;
+    // 压到门的编号圆点时往旁边让开
+    const gx = X(g.pos[0]), gy = Y(g.pos[1]);
     if (Math.abs(gx - cx) < bw / 2 + 12 && gy > top - 12 && gy < top + bh + 12) cx = gx + (cx >= gx ? 1 : -1) * (bw / 2 + 13);
+    cx = Math.max(bw / 2 + 4, Math.min(W - bw / 2 - 4, cx));
     S.berths.push({ cx, cy, cols, rows, cell, g });
     list.forEach((r, i) => pos.push({
       r, x: cx + (i % cols - (cols - 1) / 2) * cell, y: cy + (Math.floor(i / cols) - 0.5) * cell }));
@@ -798,7 +674,7 @@ function drawStations(snap) {
     ctx.fillStyle = "#141413"; ctx.beginPath(); ctx.arc(gx, gy, 9, 0, Math.PI * 2); ctx.fill();
     label(String(g.no), gx, gy + 0.5, `600 10.5px ${FONT}`, "#faf9f5");
     const south = g.pos[1] > S.world.map_size[1] / 2;
-    pill(g.name + (gs.queue ? ` · 积压 ${gs.queue}` : ""), gx, gy + (south ? 21 : -21),
+    pill(g.name + (gs.queue ? ` · 排队 ${gs.queue} 单` : ""), gx, gy + (south ? 21 : -21),
          gs.queue > 4 ? "#b3402c" : "#141413", "#faf9f5");
   });
 }
@@ -870,16 +746,18 @@ function showTip(ev) {
   let html = "";
   if (h.r) {
     const g = S.world.gates[h.r[4]];
-    html = `<div class="tt-h">机器人 #${h.r[0]} · ${STATE[h.r[3]].name}</div>
-            <div class="tt-b">所属：${g.name} · 舱内 ${h.r[5]} 单</div>`;
+    html = `<div class="tt-h">${h.r[0]} 号机器人 · ${STATE[h.r[3]].name}</div>
+            <div class="tt-b">属于${g.name}的门站 · 车上有 ${h.r[5]} 单</div>`;
   } else if (h.g) {
     const gs = S.snap.gates[h.gi];
-    html = `<div class="tt-h">${h.g.no} ${h.g.name} · 到站份额 ${(h.g.share * 100).toFixed(1)}%（片区 ${h.g.households} 户）</div>
-            <div class="tt-b">服务楼栋：${h.g.buildings.join("、")} 号楼<br>车队 ${gs.fleet} 台（运营 ${gs.operating}）· 积压 ${gs.queue} 单</div>`;
+    html = `<div class="tt-h">${CIRCLED[h.g.no] || h.g.no} ${h.g.name} · 负责 ${ranges(h.g.buildings)} 号楼</div>
+            <div class="tt-b">这一片 ${h.g.households} 户，全小区 ${(h.g.share * 100).toFixed(0)}% 的外卖从这个门进<br>共 ${gs.fleet} 台机器人${gs.fleet > gs.operating ? `（${gs.operating} 台出车 + ${gs.fleet - gs.operating} 台备用）` : ""} · 排队等车 ${gs.queue} 单</div>`;
   } else {
     const st = S.snap.buildings[h.b.id] || [0, 0], g = S.world.gates.find(x => x.id === h.b.gate);
-    html = `<div class="tt-h">${h.b.name} · 归 ${g.name}</div>
-            <div class="tt-b">${h.b.orders ? `最高 ${h.b.floors} 层 · ${h.b.units.length} 个单元 · ${h.b.households} 户` : "不接外卖订单"}<br>待送 ${st[0]} 单 · 已送达 ${st[1]} 单</div>`;
+    html = h.b.orders
+      ? `<div class="tt-h">${h.b.name} · 归${g.name}送</div>
+         <div class="tt-b">最高 ${h.b.floors} 层 · ${h.b.units.length} 个单元 · ${h.b.households} 户<br>还没送到 ${st[0]} 单 · 已送到 ${st[1]} 单</div>`
+      : `<div class="tt-h">${h.b.name}</div><div class="tt-b">不是住宅，不接外卖</div>`;
   }
   tip.innerHTML = html; tip.style.opacity = 1;
   const tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -891,239 +769,364 @@ stage.addEventListener("mousemove", showTip);
 stage.addEventListener("mouseleave", () => { S.hover = null; $("tip").style.opacity = 0; renderMap(); });
 $("chkPath").addEventListener("change", renderMap);
 
-/* ======================== 面板 ======================== */
-function updateHeader(snap) {
-  const ph = $("chipPhase");
-  ph.className = "chip" + (snap.phase === "高峰" ? " peak" : "");
-  ph.lastElementChild.textContent = snap.phase;
-  $("chipClock").innerHTML = `<b>${snap.hour}</b>`;
-  $("chipPaused").style.display = snap.paused ? "" : "none";
-  $("btnPause").textContent = snap.paused ? "继续" : "暂停";
-  $("runCap").textContent = snap.finished ? "本轮已送完，可重跑" : snap.phase;
-  document.querySelectorAll("#segSpeed button").forEach(b => b.classList.toggle("on", +b.dataset.v === snap.speed));
-  const w = S.world, t0 = w.t0, t1 = S.tlEnd, pc = t => Math.max(0, Math.min(100, (t - t0) / (t1 - t0) * 100));
-  $("tlNow").style.left = pc(snap.t) + "%"; $("tlPast").style.width = pc(snap.t) + "%";
-}
-function updatePanels(snap) {
-  const k = snap.kpi, a = snap.assumed;
-  $("kScope").textContent = snap.kpi_scope;
-  $("kTotal").textContent = min1(k.total_mean);
-  $("kP50").textContent = k.total_p50 == null ? "—" : min1(k.total_p50) + " 分钟";
-  $("kP90").textContent = k.total_p90 == null ? "—" : min1(k.total_p90) + " 分钟";
-  $("kN").textContent = k.n;
-  $("kQueue").textContent = k.queue_mean == null ? "—" : `均值 ${min1(k.queue_mean)} · P90 ${min1(k.queue_p90)} 分钟`;
-  const turn = $("kTurn"); turn.innerHTML = k.turn_mean == null ? "—" : `${min1(k.turn_mean)}<small>分钟</small>`;
-  turn.classList.toggle("alert", k.turn_mean != null && k.turn_mean > a.turnaround);
-  const cap = $("kCap"); cap.innerHTML = k.cap_cycle == null ? "—" : `${k.cap_cycle.toFixed(1)}<small>单/车·h</small>`;
-  cap.classList.toggle("alert", k.cap_cycle != null && k.cap_cycle < a.capacity);
-  $("kPer").innerHTML = k.per_trip == null ? "—" : `${k.per_trip.toFixed(2)}<small>单</small>`;
-  $("kOrders").textContent = `${snap.created} / ${snap.delivered} / ${snap.waiting}`;
-  $("kOrders").classList.toggle("alert", snap.waiting > 8);
-
-  // 周转分段
-  if (k.turn_mean != null) {
-    const tot = SEGS.reduce((s, x) => s + (k[x[0]] || 0), 0) || 1;
-    $("segBar").innerHTML = SEGS.map(x => `<i style="width:${(k[x[0]] || 0) / tot * 100}%;background:${x[2]}"></i>`).join("");
-    $("segList").innerHTML = SEGS.map(x =>
-      `<div class="segrow"><i style="background:${x[2]}"></i><span>${x[1]}</span><b>${min1(k[x[0]])}</b></div>`).join("") +
-      `<div class="segrow" style="border-top:1px dashed var(--line);padding-top:6px"><i></i><span>合计 / 队友假设</span>
-       <b>${min1(tot)} / ${(a.turnaround / 60).toFixed(0)}</b></div>`;
+/* ======================== 第一步：条件 ======================== */
+const FIELDS = [      // [输入框, 叫法, 最小, 最大, 单位]
+  ["f_demand", "外卖量", 10, 800, "单/小时"], ["f_speed", "机器人的速度", 0.3, 3, "米/秒"],
+  ["f_lift", "等电梯的时间", 0, 600, "秒"], ["f_absent", "没人在家的比例", 0, 100, "%"],
+  ["f_wait", "最多再等几分钟", 0, 30, "分钟"],
+];
+/* 读表单 → /site/size 的请求体；填得不对时返回 errs（不发请求）。页面上一个速度同时管主路和楼前小路 */
+function readForm() {
+  const v = {}, errs = [];
+  for (const [id, name, lo, hi, unit] of FIELDS) {
+    const el = $(id), raw = el.value.trim(), x = raw === "" ? NaN : Number(raw);
+    const bad = !Number.isFinite(x) || x < lo || x > hi;
+    el.classList.toggle("bad", bad);
+    if (bad) { errs.push(`「${name}」请填 ${lo} 到 ${hi} 之间的数（${unit}）。`); if (el.closest("details")) $("more").open = true; }
+    v[id] = x;
   }
-  // 车队状态
-  const total = snap.robots.length;
-  $("fleetTotal").textContent = `共 ${total} 台`;
-  $("fleetBar").innerHTML = ORDER.map(s => `<i style="width:${(snap.state_counts[s] || 0) / total * 100}%;background:${STATE[s].color}"></i>`).join("");
-  $("legend").innerHTML = ORDER.map(s =>
-    `<span><i style="background:${STATE[s].color}${s === "SPARE" ? ";border:1px solid #8a877d" : ""}"></i>${STATE[s].name} <b>${snap.state_counts[s] || 0}</b></span>`).join("");
-  // 四门
-  $("gateList").innerHTML = snap.gates.map((g, i) => {
-    const wg = S.world.gates[i], hot = g.queue > 4;
-    return `<div class="gate">
-      <div class="gate-hd"><span class="gname"><span class="gid" style="background:${GATE_COLOR[g.id]}">${wg.no}</span>${g.name}
-        <span class="muted" style="font-weight:400">${g.fleet} 台${g.spare ? `（含备用 ${g.spare}）` : ""}</span></span>
-        <span class="pill ${hot ? "bad" : g.queue ? "" : "good"}">${hot ? "车不够" : g.queue ? "有排队" : "接得住"}</span></div>
-      <div class="gstats"><div><b>${g.loading.length}/${snap.params.slots}</b>接单中</div><div><b>${g.idle}</b>待命</div>
-        <div><b>${g.out}</b>在途</div><div class="${hot ? "hot" : ""}"><b>${g.queue}</b>积压</div></div>
-      <div class="gline"><span>总时长 均值 <b>${min1(g.total_mean)}</b> · P90 <b>${min1(g.total_p90)}</b> 分钟</span>
-        <span>周转 <b>${min1(g.turn_mean)}</b></span></div>
-      <div class="gline"><span>接单位空缺 <b>${(g.vacant_share * 100).toFixed(0)}%</b> · 积压峰值 <b>${g.queue_peak}</b> 单</span>
-        <span>在忙 <b>${(g.util * 100).toFixed(0)}%</b></span></div></div>`;
-  }).join("");
-  $("mapCap").textContent = `${S.world.name} · CAD 总图 · 需求 ${snap.params.demand} 单/h`;
+  if (errs.length) return { errs };
+  return { errs, payload: { demand: v.f_demand, cap: S.cap, road_speed: v.f_speed, path_speed: v.f_speed,
+                            lift_wait_s: v.f_lift, absent_p: v.f_absent / 100, max_wait_s: v.f_wait * 60 } };
 }
-function collectSeries(snap) {
-  if (S.series.length && snap.t < S.series[S.series.length - 1].t) { S.series = []; S.lastMinute = -1; }
-  const m = Math.floor(snap.t / 60);
-  if (m === S.lastMinute) return;
-  S.lastMinute = m;
-  const q = {}; snap.gates.forEach(g => q[g.id] = g.queue);
-  S.series.push({ t: snap.t, q });
-  if (S.series.length > 600) S.series.shift();
-  updateTrend();
+function setCap(v) {
+  S.cap = v; $("howCap").textContent = v;
+  document.querySelectorAll("#segCap button").forEach(b => b.classList.toggle("on", +b.dataset.v === v));
 }
-
-/* ---------- 参数表单 ---------- */
-function setLevel(v) {
-  S.level = v;
-  document.querySelectorAll("#segLevel button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+function syncPresets() {
+  const d = Number($("f_demand").value);
+  document.querySelectorAll("#presets button").forEach(b => b.classList.toggle("on", +b.dataset.v === d));
 }
+/* 页面刚打开时，表单跟着服务端正在演示的那组条件（新启动的服务就是默认值），这样刷新页面不会打断演示 */
 function fillForm(p) {
-  for (const k of PARAM_KEYS) $("f_" + k).value = p[k];
-  $("f_spare_active").checked = !!p.spare_active;
-  setLevel(p.level);
+  $("f_demand").value = trim(p.demand); $("f_speed").value = trim(p.road_speed);
+  $("f_lift").value = trim(p.lift_wait_s); $("f_absent").value = trim(p.absent_p * 100); $("f_wait").value = trim(p.max_wait_s / 60);
+  setCap(p.cap === 3 ? 3 : 2); syncPresets();
 }
-function markDirty(on) {
-  S.dirty = on; $("dirtyCap").textContent = on ? "已修改，未应用" : ""; $("dirtyCap").className = "cap" + (on ? " warn" : "");
+/* 条件改过而没重算：结果变灰并提示，不把旧数当成现在的数 */
+function refreshStale() {
+  const { payload } = readForm();
+  const stale = !!S.result && (!payload || JSON.stringify(payload) !== S.resultKey);
+  $("resCard").classList.toggle("is-stale", stale); $("whyCard").classList.toggle("is-stale", stale);
+  $("btnGo").classList.toggle("nudge", stale);
 }
-function syncParams(p) { if (!S.dirty) fillForm(p); }
-document.querySelectorAll("#segLevel button").forEach(b => b.addEventListener("click", () => {
-  const v = b.dataset.v; setLevel(v);
-  const lv = S.world && S.world.levels[v];
-  if (lv) { $("f_demand").value = lv.demand; for (const g of ["ne", "nw", "sw", "se"]) $("f_fleet_" + g).value = lv.fleet[g.toUpperCase()]; }
-  markDirty(true);
-}));
-for (const k of PARAM_KEYS) $("f_" + k).addEventListener("input", () => {
-  if (k === "demand" || k.startsWith("fleet_")) setLevel("custom");
-  markDirty(true);
+function onEdit() { syncPresets(); setMsg(""); refreshStale(); }
+for (const f of FIELDS) $(f[0]).addEventListener("input", onEdit);
+$("presets").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  $("f_demand").value = b.dataset.v; onEdit();
 });
-$("f_spare_active").addEventListener("change", () => markDirty(true));
-function send(obj) { if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify(obj)); }
-$("btnApply").addEventListener("click", () => {
-  const params = { level: S.level, spare_active: $("f_spare_active").checked };
-  for (const k of PARAM_KEYS) params[k] = Number($("f_" + k).value);
-  params.path_speed = params.road_speed;   // 页面只有一个速度输入框，宅前路跟主路一起改
-  send({ type: "set_params", params }); markDirty(false); S.series = []; S.lastMinute = -1;
+$("segCap").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  setCap(+b.dataset.v); onEdit();
 });
-$("btnPause").addEventListener("click", () => send({ type: "pause" }));
-$("btnReset").addEventListener("click", () => { send({ type: "reset" }); S.series = []; S.lastMinute = -1; });
-
-/* ---------- 标签页 ---------- */
-document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
-  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === t));
-  document.querySelectorAll(".tabpane").forEach(p => p.classList.toggle("active", p.id === "pane-" + t.dataset.tab));
-  if (t.dataset.tab === "result") loadResults(); else { chartTrend.resize(); resizeMap(); }
-  resultCharts.forEach(c => c.resize());      // 隐藏时宽度为 0，切页后必须 resize
-}));
-window.addEventListener("resize", () => { chartTrend.resize(); resultCharts.forEach(c => c.resize()); });
-
-/* ======================== 耗时模拟结果 ======================== */
-function tableHtml(head, rows) {
-  return `<div class="tbl-wrap"><table class="table"><thead><tr>${head.map((h, i) => `<th class="${i ? "num" : ""}">${h}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(r => `<tr class="${r.hl ? "hl" : ""}">${r.c.map((c, i) => `<td class="${i ? "num" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+function setMsg(text, err) { const m = $("formMsg"); m.textContent = text; m.className = "msg" + (err ? " err" : ""); }
+function setBusy(on) {
+  S.computing = on;
+  $("btnGo").disabled = on; $("btnGo").textContent = on ? "正在计算…" : "计算所需机器人"; $("btnRedo").disabled = on;
+  $("resCard").classList.toggle("is-busy", on); $("whyCard").classList.toggle("is-busy", on);
+  clearTimeout(S.slowTimer);
+  if (on) {
+    setMsg("正在模拟 10 个晚高峰，一般一两秒。");
+    S.slowTimer = setTimeout(() => setMsg("外卖量大、机器人多的时候会久一些，请稍等，最长一分钟。"), 5000);
+  }
 }
-function mkChart(id, option) {
-  const c = echarts.init($(id)); c.setOption(option); resultCharts.push(c); return c;
+function errorText(status, detail) {
+  if (status === 0) return "连不上沙盘服务。请确认服务还开着，再点一次。";
+  if (status === 503) return "上一次计算还没结束，请过几秒再点一次。";
+  if (status === 504) return "这组条件算了一分钟还没算完，已经放弃。把外卖量调小一些再试。";
+  if (status === 400 || status === 422) return "条件填得不对：" + (detail || "请检查上面的数字。");
+  return `计算出错了（错误码 ${status}）${detail ? "：" + detail : "。"}`;
 }
-async function loadResults() {
-  const body = $("resBody");
-  let R;
+/* auto = 页面刚打开时的那一次：演示画面已经是同一组条件就不重启它 */
+async function compute(auto) {
+  if (S.computing) return;
+  const { errs, payload } = readForm();
+  if (errs.length) { setMsg(errs[0], true); return; }
+  setBusy(true);
+  const t0 = performance.now();
+  let err = null;
   try {
-    const resp = await fetch("/lastmile/results");
-    if (!resp.ok) throw new Error((await resp.json()).error);
-    R = await resp.json();
-  } catch (e) {
-    $("resLead").textContent = "还没有批量结果。";
-    body.innerHTML = `<div class="banner">在仓库根目录运行 <b>.venv/bin/python -X utf8 -m sim.lastmile</b>，约一分半钟后回到这里点「重新读取」。</div>`;
+    const resp = await fetch("/site/size", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+    let data = null;
+    try { data = await resp.json(); } catch (e) { /* 不是 JSON：按状态码报错 */ }
+    if (!resp.ok || !data || !data.ok) err = errorText(resp.status, data && typeof data.error === "string" ? data.error : "");
+    else {
+      S.result = data; S.resultKey = JSON.stringify(payload); S.secs = (performance.now() - t0) / 1000;
+      renderResult(); renderWhy(); renderAssumptions();
+      applyLive(data.live_params, !auto);
+    }
+  } catch (e) { err = errorText(0); }
+  setBusy(false);
+  setMsg(err || "", !!err);
+  if (err && !S.result) $("resEmpty").textContent = "还没有结果。请检查左边的条件，再点「计算所需机器人」。";
+  refreshStale();
+}
+$("frm").addEventListener("submit", ev => { ev.preventDefault(); compute(false); });
+$("btnRedo").addEventListener("click", () => compute(false));
+
+/* ======================== 第二步：结果 ======================== */
+const fleetOf = (g, max) => g.hit_limit ? max + g.spare : g.total;
+function renderResult() {
+  const res = S.result, o = res.overall, max = res.max_operating;
+  const spare = res.spare_policy.per_gate, hit = res.gates.filter(g => g.hit_limit);
+  const zone = g => { const wg = S.world && S.world.gates.find(x => x.id === g.id); return wg ? `负责 ${ranges(wg.buildings)} 号楼` : ""; };
+  const total = res.gates.reduce((n, g) => n + fleetOf(g, max), 0), op = total - o.spare;
+  const split = (a, b) => b ? `${a} 台出车 + ${b} 台备用` : `${a} 台，全部出车`;
+  const tiles = res.gates.map(g => `
+    <div class="gtile" style="border-top-color:${GATE_COLOR[g.id]}">
+      <div class="gname">${gateBadge(g)}${esc(g.name)}</div>
+      <div class="n num">${fleetOf(g, max)}<small>${g.hit_limit ? "台以上" : "台"}</small></div>
+      <div class="s">${g.hit_limit ? `出车 ${max} 台还不够` : split(g.operating, g.spare)}</div>
+      <div class="z">${zone(g)}</div>
+    </div>`).join("");
+  const rows = res.gates.map(g => `<tr>
+      <td><span class="gname">${gateBadge(g)}${esc(g.name)}</span></td>
+      <td>${g.orders_per_h.toFixed(1)}</td>
+      <td>${g.capacity_per_robot_h == null ? "—" : g.capacity_per_robot_h.toFixed(1)}</td>
+      <td><b>${fleetOf(g, max)}${g.hit_limit ? " 以上" : ""}</b><small>${g.hit_limit ? "" : g.spare ? `= ${g.operating} + ${g.spare}` : "全部出车"}</small></td>
+      <td>${g.hit_limit ? "送不过来" : min1(g.delivery.mean) + " 分钟"}</td></tr>`).join("");
+  $("resBody").innerHTML = `
+    ${hit.length ? `<div class="warn">按这组条件，${hit.map(g => esc(g.name)).join("、")}的门站出车 ${max} 台仍然不够，超出了这个页面能算的范围。把外卖量调小，或者把机器人的速度调快，再算一次。</div>` : ""}
+    <div class="total">
+      <div><div class="k">每小时 ${trim(res.params.demand)} 单外卖，全小区共需</div>
+        <div class="v num">${total}<small>${hit.length ? "台以上" : "台机器人"}</small></div></div>
+      <p>${hit.length ? "有门站超出了计算范围，这个数只是下限。" : spare
+            ? `其中 <b>${op}</b> 台每晚出车送外卖，<b>${o.spare}</b> 台备用：每个门站留 1 台，有机器人故障或充电时顶上。`
+            : `<b>${op}</b> 台全部出车，没有另留备用。`}</p>
+    </div>
+    <div class="gates4">${tiles}</div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>门站</th><th>这个门的外卖量<br>单/小时</th><th>一台机器人<br>一小时能送几单</th>
+        <th>需要几台<br>${spare ? "出车 + 备用" : "全部出车"}</th><th>平均多久<br>送到家门口</th></tr></thead>
+      <tbody>${rows}
+        <tr class="sum"><td>全小区</td><td>${trim(o.orders_per_h)}</td><td>${o.capacity_per_robot_h == null ? "—" : o.capacity_per_robot_h.toFixed(1)}</td>
+          <td><b>${total}${hit.length ? " 以上" : ""}</b><small>${hit.length ? "" : spare ? `= ${op} + ${o.spare}` : "全部出车"}</small></td>
+          <td>${hit.length ? "—" : min1(o.delivery.mean) + " 分钟"}</td></tr></tbody></table></div>
+    <p class="meta">各门的外卖量按它负责的住户数来分，住户多的门外卖就多。「送到家门口」从骑手把外卖交到门站算起。</p>
+    <p class="meta">根据 ${res.seeds.length} 轮模拟（${res.seeds.length} 个外卖时间和去向各不相同的晚高峰）· 用时 ${S.secs.toFixed(1)} 秒</p>`;
+  $("resEmpty").hidden = true; $("resBody").hidden = false;
+}
+
+/* ======================== 第三步：为什么 ======================== */
+const fmtWait = s => s < 60 ? `${Math.round(s)} 秒` : `${(s / 60).toFixed(1)} 分钟`;
+function curveOption(g, crit) {
+  const color = GATE_COLOR[g.id], pts = g.curve.filter(x => x.queue_p90 != null), limit = crit.queue_p90_max_s / 60;
+  const data = pts.map(x => {
+    const chosen = x.operating === g.operating;
+    return { value: +(x.queue_p90 / 60).toFixed(2), pt: x, symbolSize: chosen ? 15 : 8,
+      itemStyle: chosen ? { color, borderColor: "#fff", borderWidth: 2 }
+                        : { color: "#fff", borderColor: x.adequate ? color : "#b3402c", borderWidth: 1.8 } };
+  });
+  const ax = { axisLine: { lineStyle: { color: "#dcd8cc" } }, axisTick: { show: false },
+               axisLabel: { color: "#3d3d3a", fontSize: 11.5, fontFamily: FONT }, splitLine: { lineStyle: { color: "#eeebe2" } },
+               nameTextStyle: { color: "#8a877d", fontSize: 11.5, fontFamily: FONT } };
+  return {
+    animation: false, textStyle: { fontFamily: FONT }, grid: { left: 30, right: 16, top: 30, bottom: 40 },
+    title: { text: "排队等车（分钟）", left: 0, top: 2, textStyle: { color: "#8a877d", fontSize: 11.5, fontWeight: 400, fontFamily: FONT } },
+    tooltip: { trigger: "item", backgroundColor: "#141413", borderWidth: 0, confine: true,
+               textStyle: { color: "#faf9f5", fontSize: 12, fontFamily: FONT },
+               formatter: p => { const x = p.data.pt; return `${x.operating} 台出车：${x.adequate ? "够用" : "不够用"}<br>九成订单排队等车不超过 ${fmtWait(x.queue_p90)}<br>高峰结束时还有 ${x.queue_at_peak_end} 单在排队`; } },
+    xAxis: Object.assign({ type: "category", data: pts.map(x => x.operating), name: "出车的机器人（台）", nameLocation: "middle", nameGap: 26 }, ax, {
+      axisLabel: Object.assign({}, ax.axisLabel, { margin: 7, interval: 0, formatter: v => +v === g.operating ? `{sel|${v}}` : v,
+        rich: { sel: { color: "#fff", backgroundColor: "#141413", borderRadius: 8, padding: [3, 6, 2, 6], fontWeight: 600, fontSize: 11.5, fontFamily: FONT } } }) }),
+    yAxis: Object.assign({ type: "value", min: 0, max: v => v.max < limit * 2 ? limit * 2 : null }, ax),
+    series: [{ type: "line", data, color, lineStyle: { width: 2 }, symbol: "circle",
+      markLine: { silent: true, symbol: "none", lineStyle: { color: "#b3402c", type: "dashed", width: 1.2 },
+                  label: { formatter: `${trim(limit)} 分钟`, position: "insideEndTop", color: "#b3402c", fontSize: 11, fontFamily: FONT },
+                  data: [{ yAxis: limit }] } }],
+  };
+}
+function curveCaption(g, crit) {
+  const by = {}; g.curve.forEach(x => by[x.operating] = x);
+  const cur = by[g.operating], less = by[g.operating - 1];
+  let s = `<b>${g.operating} 台出车</b>：九成订单排队等车不超过 ${fmtWait(cur.queue_p90)}。`;
+  if (!less) return s + "1 台就够。";
+  const why = less.queue_p90 == null ? "根本送不过来" : less.queue_p90 > crit.queue_p90_max_s ? `要等 ${fmtWait(less.queue_p90)}`
+            : `高峰结束时还有 ${less.queue_at_peak_end} 单在排队`;
+  return s + `<span class="less">少一台：${why}。</span>`;
+}
+function renderWhy() {
+  const res = S.result, o = res.overall, crit = res.criterion, t = o.turnaround;
+  S.charts.splice(0).forEach(c => c.dispose());
+  $("whyEmpty").hidden = true; $("whyBody").hidden = false;
+  if (o.hit_limit) {
+    $("whyBody").innerHTML = `<div class="empty">有门站超出了计算范围，这里给不出解释。请调整第一步的条件再算。</div>`;
     return;
   }
-  resultCharts.splice(0).forEach(c => c.dispose());
-  const sc = R.scenarios, M = R.meta, gn = M.site.gate_name, gates = Object.keys(gn), A = M.assumptions;
-  const lv = Object.keys(M.levels), mid = sc.base_mid, hasFit = !!R.fitted_fleet;
-  $("resLead").textContent = `统计 18:00–19:30 到站的订单，${M.seeds.length} 个随机种子合并。总时长 = 骑手把外卖交到门站 → 机器人到达入户门外。生成于 ${M.generated}。`;
-  const scRow = (k, hl) => { const o = sc[k].overall; return { hl, c: [esc(sc[k].label), o.fleet, o.operating,
-    min1(o.total_mean), min1(o.total_p50), min1(o.total_p90), min1(o.turn_mean), o.cap_cycle.toFixed(1), o.queue_peak_mean.toFixed(0)] }; };
-  const keys = Object.keys(sc);
-  const gateRows = gates.map(g => { const b = mid.gates[g], f = hasFit ? R.fitted_fleet.mid[g] : null; return { hl: !b.adequate, c: [
-    gn[g], `${b.fleet}（运营 ${b.operating}）`, b.orders_per_h.toFixed(0), min1(b.total_mean), min1(b.total_p90), min1(b.turn_mean),
-    b.cap_cycle.toFixed(1), (b.vacant_share * 100).toFixed(0) + "%", b.queue_peak_mean.toFixed(0),
-    b.adequate ? "够用" : "不够", f ? `${f.operating} + 1 备用` : "—"] }; });
-  const bsrc = hasFit ? sc.fitted_mid : mid;
-  const bRows = Object.entries(bsrc.buildings).map(([id, b]) => ({ c: [`${id} 号楼`, gn[b.gate], (M.site.gate_to_building_m[b.gate][id]) + " m",
-    b.n, min1(b.total_mean), min1(b.total_p50), min1(b.total_p90)] }));
-  body.innerHTML = `
-    <div class="trio">
-      <div class="card"><div class="hd"><span class="t">三档：存量车队 vs 沙盘测算车队</span><span class="cap">总时长均值 · 分钟</span></div><div class="bd tight"><div class="chart" id="rcLevels"></div></div></div>
-      <div class="card"><div class="hd"><span class="t">一趟车的时间花在哪</span><span class="cap">中位需求 · 分钟</span></div><div class="bd tight"><div class="chart" id="rcTurn"></div></div></div>
-      <div class="card"><div class="hd"><span class="t">每个门要几台车才不排队</span><span class="cap">中位需求 · 排队 P90（分钟）</span></div><div class="bd tight"><div class="chart" id="rcSweep"></div></div></div>
-    </div>
-    <div class="card"><div class="hd"><span class="t">全部方案</span><span class="cap">时间单位：分钟</span></div><div class="bd">
-      ${tableHtml(["方案", "车队", "运营车", "总时长均值", "P50", "P90", "完整周转", "单车运力", "积压峰值（单）"], keys.map(k => scRow(k, k === "base_mid")))}
-      <p class="foot">完整周转 = 收到第一单 → 回到门站；单车运力 = 每趟单数 × 60 ÷ 周转分钟。队友假设：周转 12 分钟、10 单/车·小时。</p></div></div>
-    <div class="card"><div class="hd"><span class="t">四个门：中位 25 台够不够</span><span class="cap">存量车队，备用车不上线</span></div><div class="bd">
-      ${tableHtml(["门站", "车队", "高峰到站 单/h", "总时长均值", "P90", "周转", "单车运力", "接单位空缺", "积压峰值", "结论", "测算运营车"], gateRows)}
-      <p class="foot">${esc(A.adequate)}。</p></div></div>
-    <div class="card"><div class="hd"><span class="t">按楼栋</span><span class="cap">${esc(bsrc.label)}</span></div><div class="bd">
-      ${tableHtml(["楼栋", "门站", "门到楼路程", "单数", "总时长均值", "P50", "P90"], bRows)}</div></div>
-    <div class="card"><div class="hd"><span class="t">建模假设</span></div><div class="bd"><ul class="assume">
-      <li>时间：${esc(A.window)}；需求强度 ${esc(A.demand_profile)}。</li>
-      <li>速度：主路 ${A.speeds_mps.road} m/s、宅前路 ${A.speeds_mps.path} m/s，单元内 ${A.speeds_mps.unit} m/s，${esc(A.crowd_zone)}。</li>
-      <li>门站：每站 ${A.slots} 台接单中，收到第一单后最多等 ${A.max_wait_s} 秒，基准每趟 ${A.cap} 单，每单装舱 ${A.load_s} 秒。${esc(A.spare)}。</li>
-      ${A.map_source ? `<li>地图：${esc(A.map_source)}。${esc(A.floors_inferred)}。</li>
-      <li>订单：${esc(A.gate_share)}。${esc(A.building_demand)}；${esc(A.no_order)}。${esc(A.floors_rule)}。</li>` : ""}
-      <li>楼内：上行候梯均值 ${A.lift.wait_up_mean_s} 秒；无人在家 ${(A.absent_p * 100).toFixed(0)}%，此时 ${A.absent_s} 秒内由机械臂放门口。以上楼内参数均无实测，为假设。</li>
-      <li>未建模：${esc(A.not_modeled)}。</li></ul></div></div>`;
-
-  const cat = lv.map(k => `${M.levels[k].name}\n${M.levels[k].demand} 单/h`);
-  const bar = (name, key, color) => ({ name, type: "bar", barMaxWidth: 26, color, data: lv.map(k => sc[key + k] ? +(sc[key + k].overall.total_mean / 60).toFixed(1) : null),
-    label: { show: true, position: "top", fontSize: 10, color: "#3d3d3a", formatter: p => p.value + (sc[key + lv[p.dataIndex]] ? `\n${sc[key + lv[p.dataIndex]].overall.fleet} 台` : "") } });
-  mkChart("rcLevels", baseOption({ grid: { left: 36, right: 12, top: 44, bottom: 36 },
-    xAxis: Object.assign({ type: "category", data: cat }, axisStyle()), yAxis: Object.assign({ type: "value" }, axisStyle()),
-    series: [bar("存量车队", "base_", "#d97757")].concat(hasFit ? [bar("沙盘测算车队", "fitted_", "#788c5d")] : []) }));
-  mkChart("rcTurn", baseOption({ grid: { left: 52, right: 16, top: 44, bottom: 24 },
-    xAxis: Object.assign({ type: "value" }, axisStyle()), yAxis: Object.assign({ type: "category", data: gates.map(g => gn[g]).reverse() }, axisStyle()),
-    series: SEGS.map((s, i) => ({ name: s[1].split("（")[0], type: "bar", stack: "t", color: s[2], barMaxWidth: 22,
-      data: gates.map(g => +(mid.gates[g][s[0]] / 60).toFixed(1)).reverse(),
-      markLine: i ? undefined : { symbol: "none", silent: true, lineStyle: { color: "#b3402c", type: "dashed" },
-        label: { formatter: "假设 12", color: "#b3402c", fontSize: 10 }, data: [{ xAxis: A.teammate.turnaround_s / 60 }] } })) }));
-  if (hasFit) {
-    const maxN = Math.max(...gates.map(g => (R.fitted_fleet.mid[g].operating || 20))) + 4;
-    mkChart("rcSweep", baseOption({ grid: { left: 36, right: 12, top: 44, bottom: 36 },
-      xAxis: Object.assign({ type: "category", name: "运营车数", nameLocation: "middle", nameGap: 22, nameTextStyle: { color: "#8a877d", fontSize: 10.5 },
-        data: R.sweep.mid[gates[0]].slice(0, maxN).map(x => x.operating) }, axisStyle()),
-      yAxis: Object.assign({ type: "value", max: 30 }, axisStyle()),
-      series: gates.map(g => ({ name: gn[g], type: "line", showSymbol: false, color: GATE_COLOR[g], lineStyle: { width: 1.8 },
-        data: R.sweep.mid[g].slice(0, maxN).map(x => x.queue_p90 == null ? null : Math.min(30, +(x.queue_p90 / 60).toFixed(1))) })) }));
-  } else $("rcSweep").innerHTML = `<div class="empty">本次结果未包含车队规模扫描</div>`;
+  const spare = res.spare_policy.per_gate, lb = res.gates.reduce((n, g) => n + g.lower_bound, 0);
+  const segTot = SEGS.reduce((n, s) => n + t[s[0]], 0) || 1, top = SEGS.reduce((a, s) => t[s[0]] > t[a[0]] ? s : a, SEGS[0]);
+  const limitMin = trim(crit.queue_p90_max_s / 60), d = o.delivery, cap = o.capacity_per_robot_h.toFixed(1);
+  // 每个门的除法：只有页面上显示的两个数除出来确实等于接口给的最低台数时才列算式，否则只列结果
+  let divs = res.gates.map(g => [g, g.orders_per_h.toFixed(1), (g.capacity_per_robot_h || 0).toFixed(1)]);
+  if (!divs.every(([g, a, b]) => +b > 0 && Math.ceil(a / b - 1e-9) === g.lower_bound)) divs = null;
+  $("whyBody").innerHTML = `
+    <p class="sum-line">每小时 <b>${trim(res.params.demand)}</b> 单外卖，需要 <b>${o.total}</b> 台机器人。原因很直接：机器人送一趟来回要 <b>${min1(t.mean)}</b> 分钟，一台一小时只能送 <b>${cap}</b> 单左右；再给忙的时候留些余量${spare ? "，每个门站留 1 台备用" : ""}，就是 <b>${o.total}</b> 台。</p>
+    <div class="why-grid">
+    <div class="pt"><span class="i">1</span><div>
+      <h3>一台机器人跑一趟来回，平均要 ${min1(t.mean)} 分钟</h3>
+      <p>从在门站装上第一单算起，到送完回到门站为止。最花时间的是「${top[1].replace(/（.*/, "")}」这一段。</p>
+      <div class="segbar">${SEGS.map(s => `<i style="width:${t[s[0]] / segTot * 100}%;background:${s[2]}" title="${s[1]} ${min1(t[s[0]])} 分钟"></i>`).join("")}</div>
+      <div class="seglegend">${SEGS.map(s => `<span><i style="background:${s[2]}"></i>${s[1]} <b class="num">${min1(t[s[0]])}</b> 分钟</span>`).join("")}</div>
+    </div></div>
+    <div class="pt"><span class="i">2</span><div>
+      <h3>所以一台机器人一小时只能送 ${cap} 单左右</h3>
+      <p>一趟 ${min1(t.mean)} 分钟，平均带 ${o.per_trip.toFixed(1)} 单，一小时就是 ${cap} 单左右。每个门的外卖量除以这个数、不够一台的算一台，四个门合计至少要 <b>${lb}</b> 台${divs ? "：" : `（${res.gates.map(g => `${esc(g.name)} ${g.lower_bound}`).join("、")}）。`}</p>
+      ${divs ? `<div class="divs">${divs.map(([g, a, b]) => `<span>${gateBadge(g)}${a} ÷ ${b} ≈ ${(a / b).toFixed(1)}，至少 <b>${g.lower_bound}</b> 台</span>`).join("")}</div>` : ""}
+    </div></div>
+    <div class="pt wide"><span class="i">3</span><div>
+      <h3>${o.operating > lb ? `外卖不是均匀来的，要留余量：模拟算出要 ${o.operating} 台出车` : `模拟确认：${o.operating} 台出车够用`}</h3>
+      <p>外卖一阵多一阵少。只配最低台数的话，忙的那一阵外卖到了门站没有空车，只能排队等。下面每个门一张小图，看机器人多一台、少一台，排队会怎样。</p>
+      <div class="curves">${res.gates.map(g => `<div class="curve"><span class="gname">${gateBadge(g)}${esc(g.name)}</span>
+        <div class="ch" id="curve_${g.id}"></div><div class="c">${curveCaption(g, crit)}</div></div>`).join("")}</div>
+      <div class="axis-key">
+        <span>纵轴：九成订单排队等车不超过几分钟</span>
+        <span><i style="width:18px;border-top:2px dashed #b3402c"></i>${limitMin} 分钟的标准线</span>
+        <span><i style="width:12px;height:12px;border-radius:50%;background:#3d3d3a"></i>实心大圆点、横轴上的黑底数字 = 选定的台数</span>
+        <span><i style="width:10px;height:10px;border-radius:50%;border:2px solid #b3402c"></i>红圈 = 不够用</span>
+      </div>
+      ${spare ? `<p>再给每个门站加 1 台备用：${o.operating} + ${o.spare} = <b>${o.total}</b> 台。</p>` : ""}
+    </div></div>
+    <div class="pt last"><span class="i">4</span><div>
+      <h3>配够以后，九成订单 ${min1(d.p90)} 分钟内送到家门口</h3>
+      <p>平均 ${min1(d.mean)} 分钟。从骑手把外卖交到门站算起，到机器人到达家门口为止。</p>
+    </div></div>
+    <div class="crit"><b>怎样算「够用」：</b>高峰期（${hhmm(crit.window[0])}–${hhmm(crit.window[1])}）九成订单到门站后排队等车不超过 ${limitMin} 分钟，并且高峰结束时不积压（还在排队的外卖平均不超过 ${trim(crit.queue_at_peak_end_max)} 单）。四个门分别判断，每个门取刚好够用的最少台数。</div>
+    </div>`;
+  for (const g of res.gates) {
+    const c = echarts.init($("curve_" + g.id)); c.setOption(curveOption(g, crit)); S.charts.push(c);
+  }
 }
-$("btnReload").addEventListener("click", loadResults);
+window.addEventListener("resize", () => S.charts.forEach(c => c.resize()));
 
-/* ======================== WebSocket ======================== */
-function setConn(state) {
-  const c = $("chipConn");
-  c.className = "chip" + (state === "live" ? " live" : state === "down" ? " down" : "");
-  c.lastElementChild.textContent = state === "live" ? "已连接" : state === "down" ? "已断开，重连中" : "连接中";
+/* ======================== 第四步：演示 ======================== */
+function send(obj) {
+  if (!S.ws || S.ws.readyState !== 1) return false;
+  S.ws.send(JSON.stringify(obj)); return true;
 }
+/* 演示画面是不是正按这组条件在跑（lp 是 /site/size 返回的 live_params） */
+const sameAsLive = lp => { const p = S.snap && S.snap.params; return !!p && Object.keys(lp).every(k => p[k] === lp[k]); };
+function applyLive(lp, force) {
+  S.wantLive = lp;
+  if ((force || !sameAsLive(lp)) && send({ type: "set_params", params: lp })) S.lastMatch = performance.now();
+}
+const PHASE = { "预热": "预热", "高峰": "高峰", "收尾": "收尾", "结束": "已结束" };
+function updateLive(snap) {
+  const w = S.world, p = snap.params, now = performance.now();
+  $("clock").textContent = snap.hour.slice(0, 5);
+  const ph = $("chipPhase");
+  ph.className = "chip" + (snap.phase === "高峰" ? " peak" : "");
+  ph.lastElementChild.textContent = (PHASE[snap.phase] || snap.phase) + (snap.paused && !snap.finished ? " · 已暂停" : "");
+  $("nCreated").textContent = snap.created; $("nDone").textContent = snap.delivered; $("nWait").textContent = snap.waiting;
+  $("statWait").classList.toggle("hot", snap.gates.some(g => g.queue > 4));
+  $("btnPause").textContent = snap.paused ? "继续" : "暂停"; $("btnPause").disabled = snap.finished;
+  document.querySelectorAll("#segSpeed button").forEach(b => b.classList.toggle("on", +b.dataset.v === snap.speed));
+  $("liveCap").textContent = `正在演示：每小时 ${trim(p.demand)} 单 · 每台装 ${p.cap} 单 · 共 ${snap.robots.length} 台机器人`;
+  const pc = Math.max(0, Math.min(100, (snap.t - w.t0) / (S.tlEnd - w.t0) * 100));
+  $("tlNow").style.left = pc + "%"; $("tlPast").style.width = pc + "%";
+  $("noteDone").hidden = !snap.finished;
+  // 演示的车队和第二步的结果对不上（别的窗口改过）：说出来，由人决定要不要重启演示
+  const match = !S.result || sameAsLive(S.result.live_params);
+  if (match) S.lastMatch = now;
+  $("noteDiff").hidden = match || S.computing || now - S.lastMatch < 1500;
+}
+$("btnPause").addEventListener("click", () => send({ type: "pause" }));
+for (const id of ["btnReset", "btnAgain"]) $(id).addEventListener("click", () => send({ type: "reset" }));
+$("btnSync").addEventListener("click", () => S.result && applyLive(S.result.live_params, true));
+
 function onWorld(w) {
   S.world = w;
   S.tlEnd = w.arrival_end + 5400;
   const pc = t => (t - w.t0) / (S.tlEnd - w.t0) * 100;
   const band = (id, a, b) => { $(id).style.left = pc(a) + "%"; $(id).style.width = (pc(b) - pc(a)) + "%"; };
-  band("tlWarm", w.t0, w.peak[0]); band("tlPeak", w.peak[0], w.peak[1]); band("tlTail", w.peak[1], w.arrival_end);
-  $("tlLabels").innerHTML = [w.t0, w.peak[0], w.peak[1], w.arrival_end, S.tlEnd].map((t, i, a) =>
-    `<span style="left:${i === 0 ? 2.5 : i === a.length - 1 ? 97.5 : pc(t)}%">${hhmm(t)}</span>`).join("");
-  $("segSpeed").innerHTML = w.speeds.map(v => `<button data-v="${v}">${v}×</button>`).join("");
-  document.querySelectorAll("#segSpeed button").forEach(b => b.addEventListener("click", () => send({ type: "set_speed", value: +b.dataset.v })));
+  band("tlWarm", w.t0, w.peak[0]); band("tlPeak", w.peak[0], w.peak[1]);
+  band("tlTail", w.peak[1], w.arrival_end); band("tlAfter", w.arrival_end, S.tlEnd);
+  $("tlLabels").innerHTML = [w.t0, w.peak[0], w.peak[1], w.arrival_end, S.tlEnd].map(t => `<span style="left:${pc(t)}%">${hhmm(t)}</span>`).join("");
+  $("segSpeed").innerHTML = w.speeds.map(v => `<button type="button" data-v="${v}" title="现实里 1 秒，画面里过 ${v} 秒">${v}×</button>`).join("");
+  // 外卖量的三个参考值来自队友的测算（只用它的外卖量，不用它的车队）
+  const lv = w.levels || {}, names = { low: "低", mid: "中", high: "高" };
+  const btns = Object.keys(names).filter(k => lv[k]).map(k => `<button type="button" data-v="${lv[k].demand}">${names[k]} ${trim(lv[k].demand)}</button>`);
+  if (btns.length) { $("presets").innerHTML = "<span>队友测算过三种估计：</span>" + btns.join(""); syncPresets(); }
+  const noOrder = w.buildings.filter(b => !b.orders).map(b => b.id);
+  $("keyGates").innerHTML = w.gates.map(g =>
+    `<li><span class="sw"><i class="b" style="background:${GATE_TINT[g.id]}"></i></span><span>${CIRCLED[g.no] || g.no} ${esc(g.name)} <small>${ranges(g.buildings.filter(b => !noOrder.includes(b)))} 号楼</small></span></li>`).join("") +
+    `<li><span class="sw"><i class="b" style="background:${NO_ORDER_FILL}"></i></span><span>灰色 <small>不接外卖的楼${noOrder.length ? `（${noOrder.join("、")} 号楼）` : ""}和配套建筑</small></span></li>`;
   $("hint").style.display = "none";
-  fitView(); renderMap();
+  fitView(); renderMap(); renderAssumptions();
+  if (S.result) renderResult();          // 结果先到、地图后到时，补上「负责几号楼」
+}
+$("segSpeed").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (b) send({ type: "set_speed", value: +b.dataset.v });
+});
+$("keyRobots").innerHTML = STATE_KEY.map(([k, text]) =>
+  `<li><span class="sw"><i class="d" style="background:${STATE[k].color}${k === "SPARE" ? ";border-color:#8a877d;box-shadow:none" : ""}"></i></span><span>${text}</span></li>`).join("");
+
+function onState(snap) {
+  S.snap = snap;
+  if (!S.formInit) { S.formInit = true; if (!S.autoDone) { fillForm(snap.params); autoCompute(); } }
+  if (S.fresh) {                          // 刚连上（或断线重连）：演示和已有结果不一致时对齐一次
+    S.fresh = false;
+    if (S.wantLive && !sameAsLive(S.wantLive)) send({ type: "set_params", params: S.wantLive });
+  }
+  updateLive(snap);
+  if (!S.raf) S.raf = requestAnimationFrame(() => { S.raf = 0; renderMap(); });
+}
+function setConn(state) {
+  const c = $("chipConn");
+  c.className = "chip" + (state === "live" ? " live" : state === "down" ? " down" : "");
+  c.lastElementChild.textContent = state === "live" ? "已连接" : state === "down" ? "连接断开，正在重连" : "正在连接";
+  $("noteConn").hidden = state !== "down";
 }
 function connect() {
-  const ws = new WebSocket(`ws://${location.host}/ws`);
+  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
   S.ws = ws;
-  ws.onopen = () => setConn("live");
+  ws.onopen = () => { S.fresh = true; setConn("live"); };
   ws.onmessage = ev => {
     const msg = JSON.parse(ev.data);
-    if (msg.kind === "world") { onWorld(msg.data); return; }
-    const first = !S.snap;
-    S.snap = msg.data;
-    if (first) fillForm(S.snap.params); else syncParams(S.snap.params);
-    updateHeader(S.snap); updatePanels(S.snap); collectSeries(S.snap);
-    if (!S.raf) S.raf = requestAnimationFrame(() => { S.raf = 0; renderMap(); });
+    if (msg.kind === "world") onWorld(msg.data); else onState(msg.data);
   };
   ws.onclose = () => { setConn("down"); setTimeout(connect, 1200); };
   ws.onerror = () => ws.close();
 }
+
+/* ======================== 页脚 ======================== */
+function renderAssumptions() {
+  const w = S.world; if (!w) return;
+  const p = (S.result && S.result.params) || (S.snap && S.snap.params); if (!p) return;
+  const sl = w.speed_limits, units = w.buildings.reduce((n, b) => n + (b.orders ? b.units.length : 0), 0);
+  const noOrder = w.buildings.filter(b => !b.orders).map(b => b.id);
+  $("assumeList").innerHTML = [
+    `<b>地图是量出来的。</b>楼的轮廓、小区道路、四个人行门、${units} 个单元门的位置都取自小区的 CAD 总图，单位是米（用地东西约 ${Math.round(w.extent[0])} 米，南北约 ${Math.round(w.extent[1])} 米）。`,
+    `<b>楼层和户数读自总图上的标注。</b>接外卖的楼一共 ${w.households_total} 户；少数几栋楼图上没标层数，是用户数和建筑面积推算的。${noOrder.length ? `${noOrder.join("、")} 号楼不是住宅，不接外卖。` : ""}`,
+    `<b>外卖按户数分。</b>住户多的门、楼、单元，外卖就多；送到几楼，在那个单元的实际层数里随机。`,
+    `<b>速度有文献可查。</b>小区道路上 ${trim(p.road_speed)} 米/秒（文献里送货机器人把停、让算进去的平均速度约 0.56–1.25 米/秒）；门口人多的一小段 ${sl.crowd} 米/秒，楼里 ${sl.unit} 米/秒。`,
+    `<b>门站规则来自方案设计。</b>每个门站同时有 ${p.slots} 台机器人在装外卖，一单占一格；装满，或者装上第一单后等满 ${trim(p.max_wait_s / 60)} 分钟，就出发。`,
+    `<b>下面这些是假设，要到现场实测：</b>等电梯平均 ${trim(p.lift_wait_s)} 秒、住户取件要多久、${trim(p.absent_p * 100)}% 的订单没人在家（机器人把外卖放在门口）、门口多大范围算人多。`,
+    `<b>没有模拟的：</b>充电、故障、机器人互相避让、电梯里挤不下。这些只会让真实情况需要更多机器人。`,
+    `<b>外卖量是你填的，不是测出来的。</b>填多少，台数就跟着变。结果有一点随机性，相差 1 台以内不要当成结论。`,
+  ].map(s => `<li>${s}</li>`).join("");
+}
+$("lnkData").addEventListener("click", async ev => {
+  ev.preventDefault();
+  try {
+    const r = await fetch("/lastmile/results");
+    if (!r.ok) throw new Error(String(r.status));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await r.blob()); a.download = "双清苑批量模拟结果.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } catch (e) {
+    $("dataMsg").textContent = "这份数据还没有生成（要先在命令行跑一次批量模拟，做法见使用手册 A5）。";
+  }
+});
+
+/* ======================== 启动 ======================== */
+/* 打开页面就算一次：等第一帧演示数据来对齐表单；连不上服务就按页面上的默认值算 */
+function autoCompute() { if (!S.autoDone) { S.autoDone = true; compute(true); } }
+setCap(2); syncPresets();
 resizeMap();
 connect();
+setTimeout(autoCompute, 1500);
 </script>
 </body>
 </html>
