@@ -104,7 +104,8 @@ def _gate_block(runs: list[dict], gid: str | None) -> dict:
     thru = [sum(run["thru"][g] for g in gids) / (n_op * PEAK_H) for run in runs]
     s.update(
         fleet=n_fleet, operating=n_op,
-        orders_per_h=round(len(rows) / len(runs) / PEAK_H, 1),
+        # 高峰到站的单量（含到 23:00 仍未送达的；严重过载时它比已送达的 rows 多）
+        orders_per_h=round(sum(run["arrived"][g] for run in runs for g in gids) / len(runs) / PEAK_H, 1),
         throughput=round(st.mean(thru), 2),
         total_box=_box([r["total"] for r in rows]),
         lift_wait_mean=round(st.mean(r["lift_wait"] for r in rows), 1) if rows else None,

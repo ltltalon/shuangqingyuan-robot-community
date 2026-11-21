@@ -4,8 +4,8 @@
 节点用字符串 id；边为 (a, b, length)。启动时 Floyd-Warshall 预计算
 全源最短距离 dist 与下一跳 nxt，供派单与再平衡使用。
 
-真实版升级方向：`load_geojson(path)` 读真实楼栋/大门/路网坐标，
-`RouteProvider.get_route(a, b)` 替换内置 Dijkstra（见 docs/PLAN.md §8）。
+文件前半是抽象网格地图（/abstract 旧版对照实验用）；后半的 `SiteMap` / `load_site()` 是真实小区
+（双清苑）地图，数据来自 CAD 总图，见文件后半的说明。
 """
 from __future__ import annotations
 
@@ -178,29 +178,49 @@ def world_static() -> dict:
 
 
 # =====================================================================
-# 真实小区地图（第二阶段，docs/PLAN.md §8）
+# 真实小区地图（双清苑，门站制沙盘用）
 # =====================================================================
-# 地图数据是 sim/maps/*.json：节点 / 道路边 / 楼栋 / 门站，坐标为总图像素，
-# 由 meters_per_px 换算成米。上面的抽象网格地图保持不变，只给 /abstract
-# 旧版对照实验使用。
+# 地图数据是 sim/maps/shuangqingyuan.json，由 tools/build_site_map.py 从 CAD 总图生成
+# （sim/maps/src/ 里是抽取结果、人工判断 overrides.json 和核对表）。不要手改地图文件。
+# 坐标单位就是米（units = "m"，meters_per_px = 1.0），y 轴朝下；比例是量出来的，不是估算。
+# 上面的抽象网格地图保持不变，只给 /abstract 旧版对照实验使用。
 
 import json
 from pathlib import Path
 
+from . import config as C
+
 SITE_FILE = Path(__file__).resolve().parent / "maps" / "shuangqingyuan.json"
-EDGE_CLASSES = ("road", "path", "crowd")   # 主路 / 宅前路 / 人多处（四个门区）
+EDGE_CLASSES = ("road", "path", "crowd")   # 主路 / 宅前路 / 门区（人多处）
 
 
 class SiteMap:
-    """真实小区地图：坐标单位米；按「行驶时间」预计算全源最短路。"""
+    """真实小区地图：坐标单位米；按「行驶时间」预计算全源最短路。
+
+    scale_factor 是后台用的整体缩放倍率（StationParams.scale）：1.0 = CAD 的真实尺寸。
+    它只是留给后台做对照试验的旋钮，不代表比例有不确定性。
+
+    每栋楼（self.buildings 的一项）：
+      orders      接不接外卖订单（14、24 号楼为 False，订单权重 0）
+      households  户数（不接单的楼为 None）
+      poly        轮廓（米）
+      units       各单元入口：pos 单元门、foot 单元门在最近道路中心线上的垂足、floors 层数、
+                  per_floor 每层户数、households 户数、off 从上路点沿路到 foot 的里程（带正负号）、
+                  setback 单元门到 foot 的距离。算法见 tools/build_site_map.py 的文件头。
+    每个门（self.gates 的一项）：share 到站份额（= 片区户数占比）、share_planned 队友的规划权重（只作对照）。
+    """
 
     def __init__(self, data: dict, speeds: dict[str, float], scale_factor: float = 1.0):
+        if data.get("units") != "m":
+            raise ValueError("地图文件不是米制的 CAD 地图；请用 tools/build_site_map.py 重新生成")
         self.name = data["name"]
-        self.m_per_px = data["meters_per_px"] * scale_factor
+        self.scale = scale_factor
+        k = self.k = data["meters_per_px"] * scale_factor      # 地图坐标 → 米（默认就是 1.0）
+        self.source = data.get("source", "")
         self.scale_note = data.get("scale_note", "")
-        k = self.m_per_px
         self.raw = data
-        self.nodes = {nid: (x * k, y * k) for nid, (x, y) in data["nodes"].items()}
+        pt = lambda p: (p[0] * k, p[1] * k)
+        self.nodes = {nid: pt(xy) for nid, xy in data["nodes"].items()}
         self.ids = sorted(self.nodes)
         self.idx = {nid: i for i, nid in enumerate(self.ids)}
         self.speeds = dict(speeds)
@@ -211,17 +231,21 @@ class SiteMap:
         self.edge_info = {}
         for a, b, length, cls in self.edges:
             self.edge_info[(a, b)] = self.edge_info[(b, a)] = (length, speeds[cls])
-        self.gates = [dict(g, pos=self.nodes[g["node"]],
-                           station=(g["station"][0] * k, g["station"][1] * k)) for g in data["gates"]]
+        self.gates = [dict(g, pos=self.nodes[g["node"]], station=pt(g["station"])) for g in data["gates"]]
         self.gate_by_id = {g["id"]: g for g in self.gates}
         self.buildings = []
         for b in data["buildings"]:
-            (x1, y1), (x2, y2) = b["axis"]
-            length = math.hypot(x2 - x1, y2 - y1) * k
+            units = [dict(pos=pt(u["pos"]), foot=pt(u["foot"]), floors=u["floors"], per_floor=u["per_floor"],
+                          households=u["households"], off=u["off"] * k, setback=u["setback"] * k)
+                     for u in b["units"]]
             self.buildings.append(dict(
-                b, length=length, center=((x1 + x2) / 2 * k, (y1 + y2) / 2 * k),
-                axis_m=[(x1 * k, y1 * k), (x2 * k, y2 * k)], depth_m=b["depth"] * k))
+                id=b["id"], name=b["name"], gate=b["gate"], node=b["node"], orders=b["orders"],
+                households=b["households"], floors=b["floors"], floors_inferred=b["floors_inferred"],
+                poly=[pt(p) for p in b["poly"]], axis=[pt(p) for p in b["axis"]], units=units))
         self.building_by_id = {b["id"]: b for b in self.buildings}
+        xs = [p[0] * k for p in data["boundary"]]
+        ys = [p[1] * k for p in data["boundary"]]
+        self.extent = (max(xs) - min(xs), max(ys) - min(ys))   # 用地边界外包：东西、南北（米）
         self._solve()
 
     def _solve(self):
@@ -271,38 +295,51 @@ class SiteMap:
 
     def static(self) -> dict:
         """供前端一次性渲染（单位米）。"""
-        k = self.m_per_px
+        k = self.k
         raw = self.raw
         sc = lambda pts: [[round(x * k, 1), round(y * k, 1)] for x, y in pts]
+        r1 = lambda xy: [round(xy[0], 1), round(xy[1], 1)]
         decor = []
         for dcr in raw.get("decor", []):
             item = dict(kind=dcr["kind"], name=dcr.get("name", ""))
             for key in ("rect", "ellipse", "pos"):
                 if key in dcr:
                     item[key] = [round(v * k, 1) for v in dcr[key]]
+            if "poly" in dcr:
+                item["poly"] = sc(dcr["poly"])
             decor.append(item)
+        bd = raw["backdrop"]
+        lines = lambda key: [sc(pl) for pl in bd[key]]
+        backdrop = dict(walls=lines("walls"), greens=lines("greens"), kerbs=lines("kerbs"),
+                        streets=[sc(pl) for pl in bd["streets"]["lines"]])
         return dict(
-            site=True, name=self.name, m_per_px=round(k, 4), scale_note=self.scale_note,
-            map_size=[round(raw["image_size"][0] * k, 1), round(raw["image_size"][1] * k, 1)],
+            site=True, name=self.name, units="m", scale=self.scale, source=self.source,
+            map_size=[round(raw["map_size"][0] * k, 1), round(raw["map_size"][1] * k, 1)],
+            extent=[round(self.extent[0], 1), round(self.extent[1], 1)],
+            households_total=sum(b["households"] for b in self.buildings if b["orders"]),
             node_ids=self.ids,
             nodes={nid: [round(x, 1), round(y, 1)] for nid, (x, y) in self.nodes.items()},
             edges=[[a, b, cls] for a, b, _, cls in self.edges],
             boundary=sc(raw["boundary"]),
             outer_roads=[dict(name=r["name"], line=sc(r["line"]), width=round(r["width"] * k, 1),
-                              label=sc([r["label"]])[0], vertical=r.get("vertical", False))
-                         for r in raw["outer_roads"]],
+                              label=sc([r["label"]])[0]) for r in raw["outer_roads"]],
             decor=decor,
+            backdrop=backdrop,
             gates=[dict(id=g["id"], no=g["no"], name=g["name"], node=g["node"], share=g["share"],
-                        pos=[round(v, 1) for v in g["pos"]], station=[round(v, 1) for v in g["station"]],
-                        buildings=g["buildings"]) for g in self.gates],
-            buildings=[dict(id=b["id"], name=b["name"], gate=b["gate"], node=b["node"],
-                            axis=sc(b["axis"]), depth=round(b["depth_m"], 1), length=round(b["length"], 1))
+                        share_planned=g["share_planned"], households=g["households"],
+                        pos=r1(g["pos"]), station=r1(g["station"]), buildings=g["buildings"])
+                   for g in self.gates],
+            buildings=[dict(id=b["id"], name=b["name"], gate=b["gate"], node=b["node"], orders=b["orders"],
+                            households=b["households"], floors=b["floors"],
+                            poly=[r1(p) for p in b["poly"]], axis=[r1(p) for p in b["axis"]],
+                            units=[dict(pos=r1(u["pos"]), floors=u["floors"], households=u["households"])
+                                   for u in b["units"]])
                        for b in self.buildings],
         )
 
 
 def load_site(path: str | Path | None = None, speeds: dict[str, float] | None = None,
               scale_factor: float = 1.0) -> SiteMap:
-    """加载真实小区地图（默认双清苑）。speeds 为各类道路的限速（m/s）。"""
+    """加载真实小区地图（默认双清苑）。speeds 为各类道路的行驶速度（m/s），不给就用 config.SITE_SPEEDS。"""
     data = json.loads(Path(path or SITE_FILE).read_text(encoding="utf-8"))
-    return SiteMap(data, speeds or dict(road=0.8, path=0.8, crowd=0.3), scale_factor)
+    return SiteMap(data, C.SITE_SPEEDS if speeds is None else speeds, scale_factor)

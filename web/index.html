@@ -522,10 +522,8 @@
               <span class="info" title="2 = 只用两个小舱装外卖（基准）；3 = 大舱也装外卖（敏感性）。一单一舱，不混舱。">?</span></label>
               <select id="f_cap"><option value="2">2 单（两小舱）</option><option value="3">3 单（含大舱）</option></select></div>
             <div class="field"><label>最长等单（秒）</label><input id="f_max_wait_s" type="number" min="0" max="1800" step="30"></div>
-            <div class="field"><label>楼层数（假设）</label><input id="f_floors" type="number" min="1" max="40"></div>
             <div class="field"><label>候梯均值（秒，假设）</label><input id="f_lift_wait_s" type="number" min="0" max="600" step="5"></div>
             <div class="field"><label>无人在家比例</label><input id="f_absent_p" type="number" min="0" max="1" step="0.05"></div>
-            <div class="field"><label>比例尺倍率</label><input id="f_scale" type="number" min="0.5" max="2" step="0.05"></div>
             <div class="field"><label>行驶速度（m/s）
               <span class="info" title="主路和宅前路上的行驶速度，这里两个一起改。默认 1.2，在文献范围内；汇报稿写的是 0.8。单元内 0.5、门区 0.3 不变。">?</span></label>
               <input id="f_road_speed" type="number" min="0.3" max="3" step="0.1"></div>
@@ -534,7 +532,6 @@
           <label class="toggle spread"><span>备用车也上线<small>默认每站留 1 台不上线（故障 / 充电备用）</small></span>
             <input type="checkbox" id="f_spare_active"><span class="sw"></span></label>
           <button class="btn orange" id="btnApply">应用并重跑</button>
-          <div class="note" id="scaleNote"></div>
         </div>
       </div>
     </aside>
@@ -569,13 +566,14 @@ const STATE = {
 const ORDER = ["LOADING", "IDLE", "OUT", "INDOOR", "BACK", "SPARE"];
 const GATE_TINT = { NE: "#f3d9cf", NW: "#d9e5f1", SW: "#e1e8d5", SE: "#eee2c4" };
 const GATE_COLOR = { NE: "#d97757", NW: "#6a9bcc", SW: "#788c5d", SE: "#b08d3c" };
+const NO_ORDER_FILL = "#e9e6dc";      // 不接外卖订单的楼（14、24 号楼）
 const SEGS = [
   ["cyc_load", "站内装载等待", "#d97757"], ["cyc_drive", "去程行驶（含宅前路）", "#6a9bcc"],
   ["cyc_indoor", "楼内（门禁 / 候梯 / 乘梯 / 走道）", "#141413"],
   ["cyc_handover", "交付（取件或机械臂放置）", "#8a877d"], ["cyc_return", "返站", "#788c5d"],
 ];
 const PARAM_KEYS = ["demand", "fleet_ne", "fleet_nw", "fleet_sw", "fleet_se", "cap", "max_wait_s",
-                    "floors", "lift_wait_s", "absent_p", "scale", "road_speed", "seed"];
+                    "lift_wait_s", "absent_p", "road_speed", "seed"];
 const S = { ws: null, world: null, snap: null, robotPos: [], view: null, series: [], lastMinute: -1,
             level: "custom", dirty: false, hover: null };
 
@@ -612,24 +610,34 @@ function updateTrend() {
 }
 
 /* ======================== 地图 ======================== */
-const stage = $("stage"), cv = $("cv"), ctx = cv.getContext("2d");
+const stage = $("stage"), cv = $("cv"), mainCtx = cv.getContext("2d");
+let ctx = mainCtx;                    // 画底图时临时换成离屏画布的 context
 let dpr = 1, W = 0, H = 0;
 function resizeMap() {
   dpr = window.devicePixelRatio || 1;
   W = stage.clientWidth; H = stage.clientHeight;
   cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
   cv.style.width = W + "px"; cv.style.height = H + "px";
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  mainCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   fitView(); renderMap();
 }
 new ResizeObserver(() => resizeMap()).observe(stage);
 
+/* 取景范围从地图数据算：用地边界 + 四个门和门站 + 四周道路的路名位置，再留一圈边（米） */
 function fitView() {
   const w = S.world; if (!w || !W || !H) return;
-  // 取景范围：四周道路 + 路名
-  const x0 = -18, y0 = 10, x1 = w.map_size[0] * 0.985, y1 = w.map_size[1] * 0.985;
-  const k = Math.min((W - 24) / (x1 - x0), (H - 24) / (y1 - y0));
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const add = p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); };
+  w.boundary.forEach(add);
+  w.gates.forEach(g => { add(g.pos); add(g.station); });
+  w.outer_roads.forEach(r => add(r.label));
+  const pad = 14;
+  x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+  // 门名标签按屏幕像素画在门的外侧（上 / 下约 30 px），给它留出位置
+  const cy = (y0 + y1) / 2, reach = Math.max(...w.gates.map(g => Math.abs(g.pos[1] - cy)));
+  const k = Math.min((W - 12) / (x1 - x0), (H - 12) / (y1 - y0), (H / 2 - 32) / reach);
   S.view = { k, ox: (W - (x1 - x0) * k) / 2 - x0 * k, oy: (H - (y1 - y0) * k) / 2 - y0 * k };
+  S.staticKey = null;
 }
 const X = x => S.view.ox + x * S.view.k, Y = y => S.view.oy + y * S.view.k, K = v => v * S.view.k;
 
@@ -648,77 +656,110 @@ function pill(text, cx, cy, bg, fg, font = `500 10.5px ${FONT}`) {
   ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 8.5); ctx.fill();
   ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, cx, cy + 0.5);
 }
-function buildingPoly(b) {
-  const [[x1, y1], [x2, y2]] = b.axis, L = Math.hypot(x2 - x1, y2 - y1) || 1;
-  const nx = -(y2 - y1) / L * b.depth / 2, ny = (x2 - x1) / L * b.depth / 2;
-  return [[x1 + nx, y1 + ny], [x2 + nx, y2 + ny], [x2 - nx, y2 - ny], [x1 - nx, y1 - ny]];
-}
+const isClosed = pl => pl.length > 3 && pl[0][0] === pl[pl.length - 1][0] && pl[0][1] === pl[pl.length - 1][1];
 
+/* 底图（CAD 线稿 + 路面）：不随仿真变化，画到离屏画布上，窗口或取景变了才重画 */
 function drawStatic() {
-  const w = S.world;
-  // 四周城市道路
-  ctx.lineCap = "butt"; ctx.lineJoin = "round";
+  const w = S.world, bd = w.backdrop;
+  ctx.lineJoin = "round"; ctx.lineCap = "butt";
+  // 四周城市道路：一条浅色路面带
   for (const r of w.outer_roads) {
-    ctx.strokeStyle = "#dcd8cc"; ctx.lineWidth = K(r.width); polyline(r.line); ctx.stroke();
+    ctx.strokeStyle = "#e9e6dc"; ctx.lineWidth = K(r.width); polyline(r.line); ctx.stroke();
   }
   // 小区用地
-  ctx.fillStyle = "#faf9f5"; ctx.strokeStyle = "#cfcabb"; ctx.lineWidth = 1.2;
-  polyline(w.boundary, true); ctx.fill(); ctx.stroke();
-  for (const r of w.outer_roads) {
-    ctx.save(); ctx.translate(X(r.label[0]), Y(r.label[1]));
-    if (r.vertical) ctx.rotate(r.name === "双清路" ? 1.24 : -Math.PI / 2);
-    label(r.name, 0, 0, `500 11px ${FONT}`, "#8a877d"); ctx.restore();
-  }
-  // 绿地 / 公建
+  ctx.fillStyle = "#faf9f5"; polyline(w.boundary, true); ctx.fill();
+  // 城市道路的路缘线
+  ctx.strokeStyle = "#dcd8cc"; ctx.lineWidth = 0.8;
+  for (const pl of bd.streets) { polyline(pl); ctx.stroke(); }
+  // 绿地：闭合的填色，其余只描线
+  ctx.fillStyle = "#eef1e5"; ctx.strokeStyle = "#e0e6d3"; ctx.lineWidth = 0.8;
+  for (const pl of bd.greens) { polyline(pl); if (isClosed(pl)) ctx.fill(); else ctx.stroke(); }
+  // 配套建筑（不是送餐目的地）
   for (const d of w.decor) {
-    if (d.kind === "green") {
-      ctx.fillStyle = "#edf0e4"; ctx.beginPath();
-      ctx.ellipse(X(d.ellipse[0]), Y(d.ellipse[1]), K(d.ellipse[2]), K(d.ellipse[3]), 0, 0, Math.PI * 2); ctx.fill();
-      if (d.name) label(d.name, X(d.ellipse[0]), Y(d.ellipse[1]), `400 10.5px ${FONT}`, "#9aa686");
-    } else if (d.kind === "block") {
-      ctx.fillStyle = "#ebe8dd"; ctx.fillRect(X(d.rect[0]), Y(d.rect[1]), K(d.rect[2]), K(d.rect[3]));
-      if (d.name) label(d.name, X(d.rect[0] + d.rect[2] / 2), Y(d.rect[1] + d.rect[3] / 2), `400 10.5px ${FONT}`, "#8a877d");
-    }
+    if (d.kind !== "block") continue;
+    ctx.fillStyle = "#ebe8dd";
+    if (d.poly) { polyline(d.poly, true); ctx.fill(); }
+    else ctx.fillRect(X(d.rect[0]), Y(d.rect[1]), K(d.rect[2]), K(d.rect[3]));
   }
-  // 内部道路：先描边再填芯
+  // 内部道路的路面：沿路网中心线按路宽铺开（主路约 6 m，宅前路约 4 m），门区用浅橙色
   ctx.lineCap = "round";
-  const width = { road: 7.5, path: 4.2, crowd: 7.5 };
-  for (const pass of [0, 1]) {
-    for (const [a, b, cls] of w.edges) {
+  const width = { road: 6, path: 4, crowd: 6 }, fill = { road: "#ffffff", path: "#ffffff", crowd: "#f6ddd2" };
+  for (const cls of ["path", "road", "crowd"]) {
+    ctx.strokeStyle = fill[cls]; ctx.lineWidth = Math.max(2, K(width[cls]));
+    for (const [a, b, c] of w.edges) {
+      if (c !== cls) continue;
       const p = w.nodes[a], q = w.nodes[b];
-      ctx.lineWidth = Math.max(pass ? 1.6 : 3, K(width[cls]) + (pass ? 0 : 2));
-      ctx.strokeStyle = pass ? (cls === "crowd" ? "#f1c9b8" : cls === "road" ? "#ffffff" : "#f4f2ec") : "#d6d1c4";
       ctx.beginPath(); ctx.moveTo(X(p[0]), Y(p[1])); ctx.lineTo(X(q[0]), Y(q[1])); ctx.stroke();
     }
   }
+  // 路缘线、围墙
+  ctx.lineCap = "butt";
+  ctx.strokeStyle = "#d9d4c6"; ctx.lineWidth = 0.8;
+  for (const pl of bd.kerbs) { polyline(pl); ctx.stroke(); }
+  ctx.strokeStyle = "#bfb9a8"; ctx.lineWidth = 1.1;
+  for (const pl of bd.walls) { polyline(pl); ctx.stroke(); }
+  // 文字：路名顺着道路方向写；配套建筑的名字放得下才写
+  for (const r of w.outer_roads) {
+    const a = r.line[0], b = r.line[r.line.length - 1];
+    let ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    if (ang > Math.PI / 2 - 1e-6) ang -= Math.PI; else if (ang < -Math.PI / 2 - 1e-6) ang += Math.PI;
+    ctx.save(); ctx.translate(X(r.label[0]), Y(r.label[1])); ctx.rotate(ang);
+    label(r.name, 0, 0, `500 11px ${FONT}`, "#8a877d"); ctx.restore();
+  }
   for (const d of w.decor) {
-    if (d.kind === "label") label(d.name, X(d.pos[0]), Y(d.pos[1]), `400 10px ${FONT}`, "#a09c90");
-    if (d.kind === "vgate") {
+    if (d.kind === "block" && d.name) {
+      ctx.font = `400 10.5px ${FONT}`;
+      if (ctx.measureText(d.name).width <= K(d.rect[2]) - 6)
+        label(d.name, X(d.rect[0] + d.rect[2] / 2), Y(d.rect[1] + d.rect[3] / 2), ctx.font, "#8a877d");
+    } else if (d.kind === "green" && d.name) {
+      label(d.name, X(d.ellipse[0]), Y(d.ellipse[1]), `400 10.5px ${FONT}`, "#9aa686");
+    } else if (d.kind === "vgate") {
       ctx.fillStyle = "#faf9f5"; ctx.strokeStyle = "#b0aea5"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(X(d.pos[0]), Y(d.pos[1]), 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       label(d.name, X(d.pos[0]), Y(d.pos[1]) + 0.5, `500 9px ${FONT}`, "#8a877d");
     }
   }
 }
-
-function drawBuildings(snap) {
-  for (const b of S.world.buildings) {
-    const poly = buildingPoly(b);
-    const st = snap && snap.buildings[b.id] || [0, 0];
-    ctx.fillStyle = GATE_TINT[b.gate]; ctx.strokeStyle = S.hover && S.hover.b === b ? "#141413" : "#b9b3a2";
-    ctx.lineWidth = S.hover && S.hover.b === b ? 1.6 : 1;
-    polyline(poly, true); ctx.fill(); ctx.stroke();
-    const cx = X((b.axis[0][0] + b.axis[1][0]) / 2), cy = Y((b.axis[0][1] + b.axis[1][1]) / 2);
-    label(String(b.id), cx, cy + 0.5, `600 ${Math.max(10, Math.min(14, K(11)))}px ${FONT}`, "#3d3d3a");
-    if (st[0] > 0) {      // 在途 / 站内未送达的订单数
-      const [px, py] = poly[1];
-      ctx.fillStyle = "#d97757"; ctx.beginPath(); ctx.arc(X(px), Y(py), 7.5, 0, Math.PI * 2); ctx.fill();
-      label(String(st[0]), X(px), Y(py) + 0.5, `600 9.5px ${FONT}`, "#fff");
-    }
+function staticLayer() {
+  const key = [cv.width, cv.height, S.view.k, S.view.ox, S.view.oy].join("|");
+  if (S.staticKey !== key) {
+    const c = S.staticCv || (S.staticCv = document.createElement("canvas"));
+    c.width = cv.width; c.height = cv.height;
+    const g = c.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx = g;
+    try { drawStatic(); } finally { ctx = mainCtx; }
+    S.staticKey = key;
   }
+  return S.staticCv;
 }
 
-/* 机器人的屏幕位置：站内按泊位排，在途按真实坐标，楼内在楼栋旁排开。绘制与悬停共用 S.robotPos。 */
+function drawBuildings(snap) {
+  const fs = Math.max(10, Math.min(14, K(11))), dot = Math.max(1.3, Math.min(2.4, K(1.2)));
+  for (const b of S.world.buildings) {
+    const st = snap && snap.buildings[b.id] || [0, 0], hov = S.hover && S.hover.b === b;
+    // 真实轮廓；按所属门着色，不接单的楼用中性色
+    ctx.fillStyle = b.orders ? GATE_TINT[b.gate] : NO_ORDER_FILL;
+    ctx.strokeStyle = hov ? "#141413" : b.orders ? "#b9b3a2" : "#cbc6b7";
+    ctx.lineWidth = hov ? 1.6 : 1;
+    polyline(b.poly, true); ctx.fill(); ctx.stroke();
+    // 单元门
+    ctx.fillStyle = b.orders ? GATE_COLOR[b.gate] : "#b0aea5";
+    for (const u of b.units) { ctx.beginPath(); ctx.arc(X(u.pos[0]), Y(u.pos[1]), dot, 0, Math.PI * 2); ctx.fill(); }
+    const cx = X((b.axis[0][0] + b.axis[1][0]) / 2), cy = Y((b.axis[0][1] + b.axis[1][1]) / 2);
+    label(String(b.id), cx, cy + 0.5, `600 ${fs}px ${FONT}`, b.orders ? "#3d3d3a" : "#8a877d");
+    if (st[0] > 0) {      // 在途 / 站内未送达的订单数：标在楼栋轴线的一端
+      const px = X(b.axis[1][0]), py = Y(b.axis[1][1]);
+      ctx.fillStyle = "#d97757"; ctx.beginPath(); ctx.arc(px, py, 7.5, 0, Math.PI * 2); ctx.fill();
+      label(String(st[0]), px, py + 0.5, `600 9.5px ${FONT}`, "#fff");
+    }
+  }
+  for (const d of S.world.decor)
+    if (d.kind === "label") label(d.name, X(d.pos[0]), Y(d.pos[1]), `400 10px ${FONT}`, "#8a877d");
+}
+
+/* 机器人的屏幕位置：站内按泊位排，在途按真实坐标，楼内画在所在单元门处（同一单元多台时横向排开）。
+   绘制与悬停共用 S.robotPos。 */
 function layoutRobots(snap) {
   const w = S.world, pos = [], cell = Math.max(11, Math.min(15, K(7)));
   const atGate = w.gates.map(() => ({ LOADING: [], IDLE: [], SPARE: [] })), indoor = {};
@@ -730,15 +771,19 @@ function layoutRobots(snap) {
   }
   S.berths = [];
   w.gates.forEach((g, gi) => {
-    const cx = X(g.station[0]), cy = Y(g.station[1]), cols = 3;
+    let cx = X(g.station[0]);
+    const cy = Y(g.station[1]), cols = 3;
     const list = [...atGate[gi].LOADING, ...atGate[gi].IDLE, ...atGate[gi].SPARE];
     const rows = Math.max(2, Math.ceil(list.length / cols));
+    // 泊位框是示意，按屏幕像素画；压到门的编号圆点时往旁边让开
+    const gx = X(g.pos[0]), gy = Y(g.pos[1]), bw = cols * cell + 6, top = cy - cell - 3, bh = rows * cell + 6;
+    if (Math.abs(gx - cx) < bw / 2 + 12 && gy > top - 12 && gy < top + bh + 12) cx = gx + (cx >= gx ? 1 : -1) * (bw / 2 + 13);
     S.berths.push({ cx, cy, cols, rows, cell, g });
     list.forEach((r, i) => pos.push({
       r, x: cx + (i % cols - (cols - 1) / 2) * cell, y: cy + (Math.floor(i / cols) - 0.5) * cell }));
   });
   for (const key in indoor) indoor[key].forEach((r, i) =>
-    pos.push({ r, x: X(r[1]) + (i - (indoor[key].length - 1) / 2) * 10, y: Y(r[2]) + Math.max(9, K(9)) }));
+    pos.push({ r, x: X(r[1]) + (i - (indoor[key].length - 1) / 2) * 10, y: Y(r[2]) }));
   S.robotPos = pos;
 }
 
@@ -785,14 +830,14 @@ function drawRobots(snap) {
 function renderMap() {
   if (!S.world || !S.view) return;
   ctx.clearRect(0, 0, W, H);
-  drawStatic();
+  ctx.drawImage(staticLayer(), 0, 0, W, H);
   drawBuildings(S.snap);
   if (S.snap) { layoutRobots(S.snap); drawStations(S.snap); drawRobots(S.snap); }
-  // 比例尺
+  // 比例尺（地图单位就是米）
   const m = 50, px = K(m), bx = W - px - 18, by = H - 16;
   ctx.strokeStyle = "#3d3d3a"; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(bx, by - 4); ctx.lineTo(bx, by); ctx.lineTo(bx + px, by); ctx.lineTo(bx + px, by - 4); ctx.stroke();
-  label(`${m} m（估算）`, bx + px / 2, by - 9, `400 10px ${FONT}`, "#8a877d");
+  label(`${m} m`, bx + px / 2, by - 9, `400 10px ${FONT}`, "#8a877d");
 }
 
 /* ---------- 悬停 ---------- */
@@ -813,7 +858,7 @@ function hitTest(mx, my) {
     if (Math.hypot(X(g.pos[0]) - mx, Y(g.pos[1]) - my) < 11) return { g, gi: i };
   }
   const wx = (mx - S.view.ox) / S.view.k, wy = (my - S.view.oy) / S.view.k;
-  for (const b of S.world.buildings) if (inPoly(wx, wy, buildingPoly(b))) return { b };
+  for (const b of S.world.buildings) if (inPoly(wx, wy, b.poly)) return { b };
   return null;
 }
 function showTip(ev) {
@@ -829,12 +874,12 @@ function showTip(ev) {
             <div class="tt-b">所属：${g.name} · 舱内 ${h.r[5]} 单</div>`;
   } else if (h.g) {
     const gs = S.snap.gates[h.gi];
-    html = `<div class="tt-h">${h.g.no} ${h.g.name} · 需求份额 ${(h.g.share * 100).toFixed(0)}%</div>
+    html = `<div class="tt-h">${h.g.no} ${h.g.name} · 到站份额 ${(h.g.share * 100).toFixed(1)}%（片区 ${h.g.households} 户）</div>
             <div class="tt-b">服务楼栋：${h.g.buildings.join("、")} 号楼<br>车队 ${gs.fleet} 台（运营 ${gs.operating}）· 积压 ${gs.queue} 单</div>`;
   } else {
     const st = S.snap.buildings[h.b.id] || [0, 0], g = S.world.gates.find(x => x.id === h.b.gate);
     html = `<div class="tt-h">${h.b.name} · 归 ${g.name}</div>
-            <div class="tt-b">楼长约 ${h.b.length.toFixed(0)} m · 待送 ${st[0]} 单 · 已送达 ${st[1]} 单</div>`;
+            <div class="tt-b">${h.b.orders ? `最高 ${h.b.floors} 层 · ${h.b.units.length} 个单元 · ${h.b.households} 户` : "不接外卖订单"}<br>待送 ${st[0]} 单 · 已送达 ${st[1]} 单</div>`;
   }
   tip.innerHTML = html; tip.style.opacity = 1;
   const tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -904,7 +949,7 @@ function updatePanels(snap) {
       <div class="gline"><span>接单位空缺 <b>${(g.vacant_share * 100).toFixed(0)}%</b> · 积压峰值 <b>${g.queue_peak}</b> 单</span>
         <span>在忙 <b>${(g.util * 100).toFixed(0)}%</b></span></div></div>`;
   }).join("");
-  $("mapCap").textContent = `${S.world.name} · 1 像素 ≈ ${S.world.m_per_px} m（估算）· 需求 ${snap.params.demand} 单/h`;
+  $("mapCap").textContent = `${S.world.name} · CAD 总图 · 需求 ${snap.params.demand} 单/h`;
 }
 function collectSeries(snap) {
   if (S.series.length && snap.t < S.series[S.series.length - 1].t) { S.series = []; S.lastMinute = -1; }
@@ -996,7 +1041,6 @@ async function loadResults() {
   const bRows = Object.entries(bsrc.buildings).map(([id, b]) => ({ c: [`${id} 号楼`, gn[b.gate], (M.site.gate_to_building_m[b.gate][id]) + " m",
     b.n, min1(b.total_mean), min1(b.total_p50), min1(b.total_p90)] }));
   body.innerHTML = `
-    <div class="banner"><span><b>比例尺是估算值</b>（1 像素 ≈ ${M.site.meters_per_px} m，小区北边约 ${M.site.extent_m.north_edge} m、南北约 ${M.site.extent_m.north_south} m）。${esc(M.site.scale_note)}</span></div>
     <div class="trio">
       <div class="card"><div class="hd"><span class="t">三档：存量车队 vs 沙盘测算车队</span><span class="cap">总时长均值 · 分钟</span></div><div class="bd tight"><div class="chart" id="rcLevels"></div></div></div>
       <div class="card"><div class="hd"><span class="t">一趟车的时间花在哪</span><span class="cap">中位需求 · 分钟</span></div><div class="bd tight"><div class="chart" id="rcTurn"></div></div></div>
@@ -1014,7 +1058,9 @@ async function loadResults() {
       <li>时间：${esc(A.window)}；需求强度 ${esc(A.demand_profile)}。</li>
       <li>速度：主路 ${A.speeds_mps.road} m/s、宅前路 ${A.speeds_mps.path} m/s，单元内 ${A.speeds_mps.unit} m/s，${esc(A.crowd_zone)}。</li>
       <li>门站：每站 ${A.slots} 台接单中，收到第一单后最多等 ${A.max_wait_s} 秒，基准每趟 ${A.cap} 单，每单装舱 ${A.load_s} 秒。${esc(A.spare)}。</li>
-      <li>楼栋：${esc(A.building_demand)}；住宅 ${A.floors} 层、订单楼层均匀分布；上行候梯均值 ${A.lift.wait_up_mean_s} 秒；无人在家 ${(A.absent_p * 100).toFixed(0)}%，此时 ${A.absent_s} 秒内由机械臂放门口。以上楼内参数均无实测，为假设。</li>
+      ${A.map_source ? `<li>地图：${esc(A.map_source)}。${esc(A.floors_inferred)}。</li>
+      <li>订单：${esc(A.gate_share)}。${esc(A.building_demand)}；${esc(A.no_order)}。${esc(A.floors_rule)}。</li>` : ""}
+      <li>楼内：上行候梯均值 ${A.lift.wait_up_mean_s} 秒；无人在家 ${(A.absent_p * 100).toFixed(0)}%，此时 ${A.absent_s} 秒内由机械臂放门口。以上楼内参数均无实测，为假设。</li>
       <li>未建模：${esc(A.not_modeled)}。</li></ul></div></div>`;
 
   const cat = lv.map(k => `${M.levels[k].name}\n${M.levels[k].demand} 单/h`);
@@ -1057,7 +1103,6 @@ function onWorld(w) {
     `<span style="left:${i === 0 ? 2.5 : i === a.length - 1 ? 97.5 : pc(t)}%">${hhmm(t)}</span>`).join("");
   $("segSpeed").innerHTML = w.speeds.map(v => `<button data-v="${v}">${v}×</button>`).join("");
   document.querySelectorAll("#segSpeed button").forEach(b => b.addEventListener("click", () => send({ type: "set_speed", value: +b.dataset.v })));
-  $("scaleNote").textContent = "比例尺为估算值：" + w.scale_note;
   $("hint").style.display = "none";
   fitView(); renderMap();
 }

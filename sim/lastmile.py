@@ -7,7 +7,7 @@
 
 内容：
   base     低 / 中 / 高三档需求 × 队友给的对应车队（备用车不上线）
-  sens     中位需求下的敏感性：备用车上线、三舱、比例尺、候梯时间
+  sens     中位需求下的敏感性：备用车上线、三舱、候梯时间
   sweep    每个门「运营车数 1..N」逐一试，找出刚好够用的车数
   fitted   按 sweep 得到的车数（+1 备用）再跑一遍三档
   whatif   行驶速度敏感性 0.56 / 0.8 / 1.2 m/s（文献低值 / 汇报稿取值 / 默认；主路和宅前路一起变）
@@ -17,6 +17,10 @@
 统计口径：只统计 18:00–19:30 到站的订单 / 发车的车次；多种子合并后取分位数。
 总时长 = 骑手把外卖交到门站 → 机器人到达入户门外。
 同一 seed 下所有方案的订单流完全相同（配对）。
+
+地图取自 CAD 总图（单位米，是量出来的），所以这里没有「比例尺」敏感性；楼层用各单元的实际层数，
+也没有「楼层数」敏感性。四个门的到站份额按片区户数占比；低 / 中 / 高三档车队是队友按另一套
+规划权重（35% / 13% / 22% / 30%）分到各门的，两者不一致，三档只作对照。
 
 输出：默认 机器人设计/期中后深化/沙盘/results.json（stdout 打印 PROGRESS n/total）。
 保留 __main__ 保护以支持 Windows ProcessPool。
@@ -66,33 +70,68 @@ def _pool(tasks: list[tuple], workers: int, progress: list[int]) -> dict[str, li
 
 
 def site_meta() -> dict:
-    site = world.load_site(speeds=C.SITE_SPEEDS)
-    xs = [p[0] for p in site.raw["boundary"]]
-    ys = [p[1] for p in site.raw["boundary"]]
+    """地图的基本事实（全部来自 sim/maps/shuangqingyuan.json，即 CAD 总图）。"""
+    site = world.load_site()
+    order_units = [u for b in site.buildings if b["orders"] for u in b["units"]]
+    hh = sum(u["households"] for u in order_units)
+    wmean = lambda key: sum(key(u) * u["households"] for u in order_units) / hh
     return dict(
-        name=site.name, meters_per_px=site.m_per_px, scale_note=site.scale_note,
-        scale_measured=False,
-        extent_m=dict(north_edge=round((max(xs) - min(xs)) * site.m_per_px),
-                      north_south=round((max(ys) - min(ys)) * site.m_per_px)),
+        name=site.name, units="m", source=site.source, scale_note=site.scale_note,
+        scale_measured=True,
+        extent_m=dict(east_west=round(site.extent[0]), north_south=round(site.extent[1])),
         gate_to_building_m={g["id"]: {str(b): round(site.dist(g["node"], site.building_by_id[b]["node"]))
                                       for b in g["buildings"]} for g in site.gates},
         gate_share={g["id"]: g["share"] for g in site.gates},
+        gate_share_planned={g["id"]: g["share_planned"] for g in site.gates},
+        gate_households={g["id"]: g["households"] for g in site.gates},
+        gate_buildings={g["id"]: list(g["buildings"]) for g in site.gates},
         gate_name={g["id"]: g["name"] for g in site.gates},
-        building_length_m={str(b["id"]): round(b["length"]) for b in site.buildings},
+        households_total=hh,
+        buildings={str(b["id"]): dict(gate=b["gate"], orders=b["orders"], households=b["households"],
+                                      floors=b["floors"], floors_inferred=b["floors_inferred"],
+                                      unit_floors=[u["floors"] for u in b["units"]],
+                                      unit_households=[u["households"] for u in b["units"]])
+                   for b in site.buildings},
+        no_order_buildings=[b["id"] for b in site.buildings if not b["orders"]],
+        floors_inferred=[b["id"] for b in site.buildings if b["floors_inferred"]],
+        unit_stats=dict(n=len(order_units),
+                        setback_mean_m=round(wmean(lambda u: u["setback"]), 1),
+                        setback_range_m=[round(min(u["setback"] for u in order_units), 1),
+                                         round(max(u["setback"] for u in order_units), 1)],
+                        off_abs_mean_m=round(wmean(lambda u: abs(u["off"])), 1),
+                        off_abs_max_m=round(max(abs(u["off"]) for u in order_units), 1),
+                        floors_mean=round(wmean(lambda u: u["floors"]), 1),
+                        order_floor_mean=round(wmean(lambda u: (u["floors"] + 1) / 2), 1)),
     )
 
 
 def assumptions() -> dict:
     d = C.StationParams()
+    site = world.load_site()
+    names = {g["id"]: g["name"] for g in site.gates}
+    no_order = [b["id"] for b in site.buildings if not b["orders"]]
+    inferred = [b["id"] for b in site.buildings if b["floors_inferred"]]
+    ids = lambda xs: "、".join(str(x) for x in xs)
     return dict(
         window="17:30 开局预热；统计 18:00–19:30 到站的订单；20:00 停止来单，送完为止",
         demand_profile="17:30–18:00 由 50% 升到 100%，18:00–19:30 满档，19:30–20:00 降到 40%",
         speeds_mps=dict(C.SITE_SPEEDS, road=d.road_speed, path=d.path_speed, unit=C.SITE_UNIT_SPEED),
-        crowd_zone="四个门内约 23–27 m 的门区按 0.3 m/s",
+        crowd_zone="四个门内约 25 m 的门区按 0.3 m/s",
         load_s=C.SITE_LOAD_S, slots=d.slots, max_wait_s=d.max_wait_s, cap=d.cap, berths=C.SITE_BERTHS,
-        building_demand="门内各楼栋订单量按楼栋长度（≈户数）分配",
-        setback_m=C.SITE_SETBACK_M, unit_spacing_m=25,
-        floors=d.floors, door_s=C.SITE_DOOR_S, lobby_m=C.SITE_LOBBY_M, corridor_m=C.SITE_CORRIDOR_M,
+        map_source="楼栋轮廓、内部道路、四个门和每个单元门的位置取自 CAD 总图《双清苑总平面图.dwg》，单位米，没有缩放；"
+                   "层数、单元数、户数取自图上的标注",
+        floors_inferred=f"{ids(inferred)} 号楼（共 {len(inferred)} 栋）图上没有层数标注，层数是用户数和建筑面积推算的",
+        gate_share="四个门的到站份额按片区户数占比："
+                   + "、".join(f"{names[g['id']]} {g['share'] * 100:.1f}%" for g in site.gates)
+                   + "；队友做规划时用的权重（"
+                   + "、".join(f"{names[g['id']]} {g['share_planned'] * 100:.0f}%" for g in site.gates)
+                   + "）只作对照，沙盘不用",
+        building_demand="门内各楼栋的订单量按户数分配，楼内各单元也按户数分配",
+        no_order=f"{ids(no_order)} 号楼不接外卖订单（14 号楼图上没有户数，推测是配套用房；24 号楼是幼儿园）",
+        unit_access="每栋楼取一个上路点；机器人到上路点后沿路走到单元门正对的位置，再穿过退距到单元门。"
+                    "每个单元沿路的偏移和退距都是图上量的实际数值",
+        floors_rule="订单楼层在所在单元的实际层数内均匀抽取（每层户数相同）；1 层不乘梯",
+        door_s=C.SITE_DOOR_S, lobby_m=C.SITE_LOBBY_M, corridor_m=C.SITE_CORRIDOR_M,
         lift=dict(wait_up_mean_s=d.lift_wait_s, wait_shape=C.SITE_LIFT_WAIT_SHAPE,
                   wait_down_ratio=C.SITE_LIFT_DOWN_RATIO, door_s=C.SITE_LIFT_DOOR_S,
                   per_floor_s=C.SITE_LIFT_FLOOR_S, stop_s=C.SITE_LIFT_STOP_S, stop_p=C.SITE_LIFT_STOP_P),
@@ -148,7 +187,7 @@ def parameter_basis() -> list[dict]:
              ]),
         dict(param="门区（人多处）行驶速度", value=f"{C.SITE_SPEEDS['crowd']} m/s", tag="假设·需实测",
              reading="文献说明人多时机器人要明显减速（约减半），但没有给出 0.3 m/s 这个值。"
-                     "0.3 沿用汇报稿，比「减半」更慢；门区范围（门内约 23–27 m）也是假设。",
+                     "0.3 沿用汇报稿，比「减半」更慢；门区范围（门内约 25 m）也是假设。",
              sources=[
                  src("文献", "Li, Ghizzawi, Le & Roorda (2025), Behavior of a Person-Following Robot in Pedestrian "
                      "Environments, Transportation Research Record 2679(8):66–87, doi:10.1177/03611981251332248",
@@ -205,9 +244,6 @@ def main():
     d = C.StationParams()
     scen["sens_spare"] = ("中位 · 备用车上线（25 台全运营）", dict(level="mid", spare_active=True))
     scen["sens_cap3"] = ("中位 · 大舱也装外卖（3 单/趟）", dict(level="mid", cap=3))
-    scen["sens_scale08"] = ("中位 · 比例尺 ×0.8", dict(level="mid", scale=0.8))
-    scen["sens_scale12"] = ("中位 · 比例尺 ×1.2", dict(level="mid", scale=1.2))
-    scen["sens_scale063"] = ("中位 · 比例尺按总图比例尺读作 50 m（×0.63）", dict(level="mid", scale=0.63))
     scen["sens_lift05"] = ("中位 · 候梯时间减半", dict(level="mid", lift_wait_s=d.lift_wait_s / 2))
     scen["sens_lift20"] = ("中位 · 候梯时间加倍", dict(level="mid", lift_wait_s=d.lift_wait_s * 2))
 

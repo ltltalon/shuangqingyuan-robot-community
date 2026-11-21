@@ -1,6 +1,7 @@
 """WS / API 冒烟测试。
 
 1) 真实小区门站制沙盘：`/`、`/ws`（world 首包 + 状态流 + 控制 + 参数切换）、`/lastmile/results`、
+   CAD 地图的字段与约束（轮廓、单元、户数份额、不接单的楼、连通）、订单落点与配对、
    车队测算（`sim.sizing` 与逐一扫描对照、`POST /site/size`）
 2) 旧版抽象沙盘：`/abstract`、`/ws/abstract`、分析、导出、实验端点
 
@@ -42,8 +43,24 @@ with TestClient(app) as client:
         assert sorted(sum((g["buildings"] for g in w["gates"]), [])) == list(range(2, 25))
         assert abs(sum(g["share"] for g in w["gates"]) - 1.0) < 1e-9
         assert set(w["levels"]) == {"low", "mid", "high"}
-        print("world: 门", [g["name"] for g in w["gates"]], "| 楼栋", len(w["buildings"]),
-              "| 节点", len(w["nodes"]), "| 比例", w["m_per_px"], "m/px")
+        # CAD 地图：单位米、真实轮廓、单元入口、底图图层；页面不再拿到「估算比例」之类的字段
+        assert w["units"] == "m" and w["scale"] == 1.0 and "m_per_px" not in w and "scale_note" not in w
+        assert all(430 <= v <= 470 for v in w["extent"]), w["extent"]
+        assert all(len(b["poly"]) >= 5 and b["poly"][0] == b["poly"][-1] and len(b["axis"]) == 2 for b in w["buildings"])
+        assert {b["id"] for b in w["buildings"] if not b["orders"]} == {14, 24}
+        assert all(b["units"] and all(u["floors"] >= 1 and u["households"] >= 1 and len(u["pos"]) == 2 for u in b["units"])
+                   and sum(u["households"] for u in b["units"]) == b["households"]
+                   for b in w["buildings"] if b["orders"])
+        hh = {g["id"]: sum(b["households"] for b in w["buildings"] if b["gate"] == g["id"] and b["orders"]) for g in w["gates"]}
+        assert sum(hh.values()) == w["households_total"] == 3394
+        for g in w["gates"]:
+            assert abs(g["share"] - hh[g["id"]] / w["households_total"]) < 1e-12 and g["households"] == hh[g["id"]]
+        assert {g["id"]: g["share_planned"] for g in w["gates"]} == dict(NE=0.35, NW=0.13, SW=0.22, SE=0.30)   # 只作对照
+        assert {"walls", "greens", "kerbs", "streets"} <= set(w["backdrop"]) and len(w["backdrop"]["kerbs"]) > 100
+        assert len(w["boundary"]) >= 4 and len(w["outer_roads"]) == 4 and all(len(r["label"]) == 2 for r in w["outer_roads"])
+        print("world: 门", [f"{g['name']} {g['share']:.1%}" for g in w["gates"]], "| 楼栋", len(w["buildings"]),
+              "| 单元", sum(len(b["units"]) for b in w["buildings"]), "| 节点", len(w["nodes"]),
+              "| 用地", w["extent"], "m")
 
         s = wait_state(ws, lambda s: True)
         assert len(s["robots"]) == 25 and len(s["gates"]) == 4
@@ -89,7 +106,9 @@ with TestClient(app) as client:
 from sim import config as C
 from sim.station import StationSim
 
-sim = StationSim(C.StationParams.from_dict({"level": "low", "seed": 3})).run()
+# 车队按 110 单/h 配够（各门到站份额按户数；队友的低位 17 台是按另一套权重分的，西北门送不完）
+ENOUGH = {"demand": 110, "fleet_ne": 9, "fleet_nw": 8, "fleet_sw": 7, "fleet_se": 8, "seed": 3}
+sim = StationSim(C.StationParams.from_dict(ENOUGH)).run()
 rows = sim.order_rows(peak_only=False)
 assert sim.finished and len(rows) == sim.created > 0 and sim.undelivered(False) == 0
 for x in rows:
@@ -103,6 +122,65 @@ for g in sim.site.gates:
     assert all(sim.site.building_by_id[o.building]["gate"] == g["id"] for o in sim.pending if o.gate == g["id"])
 print("门站仿真自洽: 订单", len(rows), "| 车次", len(sim.trips_log), "| 结束", sim.snapshot()["hour"])
 
+# ---------------- CAD 地图与订单落点 ----------------
+from collections import Counter
+from types import SimpleNamespace
+
+from sim import world
+
+site = sim.site
+assert site.k == 1.0 and site.scale == 1.0 and site.raw["units"] == "m" and site.raw["meters_per_px"] == 1.0
+assert all(430 <= v <= 470 for v in site.extent), site.extent            # 用地东西 / 南北（米）
+assert len(site.buildings) == 23 and all(len(b["poly"]) >= 5 for b in site.buildings)
+ordering = [b for b in site.buildings if b["orders"]]
+assert {b["id"] for b in site.buildings} - {b["id"] for b in ordering} == {14, 24}
+for b in ordering:      # 接单的楼：每个单元都有层数、户数、沿路偏移和退距，户数加起来等于整栋楼
+    assert b["units"] and sum(u["households"] for u in b["units"]) == b["households"] > 0, b["id"]
+    for u in b["units"]:
+        assert u["floors"] >= 1 and u["households"] == u["floors"] * u["per_floor"] and u["per_floor"] in (2, 4)
+        assert 3.0 <= u["setback"] <= 25.0 and abs(u["off"]) <= 60.0, (b["id"], u)
+assert [u["floors"] for u in site.building_by_id[4]["units"]] == [17, 17, 18, 18, 32]
+assert site.building_by_id[16]["households"] == 170 and site.building_by_id[14]["households"] is None
+total_hh = sum(b["households"] for b in ordering)
+assert abs(sum(g["share"] for g in site.gates) - 1.0) < 1e-9
+for g in site.gates:    # 到站份额 = 片区户数占比；分区是用户定的
+    zone = sum(site.building_by_id[b]["households"] for b in g["buildings"] if site.building_by_id[b]["orders"])
+    assert abs(g["share"] - zone / total_hh) < 1e-12, g["id"]
+    for b in site.buildings:                                             # 每个门都能到每栋楼的上路点
+        assert site.travel_time(g["node"], b["node"]) < float("inf") and site.dist(g["node"], b["node"]) < 900
+assert {g["id"]: g["buildings"] for g in site.gates} == dict(
+    NE=[5, 6, 7, 8, 9], NW=[2, 3, 4, 10, 11, 12], SW=[13, 14, 15, 16, 22, 23], SE=[17, 18, 19, 20, 21, 24])
+assert world.load_site().speeds == C.SITE_SPEEDS                         # 不给速度就用 config 的，没有另一套默认值
+
+# 订单：只落在接单的楼；楼属于它的门；单元真实存在；楼层不超过该单元的层数
+big = [StationSim(C.StationParams.from_dict({"demand": 800, "seed": sd})) for sd in (1, 2, 3)]
+orders = [o for s in big for o in s.pending]
+for o in orders:
+    b = site.building_by_id[o.building]
+    u = b["units"][o.unit]
+    assert b["orders"] and b["gate"] == o.gate and o.building not in (14, 24)
+    assert 1 <= o.floor <= u["floors"] and (o.off, o.setback, o.pos) == (u["off"], u["setback"], u["pos"])
+n = len(orders)
+by_gate, by_bld = Counter(o.gate for o in orders), Counter(o.building for o in orders)
+for g in site.gates:    # 抽样频率 ≈ 户数占比（3 个种子、约 5000 单，容差 2 个百分点）
+    assert abs(by_gate[g["id"]] / n - g["share"]) < 0.02, (g["id"], by_gate[g["id"]] / n, g["share"])
+for b in ordering:
+    assert abs(by_bld[b["id"]] / n - b["households"] / total_hh) < 0.02, b["id"]
+u4 = Counter(o.unit for o in orders if o.building == 4)                  # 4 号楼 32 层的塔楼单元占 128/268
+assert abs(u4[4] / sum(u4.values()) - 128 / 268) < 0.06 and max(o.floor for o in orders if o.building == 4 and o.unit == 4) > 18
+assert max(o.floor for o in orders if o.building == 4 and o.unit == 0) <= 17
+assert max(o.floor for o in orders if o.building in (18, 20)) <= 7
+print("订单落点: ", n, "单 | 各门", {g: round(c / n, 3) for g, c in sorted(by_gate.items())}, "| 14、24 号楼 0 单")
+
+# 配对：订单流只由 seed、需求和楼内参数决定，与车队、舱数、速度、备用车、floors 备用值无关
+sig = lambda s: [(o.t, o.gate, o.building, o.unit, o.floor, o.absent, o.wait_up, o.wait_down, o.ride, o.hand_s) for o in s.pending]
+base = sig(StationSim(C.StationParams.from_dict({"demand": 150, "seed": 5})))
+for other in ({"fleet_ne": 20, "fleet_nw": 1}, {"cap": 3}, {"spare_active": True}, {"road_speed": 0.6, "path_speed": 2.0},
+              {"slots": 1, "max_wait_s": 0}, {"floors": 3}):
+    assert sig(StationSim(C.StationParams.from_dict(dict({"demand": 150, "seed": 5}, **other)))) == base, other
+assert sig(StationSim(C.StationParams.from_dict({"demand": 150, "seed": 6}))) != base
+print("订单流配对: 换车队 / 舱数 / 速度 / 备用车 / floors 备用值，订单完全相同")
+
 # 主路 / 宅前路速度是两个独立参数：默认都是 1.2；各自夹在 0.3–3.0；门区、单元内不受影响
 d = C.StationParams()
 assert d.road_speed == d.path_speed == C.SITE_SPEEDS["road"] == C.SITE_SPEEDS["path"] == 1.2
@@ -111,12 +189,18 @@ p = C.StationParams.from_dict({"road_speed": 0.8})
 assert (p.road_speed, p.path_speed) == (0.8, 1.2)
 p = C.StationParams.from_dict({"path_speed": 0.1, "road_speed": 9})
 assert (p.road_speed, p.path_speed) == (3.0, 0.3) and p.to_dict()["path_speed"] == 0.3
-slow_path = StationSim(C.StationParams.from_dict({"level": "low", "seed": 3, "path_speed": 0.6}))
+slow_path = StationSim(C.StationParams.from_dict(dict(ENOUGH, path_speed=0.6)))
 assert slow_path.site.speeds == dict(road=1.2, path=0.6, crowd=0.3)
 assert slow_path.pending[0].t == sim.pending[0].t and len(slow_path.pending) == len(sim.pending)   # 订单流不随速度变
 o1 = next(o for o in sim.pending if abs(o.off) > 1)
-leg = lambda s: s._leg(None, o1.off, None, o1.off + 12.0, True)      # 沿楼从一个单元到另一个单元
+o2 = SimpleNamespace(off=o1.off + 12.0, setback=o1.setback)
+leg = lambda s: s._leg(None, o1, None, o2, True)                     # 沿楼从一个单元到另一个单元
 assert abs(leg(sim) - 12.0 / 1.2) < 1e-9 and abs(leg(slow_path) - 12.0 / 0.6) < 1e-9
+gnode, bnode = site.gate_by_id[o1.gate]["node"], site.building_by_id[o1.building]["node"]
+for s_, v in ((sim, 1.2), (slow_path, 0.6)):                         # 门站 → 单元门：路网时间 + (|off| + 退距) ÷ 宅前路速度
+    want = s_.site.travel_time(gnode, bnode) + (abs(o1.off) + o1.setback) / v
+    assert abs(s_._leg(gnode, None, bnode, o1, False) - want) < 1e-9
+    assert abs(s_._leg(bnode, o1, gnode, None, False) - want) < 1e-9
 k_fast, k_slow = sim.kpi(), slow_path.run().kpi()
 assert k_slow["turn_mean"] > k_fast["turn_mean"], (k_slow["turn_mean"], k_fast["turn_mean"])
 print("path_speed 独立生效: 周转", round(k_fast["turn_mean"] / 60, 1), "→", round(k_slow["turn_mean"] / 60, 1), "分钟（宅前路 1.2 → 0.6）")

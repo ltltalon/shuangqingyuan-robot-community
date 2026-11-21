@@ -1,21 +1,31 @@
 #!/usr/bin/env python3
-"""由 CAD 抽取结果生成沙盘的候选地图（真实小区 · 门站制）。
+"""由 CAD 抽取结果生成沙盘正在使用的地图（真实小区 · 门站制）。
 
 输入（都在 sim/maps/src/）：
   shuangqingyuan_dwg.json   tools/dwg_extract.mjs 从《双清苑总平面图.dwg》抽出的选定图层（米，y 朝下）
-  overrides.json            人工修正和判断：门的位置、门站落位、缺失的层数、补的路段……每条都带 why
-  old_map_baseline.json     旧手绘地图（0.37 m/像素）的门→楼里程等对照数据；旧地图还在时用
-                            --refresh-baseline 重新生成
-输出（同一目录）：
-  shuangqingyuan_v2.json    候选地图，字段 = 现有 sim/maps/shuangqingyuan.json 的约定 + 新增字段
-  核对表.md                  给人看的逐楼核对表
-  preview/*.png             叠加图：CAD 线稿（浅灰）+ 候选地图
+  overrides.json            人工修正和判断：门的位置、门站落位、缺失的层数、不接单的楼、补的路段……每条都带 why
+  old_map_baseline.json     已停用的旧手绘地图（像素 × 0.37 m/像素）的门→楼里程等对照数据。旧地图文件已被
+                            本脚本的输出替换，只留在 git 历史里；要重建这份对照数据，先把旧文件取出来，
+                            再用 --refresh-baseline --old-map <旧文件> 生成
+输出：
+  sim/maps/shuangqingyuan.json   沙盘加载的地图（sim/world.py 的 SITE_FILE）。不要手改，改 overrides.json 再重跑
+  sim/maps/src/核对表.md           给人看的逐楼核对表
+  sim/maps/src/preview/*.png      叠加图：CAD 线稿（浅灰）+ 沙盘地图
 
 运行（仓库根目录）：
   .venv/bin/python -X utf8 tools/build_site_map.py            # 全部重新生成
   .venv/bin/python -X utf8 tools/build_site_map.py --no-preview
 
-只用标准库；出图用 matplotlib（已在 requirements.txt）。本脚本不改 sim/、web/ 下任何现有文件。
+只用标准库；出图用 matplotlib（已在 requirements.txt）。
+
+地图里几项数据的算法（沙盘怎么用它们见 sim/station.py）：
+  * 门的到站份额 share = 该门片区里接单楼栋的户数 ÷ 全小区接单楼栋的户数（用户定）。
+    队友做规划时用的 35% / 13% / 22% / 30% 留在 share_planned 里，只作对照，沙盘不用。
+  * 每个单元（入口）的户数 = 该单元层数 × 每层户数；每层户数取 2 或 4，是唯一能让各单元之和等于图上
+    标注总户数的那一组（凑不出或不唯一时脚本报错，要在 overrides.json 里写明 per_floor）。
+  * 单元的 foot = 单元门到最近一条道路中心线的垂足；setback = 单元门到 foot 的直线距离（米）；
+    off = 从这栋楼的上路点沿道路中心线走到 foot 的里程（米），带正负号：顺着楼栋轴线方向
+    （自西向东，竖楼自北向南）为正。上路点 = 各单元门的平均位置在最近一条中心线上的垂足。
 """
 from __future__ import annotations
 
@@ -34,10 +44,11 @@ SRC_DIR = ROOT / "sim" / "maps" / "src"
 SRC_FILE = SRC_DIR / "shuangqingyuan_dwg.json"
 OVERRIDES_FILE = SRC_DIR / "overrides.json"
 BASELINE_FILE = SRC_DIR / "old_map_baseline.json"
-OUT_FILE = SRC_DIR / "shuangqingyuan_v2.json"
+OUT_FILE = ROOT / "sim" / "maps" / "shuangqingyuan.json"     # 沙盘加载的地图
 TABLE_FILE = SRC_DIR / "核对表.md"
 PREVIEW_DIR = SRC_DIR / "preview"
-OLD_MAP_FILE = ROOT / "sim" / "maps" / "shuangqingyuan.json"
+PLANNED_SHARES = dict(NE=0.35, NW=0.13, SW=0.22, SE=0.30)    # 队友规划时用的到站权重，只作对照
+PER_FLOOR_CHOICES = (2, 4)                                   # 图上只有一梯两户和一梯四户两种户型
 
 SPEEDS = dict(road=1.2, path=1.2, crowd=0.3)   # 只用于“最快路径”的选路，与 sim/config.py 的 SITE_SPEEDS 一致
 
@@ -470,6 +481,7 @@ def build_buildings(src, ov, notes):
                 bd["area_labels"].setdefault(m.group(2), float(m.group(1)))
                 break
 
+    zoned = {b for gate in ov["gates"]["list"] for b in gate["buildings"]}     # 1 号楼（商业）不在任何门的片区里
     for b, bd in out.items():
         o = ov.get("buildings", {}).get(str(b), {})
         labs = sorted(bd["floor_labels"], key=lambda f: f["p"][0] * bd["u"][0] + f["p"][1] * bd["u"][1])
@@ -500,6 +512,24 @@ def build_buildings(src, ov, notes):
             bd["households"] = o["households"]
             bd["households_fixed"] = True
         bd["override_why"] = {k: o[k] for k in o if k.endswith("why")}
+        # 接不接外卖订单（用户定）：不接单的楼留在地图和片区里，订单权重为 0
+        bd["orders"] = bool(o.get("orders", True))
+        # 每个单元每层几户：唯一能让 Σ(单元层数 × 每层户数) = 标注总户数的那一组
+        ef, bd["per_floor"], bd["per_floor_fits"] = bd["entrance_floors"], None, 0
+        if bd["households"] and ef and all(ef):
+            if "per_floor" in o:
+                fits = [tuple(o["per_floor"])]
+                if len(fits[0]) != len(ef) or sum(k * f for k, f in zip(fits[0], ef)) != bd["households"]:
+                    raise SystemExit(f"overrides: {b} 号楼 per_floor {o['per_floor']} 与层数 {ef}、户数 {bd['households']} 对不上")
+            else:
+                fits = [ks for ks in itertools.product(PER_FLOOR_CHOICES, repeat=len(ef))
+                        if sum(k * f for k, f in zip(ks, ef)) == bd["households"]]
+            bd["per_floor_fits"] = len(fits)
+            if len(fits) == 1:
+                bd["per_floor"] = list(fits[0])
+        if b in zoned and bd["orders"] and bd["per_floor"] is None:
+            raise SystemExit(f"{b} 号楼要接单，但各单元的层数 {ef} 和总户数 {bd['households']} 凑不出唯一的每层户数"
+                             f"（{bd['per_floor_fits']} 组解）；请在 overrides.json 里写明 per_floor，或设 orders=false")
     return out, stray, unassigned
 
 
@@ -718,12 +748,54 @@ def build_graph(src, ov, buildings, notes):
         else:
             g.key[v] = f"A{b}"
         access[b] = v
-        dist = []
-        for door in doors:                       # 每个入口正对的路上位置：只用来防止断头路被剪过头
+        feet = []
+        for door in doors:                       # 每个入口到最近一条中心线的垂足（也用来防止断头路被剪过头）
             d2, e2, q2 = g.nearest_edge(door)
-            g.keep.add(g.split(e2, q2, tol=0.3))
-            dist.append(d2)
-        bd["setback"] = sum(dist) / len(dist)
+            fv = g.split(e2, q2, tol=0.3)
+            g.keep.add(fv)
+            feet.append(dict(v=fv, foot=tuple(g.P[fv]), setback=math.dist(door, g.P[fv])))
+        bd["feet"] = feet
+        bd["setback"] = sum(f["setback"] for f in feet) / len(feet)
+    # 6b) 每个单元沿路的偏移：从上路点沿中心线走到垂足的里程，顺着楼栋轴线方向为正。
+    #     同时量一下「先到上路点再沿路找单元」比「从门直接到垂足」多走多少（单一上路点带来的偏差）。
+    def spread(src_v):
+        best = {src_v: 0.0}
+        heap = [(0.0, src_v)]
+        while heap:
+            d, u = heapq.heappop(heap)
+            if d > best[u]:
+                continue
+            for w in g.adj[u]:
+                nd = d + g.edge_len(u, w)
+                if nd < best.get(w, 1e18):
+                    best[w] = nd
+                    heapq.heappush(heap, (nd, w))
+        return best
+    gate_of = {b: gate["node"] for gate in ov["gates"]["list"] for b in gate["buildings"]}
+    from_gate = {name: spread(v) for name, v in gate_v.items()}
+    for b, bd in buildings.items():
+        if "feet" not in bd:
+            continue
+        av = access[b]
+        from_access = spread(av)
+        ux, uy = bd["u"]
+        for f in bd["feet"]:
+            along = from_access[f["v"]]
+            side = (f["foot"][0] - g.P[av][0]) * ux + (f["foot"][1] - g.P[av][1]) * uy
+            f["off"] = 0.0 if along < 0.05 else math.copysign(along, side)
+            if b in gate_of:
+                gd = from_gate[gate_of[b]]
+                f["gate_direct"] = gd[f["v"]]                 # 门 → 垂足，沿中心线最短
+                f["gate_model"] = gd[av] + along              # 门 → 上路点 → 垂足（沙盘的算法）
+        # 同一栋楼两个单元之间，沙盘按 |off 之差| 算；核对它与沿中心线的实际里程是否一致
+        worst = 0.0
+        for i, fi in enumerate(bd["feet"]):
+            di = spread(fi["v"])
+            for fj in bd["feet"][i + 1:]:
+                worst = max(worst, abs(abs(fi["off"] - fj["off"]) - di[fj["v"]]))
+        bd["off_mismatch"] = worst
+        if worst > 1.0:
+            notes.append(f"{b} 号楼：各单元的垂足不在同一条路上，单元之间按偏移差算的里程与实际最多差 {worst:.1f} m")
     # 7) 剪掉不通向任何门、任何入口的断头路
     pruned = 0.0
     changed = True
@@ -939,11 +1011,12 @@ def fit_similarity(src_pts, dst_pts):
     return f, math.hypot(a, b), math.degrees(math.atan2(b, a))
 
 
-def make_baseline(buildings):
-    """旧手绘地图（像素 × 0.37）的对照数据。旧地图被替换之后就只能读已经存下来的这份了。"""
-    old = json.loads(OLD_MAP_FILE.read_text(encoding="utf-8"))
+def make_baseline(buildings, old_map_file):
+    """旧手绘地图（像素 × 0.37）的对照数据。旧地图已被本脚本的输出替换，只留在 git 历史里；
+    要重建就先取出旧文件（例如 git show 1e3b41d:sim/maps/shuangqingyuan.json > 某个临时文件）再传进来。"""
+    old = json.loads(Path(old_map_file).read_text(encoding="utf-8"))
     if old.get("units") == "m" or abs(old.get("meters_per_px", 0) - 0.37) > 1e-9:
-        raise SystemExit("sim/maps/shuangqingyuan.json 已不是旧的像素地图，无法重建对照数据")
+        raise SystemExit(f"{old_map_file} 不是旧的像素地图（0.37 m/像素），无法重建对照数据")
     k = old["meters_per_px"]
     nodes = {n: (x * k, y * k) for n, (x, y) in old["nodes"].items()}
     dist = {}
@@ -988,9 +1061,17 @@ def make_baseline(buildings):
 def assemble(src, ov, buildings, stray, nodes, edges, names, gr, notes):
     layers = src["layers"]
     g = gr["g"]
+    # 门的到站份额 = 片区里接单楼栋的户数 ÷ 全小区接单楼栋的户数（用户定）；规划权重只留作对照
+    def order_households(b):
+        bd = buildings[b]
+        return bd["households"] if bd["orders"] and bd["households"] else 0
+    zone_hh = {gate["id"]: sum(order_households(b) for b in gate["buildings"]) for gate in ov["gates"]["list"]}
+    total_hh = sum(zone_hh.values())
     gates = []
     for gate in ov["gates"]["list"]:
-        gates.append(dict(id=gate["id"], no=gate["no"], name=gate["name"], node=gate["node"], share=gate["share"],
+        gates.append(dict(id=gate["id"], no=gate["no"], name=gate["name"], node=gate["node"],
+                          share=zone_hh[gate["id"]] / total_hh, share_planned=gate["share_planned"],
+                          households=zone_hh[gate["id"]],
                           station=[r1(v) for v in gate["station"]], buildings=list(gate["buildings"])))
     gate_of = {b: gate["id"] for gate in gates for b in gate["buildings"]}
     blds = []
@@ -1000,13 +1081,22 @@ def assemble(src, ov, buildings, stray, nodes, edges, names, gr, notes):
         bd = buildings[b]
         v = gr["access"].get(b)
         poly = pts2(bd["poly"])
+        units = []
+        for i, door in enumerate(bd["entrances"]):
+            f = bd["feet"][i]
+            per = bd["per_floor"][i] if bd["per_floor"] else None
+            fl = bd["entrance_floors"][i]
+            units.append(dict(pos=[r2(door[0]), r2(door[1])], floors=fl, per_floor=per,
+                              households=fl * per if per else None,
+                              off=r1(f["off"]), setback=r1(f["setback"]), foot=[r2(f["foot"][0]), r2(f["foot"][1])]))
         blds.append(dict(
             id=b, name=bd["name"], axis=pts2(bd["axis"]), depth=r1(bd["depth"]),
             node=names[v] if v is not None else None, gate=gate_of[b],
+            orders=bd["orders"],
             poly=poly + [poly[0]],
-            floors=bd["floors"], floors_src=bd["floors_src"],
-            entrances=pts2(bd["entrances"]), entrance_floors=bd["entrance_floors"],
+            floors=bd["floors"], floors_src=bd["floors_src"], floors_inferred=bd["floors_est"],
             households=bd["households"], households_src=bd["households_src"],
+            units=units,
             footprint_m2=r1(bd["area"]),
             setback_m=r1(bd["setback"]) if "setback" in bd else None,
         ))
@@ -1070,6 +1160,12 @@ def assemble(src, ov, buildings, stray, nodes, edges, names, gr, notes):
         meters_per_px=1.0,
         scale_note="取自 CAD 总图，单位米，未做缩放（19 号楼轮廓面积 917 m² 对应图上标注的屋顶面积 926 m²）。"
                    "坐标是局部坐标：x = X − %g，y = %g − Y（y 轴朝下），与 CAD 无旋转。" % tuple(src["transform"]["origin_dwg"]),
+        share_note="门的到站份额 share = 片区内接单楼栋的户数 ÷ 全小区接单楼栋的户数（用户定）；"
+                   "share_planned 是队友规划时用的权重，只作对照，沙盘不用。orders=false 的楼不接外卖订单。",
+        unit_note="units 每项是一个单元入口：pos 单元门；floors 层数；per_floor 每层户数；households = floors × per_floor；"
+                  "foot 单元门到最近道路中心线的垂足；setback 单元门到 foot 的距离；"
+                  "off 从本楼上路点沿中心线到 foot 的里程，顺楼栋轴线方向为正。单位米。",
+        households_total=total_hh,
         origin_dwg=src["transform"]["origin_dwg"],
         y_down=True,
         image_size=size,
@@ -1088,22 +1184,39 @@ def assemble(src, ov, buildings, stray, nodes, edges, names, gr, notes):
 
 
 def check_contract(v2, ov, src, notes):
-    """硬性检查：用户定的分区 / 份额不许走样，图必须连通。"""
+    """硬性检查：用户定的分区不许走样，份额必须等于户数占比，接单的楼数据必须齐全，图必须连通。"""
     expect = {
-        "NE": (1, "东北门", "G1", 0.35, [5, 6, 7, 8, 9]),
-        "NW": (2, "西北门", "G2", 0.13, [2, 3, 4, 10, 11, 12]),
-        "SW": (3, "西南门", "G3", 0.22, [13, 14, 15, 16, 22, 23]),
-        "SE": (4, "东南门", "G4", 0.30, [17, 18, 19, 20, 21, 24]),
+        "NE": (1, "东北门", "G1", [5, 6, 7, 8, 9]),
+        "NW": (2, "西北门", "G2", [2, 3, 4, 10, 11, 12]),
+        "SW": (3, "西南门", "G3", [13, 14, 15, 16, 22, 23]),
+        "SE": (4, "东南门", "G4", [17, 18, 19, 20, 21, 24]),
     }
-    got = {gt["id"]: (gt["no"], gt["name"], gt["node"], gt["share"], gt["buildings"]) for gt in v2["gates"]}
+    got = {gt["id"]: (gt["no"], gt["name"], gt["node"], gt["buildings"]) for gt in v2["gates"]}
     if got != expect:
-        raise SystemExit(f"门站分区 / 份额与用户定的不一致：{got}")
+        raise SystemExit(f"门站分区与用户定的不一致：{got}")
+    if {gt["id"]: gt["share_planned"] for gt in v2["gates"]} != PLANNED_SHARES:
+        raise SystemExit("share_planned 应为队友的规划权重 35% / 13% / 22% / 30%（只作对照）")
     ids = [b["id"] for b in v2["buildings"]]
     if ids != list(range(2, 25)):
         raise SystemExit(f"楼栋编号应为 2–24，实际 {ids}")
+    by_id = {b["id"]: b for b in v2["buildings"]}
+    total = sum(b["households"] for b in v2["buildings"] if b["orders"])
+    for gt in v2["gates"]:
+        hh = sum(by_id[b]["households"] for b in gt["buildings"] if by_id[b]["orders"])
+        if hh <= 0 or abs(gt["share"] - hh / total) > 1e-12 or gt["households"] != hh:
+            raise SystemExit(f"{gt['name']}的份额 {gt['share']} 不等于户数占比 {hh}/{total}")
+    if abs(sum(gt["share"] for gt in v2["gates"]) - 1.0) > 1e-9:
+        raise SystemExit("四个门的份额之和不是 1")
     for b in v2["buildings"]:
         if b["name"] != f"{b['id']}号楼" or b["node"] is None or b["node"] not in v2["nodes"]:
             raise SystemExit(f"{b['id']} 号楼缺上路点")
+        if len(b["poly"]) < 4:
+            raise SystemExit(f"{b['id']} 号楼没有轮廓")
+        if b["orders"]:
+            us = b["units"]
+            if not us or any(not u["floors"] or not u["households"] for u in us) \
+                    or sum(u["households"] for u in us) != b["households"]:
+                raise SystemExit(f"{b['id']} 号楼要接单，但单元的层数 / 户数不全，或各单元户数之和不等于 {b['households']}")
     reach = shortest({k: tuple(v) for k, v in v2["nodes"].items()}, v2["edges"], SPEEDS, "G1")
     lost = [n for n in v2["nodes"] if n not in reach]
     if lost:
@@ -1123,12 +1236,14 @@ def check_contract(v2, ov, src, notes):
 def write_table(v2, ov, buildings, baseline, chain_info, unassigned_entrances, notes, variants=None):
     nodes = {k: tuple(v) for k, v in v2["nodes"].items()}
     gate_by_id = {gt["id"]: gt for gt in v2["gates"]}
+    mark = lambda gt: f"{gt['name']} {'①②③④'[gt['no'] - 1]}"
     L = []
     w = L.append
-    w("# 双清苑新地图核对表（CAD 总图 → 沙盘候选地图）")
+    w("# 双清苑地图核对表（CAD 总图 → 沙盘地图）")
     w("")
     w("本表由 `tools/build_site_map.py` 生成，不要手改；要改结论就改 `overrides.json` 再重跑。")
-    w("对应的候选地图是 `shuangqingyuan_v2.json`，叠加图在 `preview/`。沙盘目前仍在用旧地图，这份还没有接入。")
+    w("对应的地图是 `sim/maps/shuangqingyuan.json`，沙盘现在用的就是它；叠加图在 `preview/`。"
+      "地图文件同样不要手改。旧的手绘地图（像素 × 0.37 m/像素）已经停用，只在第六、七节作对照。")
     w("")
     w("## 一、逐楼核对")
     w("")
@@ -1136,12 +1251,13 @@ def write_table(v2, ov, buildings, baseline, chain_info, unassigned_entrances, n
     w("- 层数来自图上的 `18F/D3` 这类标注（括号里是原文）；一栋楼分段不等高时取最高的一段，各单元的层数写在「各单元层数」里。")
     w("- 单元入口数 = 图上「建筑入口标识」小三角的个数（重叠的两个算一个），顺着三角尖的方向落到这栋楼的墙上。")
     w("- 户数来自「楼面积、户数」图层（括号里是原文）。")
-    w("- 「各单元每层户数」是验算：每个单元每层按 2 户或 4 户，看 Σ(单元层数 × 每层户数) 能不能正好等于图上标的户数。"
-      "打 ✓ 的说明层数、入口数、户数三样互相对得上。")
+    w("- 「各单元每层户数」：每个单元每层按 2 户或 4 户，取唯一能让 Σ(单元层数 × 每层户数) 正好等于图上标注户数的那一组。"
+      "打 ✓ 的说明层数、入口数、户数三样互相对得上，而且只有这一组解。沙盘按它算每个单元的户数。")
+    w("- 「接外卖订单」：否 = 这栋楼留在地图和片区里，但不会有订单（用户定）。")
     w("- 轮廓长 × 进深：沿主墙方向量的外接矩形；带塔楼或转角的楼，进深是最凸出处的总进深。")
     w("")
-    w("| 楼号 | 所属门 | 层数（图上标注） | 各单元层数 | 单元入口数 | 户数（图上标注） | 各单元每层户数（验算） | 轮廓长 × 进深 (m) | 备注 |")
-    w("|---|---|---|---|---|---|---|---|---|")
+    w("| 楼号 | 所属门 | 接外卖订单 | 层数（图上标注） | 各单元层数 | 单元入口数 | 户数（图上标注） | 各单元每层户数 | 轮廓长 × 进深 (m) | 备注 |")
+    w("|---|---|---|---|---|---|---|---|---|---|")
     per_gate: dict = {}
     missing: dict = {}
     for b in v2["buildings"]:
@@ -1155,55 +1271,72 @@ def write_table(v2, ov, buildings, baseline, chain_info, unassigned_entrances, n
         else:
             fl = f"{b['floors']}（{b['floors_src']}）"
         if b["households"] is None:
-            hh = "未找到"
+            hh = "图上没有"
         elif bd["households_fixed"]:
             hh = f"{b['households']}（图上写的是「{b['households_src']}」，已更正）"
         else:
             hh = f"{b['households']}（{b['households_src']}）"
-        ef = b["entrance_floors"]
-        per = ""
-        if b["households"] and ef and all(ef):
-            # 每个单元每层 2 户或 4 户（图上只有这两种户型），看能不能正好凑出标注的户数
-            fit = [ks for ks in itertools.product((2, 4), repeat=len(ef))
-                   if sum(k * f for k, f in zip(ks, ef)) == b["households"]]
-            per = "/".join(str(k) for k in fit[0]) + " ✓" if fit else "凑不出 ⚠"
+        ef = [u["floors"] for u in b["units"]]
+        if bd["per_floor"]:
+            per = "/".join(str(k) for k in bd["per_floor"]) + " ✓"
+        elif b["households"] and ef:
+            per = f"凑不出唯一解（{bd['per_floor_fits']} 组）⚠"
+        else:
+            per = "—"
         for k, why in bd["override_why"].items():
             remarks.append(why)
         if bd["n_pieces"] > 1:
             remarks.append(f"轮廓在图上分 {bd['n_pieces']} 段画，已合并")
-        if not b["entrances"]:
+        if not b["units"]:
             remarks.append("图上没有入口标识")
         length = math.dist(*b["axis"])
-        w(f"| {b['id']} | {gt['name']} {'①②③④'[gt['no'] - 1]} | {fl} | {'/'.join(str(x) for x in ef) or '—'} | "
-          f"{len(b['entrances'])} | {hh} | {per or '—'} | {length:.1f} × {b['depth']:.1f} | {'；'.join(remarks) or '—'} |")
-        acc = per_gate.setdefault(b["gate"], dict(hh=0, n=0, ent=0))
-        acc["hh"] += b["households"] or 0
+        w(f"| {b['id']} | {mark(gt)} | {'是' if b['orders'] else '**否**'} | {fl} | {'/'.join(str(x) for x in ef) or '—'} | "
+          f"{len(b['units'])} | {hh} | {per} | {length:.1f} × {b['depth']:.1f} | {'；'.join(remarks) or '—'} |")
+        acc = per_gate.setdefault(b["gate"], dict(n=0, ent=0, n_order=0, ent_order=0))
         acc["n"] += 1
-        acc["ent"] += len(b["entrances"])
+        acc["ent"] += len(b["units"])
+        if b["orders"]:
+            acc["n_order"] += 1
+            acc["ent_order"] += len(b["units"])
         if bd["floors_est"]:
-            missing.setdefault("层数图上没有标注、按推算值填入（依据见第四节）", []).append(b["id"])
+            missing.setdefault("层数图上没有标注、按推算值填入（依据见第四节，用户已确认）", []).append(b["id"])
         elif b["floors"] is None:
             missing.setdefault("层数没有找到", []).append(b["id"])
         if b["households"] is None:
-            missing.setdefault("户数图上没有标注", []).append(b["id"])
-        if not b["entrances"]:
+            missing.setdefault("户数图上没有标注（不接单）", []).append(b["id"])
+        if not b["units"]:
             missing.setdefault("没有单元入口标识", []).append(b["id"])
     w("")
-    total = sum(v["hh"] for v in per_gate.values())
-    w("## 二、合计")
+    total = v2["households_total"]
+    no_order = [b["id"] for b in v2["buildings"] if not b["orders"]]
+    w("## 二、合计与到站份额")
     w("")
-    w("| 门 | 楼栋 | 单元入口数 | 户数 | 占全小区户数 | 用户定的到站份额 |")
-    w("|---|---|---|---|---|---|")
+    w("| 门 | 楼栋 | 接单的楼 | 接单的单元数 | 户数 | 到站份额（= 户数占比） | 队友的规划权重（只作对照） |")
+    w("|---|---|---|---|---|---|---|")
     for gt in v2["gates"]:
         acc = per_gate[gt["id"]]
-        w(f"| {gt['name']} {'①②③④'[gt['no'] - 1]} | {'、'.join(str(x) for x in gt['buildings'])} | {acc['ent']} | "
-          f"{acc['hh']} | {acc['hh'] / total:.1%} | {gt['share']:.0%} |")
-    w(f"| 合计 | {sum(v['n'] for v in per_gate.values())} 栋 | {sum(v['ent'] for v in per_gate.values())} | {total} | 100% | 100% |")
+        w(f"| {mark(gt)} | {'、'.join(str(x) for x in gt['buildings'])} | {acc['n_order']} 栋 | {acc['ent_order']} | "
+          f"{gt['households']} | {gt['share']:.1%} | {gt['share_planned']:.0%} |")
+    w(f"| 合计 | {sum(v['n'] for v in per_gate.values())} 栋 | {sum(v['n_order'] for v in per_gate.values())} 栋 | "
+      f"{sum(v['ent_order'] for v in per_gate.values())} | {total} | 100% | 100% |")
     w("")
-    w("到站份额（35% / 13% / 22% / 30%）是用户定的骑手到门比例，这里原样保留，没有按户数改。"
-      "户数占比列在旁边只是供对照：西北门片区的户数占比明显高于它的到站份额。")
+    w("- **到站份额按户数算（用户定）**：每个门的份额 = 它片区里接单楼栋的户数 ÷ 全小区接单楼栋的户数，脚本自动算，写在地图的 `share` 里。")
+    w("- 队友做规划时用的权重（"
+      + " / ".join(f"{gt['name']} {gt['share_planned']:.0%}" for gt in v2["gates"])
+      + "）保留在地图的 `share_planned` 里，只作对照，沙盘不用。两者差别最大的是"
+      + max(v2["gates"], key=lambda g: abs(g["share"] - g["share_planned"]))["name"] + "。")
+    w("- 楼栋归哪个门（分区）是用户定的，没有改。")
+    w(f"- 不接外卖订单的楼：{'、'.join(str(i) for i in no_order)} 号楼（见第三节）。它们仍在各自片区里，只是订单权重为 0。")
+    w("- 分单规则：先按到站份额选门，门内按各楼户数选楼，楼内按各单元户数选单元，楼层在该单元的实际层数内均匀抽取。")
     w("")
-    w("## 三、没能从图上确定的内容")
+    w("## 三、用户已确认的处理，和图上读不出来的内容")
+    w("")
+    w("**用户已确认：**")
+    w("")
+    for item in ov.get("confirmed", []):
+        w(f"- {item}")
+    w("")
+    w("**图上读不出来、现在按上面的处理填的：**")
     w("")
     for what, ids in missing.items():
         w(f"- {what}：{'、'.join(str(i) for i in ids)} 号楼。")
@@ -1215,7 +1348,8 @@ def write_table(v2, ov, buildings, baseline, chain_info, unassigned_entrances, n
     w("## 四、哪些是图上读出来的，哪些是人工判断")
     w("")
     w("**图上直接读出、脚本自动处理：** 楼栋轮廓、轴线和进深、单元入口位置、有标注的层数和户数、主路和宅前路的走向（CAD「道路中心线」）、"
-      "丁字路口的打断、楼栋上路点（各单元入口的平均位置投到最近的路上）、路的分类（见下）。")
+      "丁字路口的打断、楼栋上路点（各单元入口的平均位置投到最近的路上）、各单元的沿路偏移和退距（见第八节）、"
+      "各单元每层户数、四个门的到站份额、路的分类（见下）。")
     w("")
     w("**人工判断（都记在 `overrides.json`，每条有理由）：**")
     w("")
@@ -1253,7 +1387,7 @@ def write_table(v2, ov, buildings, baseline, chain_info, unassigned_entrances, n
     for n in notes:
         w(f"- {n}。")
     if baseline:
-        w(f"- 旧手绘地图：节点 {baseline['nodes']} 个；" + "，".join(
+        w(f"- 旧手绘地图（已停用）：节点 {baseline['nodes']} 个；" + "，".join(
             f"{k} {v[0]} 条 / {v[1]:.0f} m" for k, v in sorted(baseline["edges"].items())) + "。")
     w("")
     w("各路段的路缘间距（CAD「道路」图层，沿中心线每 2 m 量一次取中位数）和分类：")
@@ -1267,10 +1401,10 @@ def write_table(v2, ov, buildings, baseline, chain_info, unassigned_entrances, n
         w(f"| ({a[0]:.0f}, {a[1]:.0f}) → ({b[0]:.0f}, {b[1]:.0f}) | {ci['length']:.0f} | {wd} | {kind} |")
     w("")
     # ---- 新旧里程
-    w("## 六、门 → 楼的行驶里程：旧地图 vs 新地图")
+    w("## 六、门 → 楼的行驶里程：旧地图 vs 现在的地图")
     w("")
     w("口径：从门节点沿最快路径到楼栋上路点的里程（米），与 `sim/world.py` 的 `SiteMap.dist` 一致；"
-      "不含上路点到单元门的那一小段。旧地图按 0.37 m/像素。")
+      "不含上路点到单元门的那一小段（那一段见第八节）。旧地图按 0.37 m/像素。")
     w("")
     rows = []
     for gt in v2["gates"]:
@@ -1315,17 +1449,60 @@ def write_table(v2, ov, buildings, baseline, chain_info, unassigned_entrances, n
         bx = [p[0] for b in v2["buildings"] for p in b["poly"]]
         by = [p[1] for b in v2["buildings"] for p in b["poly"]]
         f = baseline["fit"]
-        w(f"- 新地图用地边界（建筑控制线，不含西南角宿舍用地）外包：东西 {max(xs) - min(xs):.0f} m × 南北 {max(ys) - min(ys):.0f} m；"
+        w("- 现在的地图单位就是米，直接取自 CAD，没有缩放，比例是量出来的，不再是估算。")
+        w(f"- 用地边界（建筑控制线，不含西南角宿舍用地）外包：东西 {max(xs) - min(xs):.0f} m × 南北 {max(ys) - min(ys):.0f} m；"
           f"2–24 号楼轮廓外包：{max(bx) - min(bx):.0f} m × {max(by) - min(by):.0f} m；画布 {v2['map_size'][0]:.0f} × {v2['map_size'][1]:.0f} m。")
         w(f"- 旧地图用地边界外包（0.37 m/像素）：{baseline['extent_m'][0]:.0f} m × {baseline['extent_m'][1]:.0f} m。")
         w(f"- 用 23 栋楼的中心把旧图对到 CAD 上，拟合出的比例是 {f['scale_m_per_px']} m/像素（旧图用的估算值是 0.37，偏大约 "
           f"{0.37 / f['scale_m_per_px'] - 1:.0%}），转角 {f['rotation_deg']}°，楼栋中心平均偏差 {f['mean_residual_m']} m、最大 {f['max_residual_m']} m。")
         gates_fit = baseline["gates_fitted"]
         gs = "；".join(f"{gt['name']} {math.dist(gates_fit[gt['node']], v2['nodes'][gt['node']]):.0f} m" for gt in v2["gates"])
-        w(f"- 旧图的四个门对到 CAD 上之后，与新地图门节点的距离：{gs}。")
+        w(f"- 旧图的四个门对到 CAD 上之后，与现在的门节点的距离：{gs}。")
         lo = [(b["id"], baseline["building_length_m"][str(b["id"])], math.dist(*b["axis"])) for b in v2["buildings"]]
         w(f"- 楼栋轴线总长：旧 {sum(x[1] for x in lo):.0f} m → 新 {sum(x[2] for x in lo):.0f} m。"
-          "（旧沙盘按轴线长度在同一个门的各楼之间分单；新地图给了每栋楼的户数，可以改按户数分。）")
+          "（旧沙盘按轴线长度在同一个门的各楼之间分单；现在按户数分。）")
+    # ---- 单元
+    w("")
+    w("## 八、各单元的位置数据（沙盘按它算「上路点 → 单元门」这一段）")
+    w("")
+    w("算法（脚本自动算，写在地图每栋楼的 `units` 里）：")
+    w("")
+    w("- **垂足 foot**：单元门到最近一条道路中心线的垂足。")
+    w("- **退距 setback**：单元门到垂足的直线距离。")
+    w("- **沿路偏移 off**：从这栋楼的上路点沿道路中心线走到垂足的里程；顺着楼栋轴线方向（自西向东，竖楼自北向南）为正。")
+    w("- 沙盘的行驶时间：门 → 上路点按路网最快路径；上路点 → 单元门 = (|off| + setback) ÷ 宅前路速度；"
+      "同一栋楼两个单元之间 = |off 之差| ÷ 宅前路速度。")
+    w("- 「多走」= 沙盘算法（门 → 上路点 → 垂足）比沿中心线从门直接到垂足多出来的里程。"
+      "每栋楼只有一个上路点，朝门一侧的单元会被算成先走过头再折回来，所以这一列不为 0；它让沙盘的行驶时间偏长（偏保守）。")
+    w("")
+    w("| 楼号 | 单元 | 层数 | 每层户数 | 户数 | 沿路偏移 off (m) | 退距 setback (m) | 门 → 垂足：直接 (m) | 沙盘算法 (m) | 多走 (m) |")
+    w("|---|---|---|---|---|---|---|---|---|---|")
+    over_all, wsum, worst_over = 0.0, 0, (0.0, None)
+    set_all, off_all = [], []
+    for b in v2["buildings"]:
+        bd = buildings[b["id"]]
+        for i, u in enumerate(b["units"]):
+            f = bd["feet"][i]
+            over = max(0.0, f["gate_model"] - f["gate_direct"])
+            w(f"| {b['id']} | {i + 1} | {u['floors']} | {u['per_floor'] or '—'} | {u['households'] or '—'} | {u['off']:+.1f} | "
+              f"{u['setback']:.1f} | {f['gate_direct']:.0f} | {f['gate_model']:.0f} | {over:.0f} |")
+            if b["orders"]:
+                over_all += over * u["households"]
+                wsum += u["households"]
+                set_all.append((u["setback"], u["households"]))
+                off_all.append((abs(u["off"]), u["households"]))
+                if over > worst_over[0]:
+                    worst_over = (over, f"{b['id']} 号楼第 {i + 1} 单元")
+    wmean = lambda xs: sum(v * n for v, n in xs) / sum(n for _, n in xs)
+    summary["unit_over_mean"], summary["unit_over_max"] = over_all / wsum, worst_over
+    w("")
+    w(f"- 接单的 {len(set_all)} 个单元按户数加权：退距平均 {wmean(set_all):.1f} m（{min(v for v, _ in set_all):.1f}–{max(v for v, _ in set_all):.1f} m），"
+      f"沿路偏移绝对值平均 {wmean(off_all):.1f} m（最大 {max(v for v, _ in off_all):.1f} m）。"
+      "旧沙盘用的是「每 25 m 一个单元、退距统一 8 m」的假设，现在都换成了上面的实际数。")
+    w(f"- 单一上路点带来的「多走」：按户数加权平均每单单程 {over_all / wsum:.0f} m，最大 {worst_over[0]:.0f} m（{worst_over[1]}）。"
+      "返程同样多走这一段。想去掉这个偏差，要把每个单元的垂足都做成路网节点，这次没有改路网结构。")
+    mism = max((bd.get("off_mismatch", 0.0) for bd in buildings.values()), default=0.0)
+    w(f"- 同一栋楼两个单元之间按 |off 之差| 算的里程，与沿中心线的实际里程最多差 {mism:.1f} m。")
     w("")
     TABLE_FILE.write_text("\n".join(L) + "\n", encoding="utf-8")
     return summary
@@ -1374,18 +1551,24 @@ def render_previews(src, v2):
             elif d["kind"] == "label":
                 ax.text(*d["pos"], d["name"], fontsize=7 if detail else 5, color="#7a8a66", ha="center", clip_on=True)
         for b in v2["buildings"]:
-            c = GATE_COLORS[b["gate"]]
+            c = GATE_COLORS[b["gate"]] if b["orders"] else "#8f8f8f"       # 不接单的楼画成灰色
             ax.fill([p[0] for p in b["poly"]], [p[1] for p in b["poly"]], color=c, alpha=0.45, zorder=3)
             ax.plot([p[0] for p in b["poly"]], [p[1] for p in b["poly"]], color=c, lw=0.9, zorder=4)
             ax.plot([p[0] for p in b["axis"]], [p[1] for p in b["axis"]], color="#333", lw=0.5, ls=":", zorder=4)
             cx, cy = (b["axis"][0][0] + b["axis"][1][0]) / 2, (b["axis"][0][1] + b["axis"][1][1]) / 2
             txt = str(b["id"])
             if detail:
-                txt += f"\n{b['floors'] or '?'}层 · {b['households'] if b['households'] is not None else '?'}户"
+                txt += f"\n{b['floors'] or '?'}层 · {b['households']}户" if b["orders"] else "\n不接单"
             ax.text(cx, cy, txt, fontsize=9 if detail else 8, color="#111", ha="center", va="center",
                     zorder=8, clip_on=True)
-            for e in b["entrances"]:
+            for u in b["units"]:
+                e = u["pos"]
                 ax.plot(e[0], e[1], marker="o", color="#111", ms=3.2 if detail else 2, zorder=7)
+                if detail:
+                    ax.plot([e[0], u["foot"][0]], [e[1], u["foot"][1]], color="#111", lw=0.5, zorder=6)
+                    if u["households"]:
+                        ax.text(e[0], e[1] + 2.6, f"{u['floors']}层·{u['households']}户", fontsize=5.5, color="#333",
+                                ha="center", va="top", zorder=8, clip_on=True)
             n = nodes[b["node"]]
             ax.plot([cx, n[0]], [cy, n[1]], color=c, lw=0.6, ls="--", zorder=4)
         for a, b, kind in v2["edges"]:
@@ -1406,7 +1589,7 @@ def render_previews(src, v2):
             ax.plot(x, y, marker="*", color=c, mec="#111", mew=0.8, ms=20 if detail else 15, zorder=10)
             ax.plot(*gt["station"], marker="s", color=c, mec="#111", mew=0.8, ms=10 if detail else 7, zorder=10)
             south = y > v2["map_size"][1] / 2
-            ax.text(x - 4, y + (9 if south else -5), f"{gt['node']} {gt['name']} {gt['share']:.0%}",
+            ax.text(x - 4, y + (9 if south else -5), f"{gt['node']} {gt['name']} {gt['share']:.1%}",
                     fontsize=9 if detail else 7.5, color="#111", ha="right", zorder=11, clip_on=True,
                     bbox=dict(boxstyle="round,pad=0.2", fc="#fff", ec="none", alpha=0.8))
             ax.text(gt["station"][0] + 3, gt["station"][1] - 2, "门站", fontsize=7, color="#111", zorder=11, clip_on=True)
@@ -1433,13 +1616,14 @@ def render_previews(src, v2):
                Line2D([], [], color="#b5b5b5", lw=1, label="CAD 线稿（路缘 / 轮廓 / 中心线）")]
         hs += [Line2D([], [], marker="s", color="w", mfc=GATE_COLORS[gt["id"]], alpha=0.6, ms=9,
                       label=f"{gt['name']}片区的楼") for gt in v2["gates"]]
+        hs += [Line2D([], [], marker="s", color="w", mfc="#8f8f8f", alpha=0.6, ms=9, label="不接外卖订单的楼")]
         ax.legend(handles=hs, loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=8, framealpha=0.92, borderaxespad=0)
 
     w, h = v2["map_size"]
     fig, ax = plt.subplots(figsize=(15, 15 * h / w))
     draw(ax, (0, 0, w, h), False)
     legend(ax)
-    ax.set_title("双清苑 · CAD 总图（浅灰）与候选地图叠加（单位：米）", fontsize=12)
+    ax.set_title("双清苑 · CAD 总图（浅灰）与沙盘地图叠加（单位：米）", fontsize=12)
     fig.savefig(PREVIEW_DIR / "overview.png", dpi=130, bbox_inches="tight")
     plt.close(fig)
     made = ["overview.png"]
@@ -1455,7 +1639,8 @@ def render_previews(src, v2):
         fig, ax = plt.subplots(figsize=(15, max(6.0, 15 * bh / bw)))
         draw(ax, box, True)
         legend(ax)
-        ax.set_title(f"{gt['name']}片区（{gt['node']}，到站份额 {gt['share']:.0%}，楼栋 {'、'.join(map(str, gt['buildings']))}）", fontsize=12)
+        ax.set_title(f"{gt['name']}片区（{gt['node']}，到站份额 {gt['share']:.1%} = {gt['households']} 户 ÷ {v2['households_total']} 户，"
+                     f"楼栋 {'、'.join(map(str, gt['buildings']))}）", fontsize=12)
         name = f"zone_{gt['no']}_{gt['id']}.png"
         fig.savefig(PREVIEW_DIR / name, dpi=120, bbox_inches="tight")
         plt.close(fig)
@@ -1469,16 +1654,20 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--no-preview", action="store_true", help="不出叠加图")
     ap.add_argument("--refresh-baseline", action="store_true",
-                    help="从旧的像素地图 sim/maps/shuangqingyuan.json 重新生成 old_map_baseline.json")
+                    help="从旧的像素地图重新生成 old_map_baseline.json（要同时给 --old-map）")
+    ap.add_argument("--old-map", help="旧像素地图文件（已不在工作区，从 git 历史里取出来）")
     args = ap.parse_args()
     src = json.loads(SRC_FILE.read_text(encoding="utf-8"))
     ov = json.loads(OVERRIDES_FILE.read_text(encoding="utf-8"))
     notes: list[str] = []
     buildings, stray, unassigned = build_buildings(src, ov, notes)
-    if args.refresh_baseline or not BASELINE_FILE.exists():
-        BASELINE_FILE.write_text(json.dumps(make_baseline(buildings), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if args.refresh_baseline:
+        if not args.old_map:
+            raise SystemExit("--refresh-baseline 需要 --old-map <旧像素地图文件>")
+        BASELINE_FILE.write_text(json.dumps(make_baseline(buildings, args.old_map), ensure_ascii=False, indent=1) + "\n",
+                                 encoding="utf-8")
         print(f"写出 {BASELINE_FILE.relative_to(ROOT)}")
-    baseline = json.loads(BASELINE_FILE.read_text(encoding="utf-8"))
+    baseline = json.loads(BASELINE_FILE.read_text(encoding="utf-8")) if BASELINE_FILE.exists() else None
     gr = build_graph(src, ov, buildings, notes)
     nodes, edges, chain_info, names = finish_graph(src, ov, gr, notes)
     v2 = assemble(src, ov, buildings, stray, nodes, edges, names, gr, notes)
@@ -1499,7 +1688,8 @@ def main():
     check_contract(v2, ov, src, notes)
     text = json.dumps(v2, ensure_ascii=False, separators=(",", ":"))
     # 一个顶层字段一行，方便 diff
-    text = re.sub(r',"(boundary|outer_roads|decor|backdrop|nodes|edges|gates|buildings|stats)":', r',\n"\1":', text)
+    text = re.sub(r',"(share_note|unit_note|households_total|boundary|outer_roads|decor|backdrop|nodes|edges|gates|buildings|stats)":',
+                  r',\n"\1":', text)
     text = text.replace('},{"id":', '},\n{"id":').replace('"redline":', '\n"redline":').replace('"control":', '\n"control":') \
                .replace('"walls":', '\n"walls":').replace('"greens":', '\n"greens":').replace('"kerbs":', '\n"kerbs":') \
                .replace('"streets":', '\n"streets":')
@@ -1509,9 +1699,13 @@ def main():
     print(f"写出 {TABLE_FILE.relative_to(ROOT)}")
     st = v2["stats"]
     print(f"节点 {st['nodes']}；边 {st['edges']}；CAD 中心线 {st['centerline_m']} m，剪掉断头 {st['pruned_m']} m")
-    hh = sum(b["households"] or 0 for b in v2["buildings"])
-    print(f"楼栋 {len(v2['buildings'])}；单元入口 {sum(len(b['entrances']) for b in v2['buildings'])}；户数合计 {hh}")
-    if summary:
+    print(f"楼栋 {len(v2['buildings'])}（接单 {sum(1 for b in v2['buildings'] if b['orders'])}）；"
+          f"单元入口 {sum(len(b['units']) for b in v2['buildings'])}；接单户数合计 {v2['households_total']}")
+    print("到站份额（按户数）：" + "，".join(f"{gt['name']} {gt['share']:.1%}（规划权重 {gt['share_planned']:.0%}）" for gt in v2["gates"]))
+    if "unit_over_mean" in summary:
+        print(f"单一上路点带来的多走：按户数加权平均 {summary['unit_over_mean']:.0f} m，"
+              f"最大 {summary['unit_over_max'][0]:.0f} m（{summary['unit_over_max'][1]}）")
+    if "mean_old" in summary:
         print(f"门→楼里程：旧均值 {summary['mean_old']:.0f} m → 新 {summary['mean_new']:.0f} m；"
               f"平均变化 {summary['mean_diff']:+.0f} m，平均绝对变化 {summary['mean_abs']:.0f} m，最大 {summary['max_abs']:.0f} m（{summary['worst']}）")
     for n in notes:

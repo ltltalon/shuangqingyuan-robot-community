@@ -6,8 +6,20 @@
   多单按顺路排序 → 宅前路 → 单元门 → 候梯 / 乘梯 → 入户门外交付
   （无人应答则机械臂放门口，不带回）→ 下楼 → 返站。
 
+订单落在哪（地图数据来自 CAD 总图，见 sim/world.py 的 SiteMap）：
+  门：按到站份额（= 片区户数 ÷ 全小区户数）；楼：门内按各楼户数；单元：楼内按各单元户数；
+  楼层：在该单元的实际层数内均匀抽取。14、24 号楼不接单。
+
+院内行驶时间（_leg / _depart）：
+  门站 ↔ 楼：路网上「门节点 ↔ 该楼上路点」的最快行驶时间 + (|off| + setback) ÷ 宅前路速度；
+  不同楼之间：两楼上路点之间的最快行驶时间 + 两端各自的 (|off| + setback) ÷ 宅前路速度；
+  同一栋楼的两个单元之间：|off 之差| ÷ 宅前路速度。
+  off = 从上路点沿道路中心线到该单元垂足的里程（带正负号），setback = 单元门到垂足的距离，
+  两者都是地图里每个单元的实际数值（算法见 tools/build_site_map.py 的文件头）。
+  每栋楼只有一个上路点，朝门一侧的单元会被算成先到上路点再折回，行驶时间偏长（核对表第八节有逐单元的数）。
+
 与旧的抽象沙盘（sim/sim.py）互不依赖。订单流只由 seed 与需求参数决定，
-换车队 / 舱数 / 备用车策略时订单完全相同（配对比较）。
+换车队 / 舱数 / 速度 / 备用车策略时订单完全相同（配对比较）。
 
 无头自检：
     .venv/bin/python -X utf8 -m sim.station
@@ -37,7 +49,7 @@ def _poisson(rng: random.Random, lam: float) -> int:
 
 
 class Order:
-    __slots__ = ("id", "t", "gate", "building", "off", "floor", "absent",
+    __slots__ = ("id", "t", "gate", "building", "unit", "off", "setback", "pos", "foot", "floor", "absent",
                  "wait_up", "ride", "wait_down", "hand_s", "up_s", "down_s",
                  "loaded", "depart", "enter", "door", "done", "robot",
                  "trip_size", "stop_idx", "pre_indoor")
@@ -119,13 +131,25 @@ class StationSim:
         self._tour_cache: dict = {}
 
     def _generate(self) -> list[Order]:
-        """预生成整晚订单：到站时刻 / 门 / 楼栋只用 rng_a，楼内随机量只用 rng_b。"""
+        """预生成整晚订单。两个独立的随机数发生器，各管各的，互不影响：
+
+          rng_a（种子 seed）：每分钟来几单、到站时刻、门（按到站份额 = 片区户数占比）、
+                              楼栋（门内按各楼户数；不接单的楼不在候选里）。
+          rng_b（种子 seed × 7919 + 13）：单元（楼内按各单元户数）、楼层（该单元实际层数内均匀）、
+                              是否无人在家、上行 / 下行候梯、中途停靠次数、交付时长。每单固定按这个顺序抽。
+
+        订单流只由 seed、需求（demand）、楼内参数（lift_wait_s、absent_p）和地图决定，
+        与车队、舱数、行驶速度、备用车策略无关 —— 换这些条件时订单完全相同（配对比较）。
+        """
         p, site = self.params, self.site
         rng_a = random.Random(p.seed)
         rng_b = random.Random(p.seed * 7919 + 13)
         shares = [g["share"] for g in site.gates]
-        weights = {g["id"]: [(b, site.building_by_id[b]["length"]) for b in g["buildings"]]
+        by_id = site.building_by_id
+        # 门内的候选楼栋与权重：只有接单的楼，按户数
+        weights = {g["id"]: [(b, by_id[b]["households"]) for b in g["buildings"] if by_id[b]["orders"]]
                    for g in site.gates}
+        unit_w = {b["id"]: [u["households"] for u in b["units"]] for b in site.buildings if b["orders"]}
         lo, mode, hi = C.SITE_LIFT_WAIT_SHAPE
         out: list[Order] = []
         m = C.SITE_T0
@@ -137,10 +161,12 @@ class StationSim:
                 o.gate = rng_a.choices(self.gate_ids, shares)[0]
                 bw = weights[o.gate]
                 o.building = rng_a.choices([b for b, _ in bw], [w for _, w in bw])[0]
-                bld = site.building_by_id[o.building]
-                units = max(1, round(bld["length"] / 25.0))
-                o.off = (rng_b.randrange(units) + 0.5) * bld["length"] / units - bld["length"] / 2
-                o.floor = rng_b.randint(1, p.floors)
+                units = by_id[o.building]["units"]
+                o.unit = rng_b.choices(range(len(units)), unit_w[o.building])[0]
+                u = units[o.unit]
+                o.off, o.setback, o.pos, o.foot = u["off"], u["setback"], u["pos"], u["foot"]
+                # p.floors 只是备用值：地图里每个接单的单元都有层数，这里的 or 不会走到
+                o.floor = rng_b.randint(1, u["floors"] or p.floors)
                 o.absent = rng_b.random() < p.absent_p
                 w = p.lift_wait_s
                 o.wait_up = rng_b.triangular(lo * w, hi * w, mode * w)
@@ -190,15 +216,16 @@ class StationSim:
         return self
 
     # ---------- 路线 ----------
-    def _leg(self, a_node: str, a_off: float | None, b_node: str, b_off: float | None,
+    def _leg(self, a_node: str, a: Order | None, b_node: str, b: Order | None,
              same_building: bool) -> float:
-        """两个停靠点之间的行驶秒数（含宅前路）。off=None 表示门站。"""
+        """两个停靠点之间的行驶秒数（含宅前路）。a / b 是该停靠点的订单（取它所在单元的 off 与 setback），
+        None 表示门站。same_building = 两单在同一栋楼：只算沿楼从一个单元到另一个单元。"""
         if same_building:
-            return abs(a_off - b_off) / self.v_path
+            return abs(a.off - b.off) / self.v_path
         t = self.site.travel_time(a_node, b_node)
-        for off in (a_off, b_off):
-            if off is not None:
-                t += (C.SITE_SETBACK_M + abs(off)) / self.v_path
+        for o in (a, b):
+            if o is not None:
+                t += (o.setback + abs(o.off)) / self.v_path
         return t
 
     def _plan(self, gate_node: str, orders: list[Order]) -> tuple[float, list[Order]]:
@@ -213,15 +240,15 @@ class StationSim:
         best = None
         for perm in itertools.permutations(orders):
             drive = arrive_sum = clock = 0.0
-            node, off, cur_b = gate_node, None, None
+            node, prev, cur_b = gate_node, None, None
             for o in perm:
-                leg = self._leg(node, off, bld[o.building]["node"], o.off, cur_b == o.building)
+                leg = self._leg(node, prev, bld[o.building]["node"], o, cur_b == o.building)
                 drive += leg
                 clock += leg + o.up_s
                 arrive_sum += clock
                 clock += o.hand_s + o.down_s
-                node, off, cur_b = bld[o.building]["node"], o.off, o.building
-            drive += self._leg(node, off, gate_node, None, False)
+                node, prev, cur_b = bld[o.building]["node"], o, o.building
+            drive += self._leg(node, prev, gate_node, None, False)
             score = (round(drive / 10.0), arrive_sum)
             if best is None or score < best[0]:
                 best = (score, drive, perm)
@@ -314,21 +341,22 @@ class StationSim:
         for i, o in enumerate(seq):
             b = bld[o.building]
             o.depart, o.trip_size, o.stop_idx = self.t, len(seq), i
+            # 宅前路那一段（沿路找单元 + 穿过退距）不在路网上，按时间停留；画面上把车放在该单元的垂足处
             if cur_b == o.building:
-                steps.append(("dwell", abs(o.off - prev_off) / self.v_path, "drive", "OUT", None))
+                steps.append(("dwell", abs(o.off - prev_off) / self.v_path, "drive", "OUT", o.foot))
             else:
                 steps.append(("move", b["node"], "drive", "OUT"))
-                steps.append(("dwell", (C.SITE_SETBACK_M + abs(o.off)) / self.v_path, "drive", "OUT", None))
+                steps.append(("dwell", (o.setback + abs(o.off)) / self.v_path, "drive", "OUT", o.foot))
             steps.append(("ev", "enter", o))
-            steps.append(("dwell", o.up_s, "indoor", "INDOOR", b["center"]))
+            steps.append(("dwell", o.up_s, "indoor", "INDOOR", o.pos))      # 楼内：画在单元门处
             steps.append(("ev", "door", o))
-            steps.append(("dwell", o.hand_s, "handover", "INDOOR", b["center"]))
+            steps.append(("dwell", o.hand_s, "handover", "INDOOR", o.pos))
             steps.append(("ev", "done", o))
-            steps.append(("dwell", o.down_s, "indoor", "INDOOR", b["center"]))
+            steps.append(("dwell", o.down_s, "indoor", "INDOOR", o.pos))
             last = i == len(seq) - 1
             if last or seq[i + 1].building != o.building:
-                steps.append(("dwell", (C.SITE_SETBACK_M + abs(o.off)) / self.v_path,
-                              "return" if last else "drive", "BACK" if last else "OUT", None))
+                steps.append(("dwell", (o.setback + abs(o.off)) / self.v_path,
+                              "return" if last else "drive", "BACK" if last else "OUT", o.foot))
             cur_b, prev_off = o.building, o.off
         steps.append(("move", g["node"], "return", "BACK"))
         r.steps, r.step_i, r.rem, r.path, r.erem = steps, 0, None, None, None
@@ -434,7 +462,7 @@ class StationSim:
             if peak_only and not (C.SITE_PEAK[0] <= o.t < C.SITE_PEAK[1]):
                 continue
             rows.append(dict(
-                id=o.id, gate=o.gate, building=o.building, floor=o.floor, absent=o.absent,
+                id=o.id, gate=o.gate, building=o.building, unit=o.unit, floor=o.floor, absent=o.absent,
                 created=o.t, total=o.door - o.t, to_done=o.done - o.t,
                 queue=o.loaded - C.SITE_LOAD_S - o.t, cabin=o.depart - (o.loaded - C.SITE_LOAD_S),
                 drive=o.enter - o.depart - o.pre_indoor, pre_indoor=o.pre_indoor,
