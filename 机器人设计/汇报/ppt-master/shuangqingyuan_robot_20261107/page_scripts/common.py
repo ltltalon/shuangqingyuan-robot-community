@@ -1,5 +1,5 @@
 """Shared frame for the v3 deck: smaller type, 80 px side margins, more air."""
-OUT = "/Users/talon/Desktop/bot_demo/机器人设计/汇报/ppt-master/shuangqingyuan_robot_20261107/svg_output/"
+OUT = "/Users/talon/Talon/bot_demo/机器人设计/汇报/ppt-master/shuangqingyuan_robot_20261107/svg_output/"
 FONT = "'Times New Roman', 'Microsoft YaHei', 'PingFang SC', sans-serif"
 
 # grid

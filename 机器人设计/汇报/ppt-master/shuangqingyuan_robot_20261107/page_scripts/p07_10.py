@@ -150,7 +150,7 @@ o.append(foot("09"))
 write("09_外侧一面墙.svg", o)
 
 # ---------------- P10 flow
-S_ = "/private/tmp/claude-502/-Users-talon-Desktop-bot-demo/77ef458d-05af-41d7-b7ba-bc65e80f25d9/scratchpad"
+S_ = "/private/tmp/claude-502/-Users-talon-Talon-bot-demo/77ef458d-05af-41d7-b7ba-bc65e80f25d9/scratchpad"
 SK = S_ + "/ext/ppt-master/skills/ppt-master"
 def presets(items):
     out = subprocess.run([S_ + "/pm/bin/python", SK + "/scripts/preset_shape_svg.py", "render-batch", "--input", "-"], input=json.dumps(items), capture_output=True, text=True, check=True).stdout

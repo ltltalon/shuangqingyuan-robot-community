@@ -5,7 +5,7 @@
     {
       "schema": "pptx_intake_profile.v1",
       "stem": "shuangqingyuan_report",
-      "source_pptx": "/Users/talon/Desktop/bot_demo/机器人设计/汇报/ppt-master/shuangqingyuan_robot_20261107/sources/shuangqingyuan_report.pptx",
+      "source_pptx": "/Users/talon/Talon/bot_demo/机器人设计/汇报/ppt-master/shuangqingyuan_robot_20261107/sources/shuangqingyuan_report.pptx",
       "slide_count": 16,
       "usage_contract": {
         "standard_generation": "Use identity and slide-library fields as source facts and recommendation candidates only; do not preserve original page count, order, or coordinates unless the user selected the beautify profile.",
