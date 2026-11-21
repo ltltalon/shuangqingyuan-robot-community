@@ -2,7 +2,8 @@
 
 1) 真实小区门站制沙盘：`/`、`/ws`（world 首包 + 状态流 + 控制 + 参数切换）、`/lastmile/results`、
    CAD 地图的字段与约束（轮廓、单元、户数份额、不接单的楼、连通）、订单落点与配对、
-   车队测算（`sim.sizing` 与逐一扫描对照、`POST /site/size`）、使用手册 `/guide`、每门车数上限
+   车队测算（`sim.sizing` 与逐一扫描对照、`POST /site/size`）、使用手册 `/guide`、每门车数上限、
+   三维画面要用的东西（楼栋按层数分的段 `segments`、`/static/scene3d.js`、`/static/models/…`、`/vendor/three/…`）
 2) 旧版抽象沙盘：`/abstract`、`/ws/abstract`、分析、导出、实验端点
 
 运行（无需启动服务）：.venv/bin/python -X utf8 tests/ws_smoke.py
@@ -19,6 +20,29 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from fastapi.testclient import TestClient
 
 from sim.server import app
+
+
+def ring_area(r):
+    """多边形面积（带符号；地图 y 朝下，轮廓和各段的面积都是正的）。收尾重复一个点不影响结果。"""
+    return sum(r[i][0] * r[(i + 1) % len(r)][1] - r[(i + 1) % len(r)][0] * r[i][1] for i in range(len(r))) / 2
+
+
+def check_segments(buildings):
+    """楼栋分段（三维画面按层数拉高用）：各段拼起来是整栋轮廓，层数和各单元对得上。返回不等高的楼各段的层数。"""
+    for b in buildings:
+        segs, foot = b["segments"], ring_area(b["poly"])
+        assert segs and foot > 100, b["id"]
+        for sg in segs:
+            pts = [tuple(p) for p in sg["poly"]]
+            assert len(pts) >= 3 and len(set(pts)) == len(pts) and ring_area(pts) > 1, (b["id"], sg["floors"])
+        assert abs(sum(ring_area(sg["poly"]) for sg in segs) - foot) < 0.005 * foot, b["id"]
+        assert max(sg["floors"] for sg in segs) == b["floors"], b["id"]
+        if b["units"]:
+            assert {sg["floors"] for sg in segs} == {u["floors"] for u in b["units"]}, b["id"]
+    return {b["id"]: [sg["floors"] for sg in b["segments"]] for b in buildings if len(b["segments"]) > 1}
+
+
+STEPPED = {2: [32, 10], 4: [17, 18, 32], 5: [13, 14, 32], 6: [18, 32], 11: [27, 26], 19: [32, 26]}   # 自西向东
 
 
 def wait_state(ws, pred, timeout=10):
@@ -64,6 +88,12 @@ with TestClient(app) as client:
         assert {g["id"]: g["share_planned"] for g in w["gates"]} == dict(NE=0.35, NW=0.13, SW=0.22, SE=0.30)   # 只作对照
         assert {"walls", "greens", "kerbs", "streets"} <= set(w["backdrop"]) and len(w["backdrop"]["kerbs"]) > 100
         assert len(w["boundary"]) >= 4 and len(w["outer_roads"]) == 4 and all(len(r["label"]) == 2 for r in w["outer_roads"])
+        # 三维画面用：每栋楼按层数分的段（14、24 号楼也有），以及用地红线、建筑控制线
+        assert check_segments(w["buildings"]) == STEPPED
+        assert sum(len(b["segments"]) for b in w["buildings"]) == 31 and len(w["map_size"]) == 2
+        assert {"redline", "control"} <= set(w["backdrop"]) and w["backdrop"]["redline"] and w["backdrop"]["control"]
+        assert all(len(g["pos"]) == 2 and len(g["station"]) == 2 for g in w["gates"])
+        assert any(d["kind"] == "block" and len(d["poly"]) >= 4 for d in w["decor"])
         print("world: 门", [f"{g['name']} {g['share']:.1%}" for g in w["gates"]], "| 楼栋", len(w["buildings"]),
               "| 单元", sum(len(b["units"]) for b in w["buildings"]), "| 节点", len(w["nodes"]),
               "| 用地", w["extent"], "m")
@@ -114,6 +144,30 @@ with TestClient(app) as client:
         assert {"meta", "scenarios"} <= set(r.json())
     print("lastmile/results:", r.status_code)
 
+    # 三维画面的静态文件：/static/ 下只有 scene3d.js 和 models/；three.js 在 /vendor/three/（离线，不走 CDN）
+    web = pathlib.Path(__file__).resolve().parent.parent / "web"
+    r = client.get("/static/scene3d.js")
+    assert r.status_code == 200 and "javascript" in r.headers["content-type"], r.headers
+    assert r.headers["cache-control"] == "no-cache" and "export" in r.text       # 改了文件，刷新页面就要生效
+    for name in ("robot.glb", "station.glb"):                                    # 可选模型：没有就是 404，页面用内置形状
+        r = client.get(f"/static/models/{name}")
+        assert r.status_code == (200 if (web / "models" / name).exists() else 404), (name, r.status_code)
+    for missing in ("/static/models/no-such-model.glb", "/static/models/%2e%2e/index.html", "/static/index.html",
+                    "/static/vendor/echarts.min.js", "/static/"):
+        assert client.get(missing).status_code == 404, missing
+    three = ["three.module.min.js", "three.core.min.js"] + ["addons/" + f for f in (
+        "controls/OrbitControls.js", "loaders/GLTFLoader.js", "utils/BufferGeometryUtils.js", "utils/SkeletonUtils.js",
+        "lines/Line2.js", "lines/LineSegments2.js", "lines/LineGeometry.js", "lines/LineSegmentsGeometry.js",
+        "lines/LineMaterial.js")]
+    assert sorted(str(f.relative_to(web / "vendor" / "three")) for f in (web / "vendor" / "three").rglob("*.js")) == sorted(three)
+    for f in three:
+        r = client.get("/vendor/three/" + f)
+        assert r.status_code == 200 and "javascript" in r.headers["content-type"] and len(r.content) > 1000, f
+    assert 'from"./three.core.min.js"' in client.get("/vendor/three/three.module.min.js").text
+    assert 'const t="185"' in client.get("/vendor/three/three.core.min.js").text            # three.js r185（0.185.1）
+    assert client.get("/vendor/three/LICENSE").status_code == 200
+    print("三维画面静态文件: scene3d.js 200 | models 缺文件 404 | three.js r185", len(three), "个文件")
+
 # 仿真核心：整晚跑完、订单全部送达、时间分段自洽（不依赖 Web）
 from sim import config as C
 from sim.station import StationSim
@@ -152,6 +206,12 @@ for b in ordering:      # 接单的楼：每个单元都有层数、户数、沿
         assert u["floors"] >= 1 and u["households"] == u["floors"] * u["per_floor"] and u["per_floor"] in (2, 4)
         assert 3.0 <= u["setback"] <= 25.0 and abs(u["off"]) <= 60.0, (b["id"], u)
 assert [u["floors"] for u in site.building_by_id[4]["units"]] == [17, 17, 18, 18, 32]
+# 楼栋分段：地图文件里的原始数据和 SiteMap 里的一致；4 号楼三段（17 / 18 / 32 层），塔楼那段和 2 号楼的塔楼一样大
+assert check_segments(site.raw["buildings"]) == check_segments(site.buildings) == STEPPED
+tower = lambda bid: ring_area(next(sg["poly"] for sg in site.building_by_id[bid]["segments"] if sg["floors"] == 32))
+assert all(abs(tower(bid) - 457.7) < 1.0 for bid in (2, 4, 5, 6)), [tower(bid) for bid in (2, 4, 5, 6)]
+assert all(len(b["segments"]) == 1 and len(b["segments"][0]["poly"]) == len(b["poly"]) - 1
+           for b in site.buildings if b["id"] not in STEPPED)                # 等高的楼：整栋一段
 assert site.building_by_id[16]["households"] == 170 and site.building_by_id[14]["households"] is None
 total_hh = sum(b["households"] for b in ordering)
 assert abs(sum(g["share"] for g in site.gates) - 1.0) < 1e-9

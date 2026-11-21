@@ -26,6 +26,9 @@
   * 单元的 foot = 单元门到最近一条道路中心线的垂足；setback = 单元门到 foot 的直线距离（米）；
     off = 从这栋楼的上路点沿道路中心线走到 foot 的里程（米），带正负号：顺着楼栋轴线方向
     （自西向东，竖楼自北向南）为正。上路点 = 各单元门的平均位置在最近一条中心线上的垂足。
+  * 每栋楼的 segments = 按层数分的段，只给三维画面把楼拉高用，模拟不读：[{poly, floors}]，poly 不重复收尾点、
+    厘米精度、与 poly 同一绕向。各单元层数相同的楼整栋一段；不等高的楼用垂直于轴线的直线切开，
+    切线位置见 building_segments()，结果列在核对表第九节，check_contract 有硬性检查。
 """
 from __future__ import annotations
 
@@ -531,6 +534,176 @@ def build_buildings(src, ov, notes):
             raise SystemExit(f"{b} 号楼要接单，但各单元的层数 {ef} 和总户数 {bd['households']} 凑不出唯一的每层户数"
                              f"（{bd['per_floor_fits']} 组解）；请在 overrides.json 里写明 per_floor，或设 orders=false")
     return out, stray, unassigned
+
+
+# ---------------------------------------------------------------- 楼栋分段（三维画面按各段层数把楼拉高）
+
+SEG_SNAP = 0.3            # 切线离轮廓上某个墙角不到这么远（米），就贴到那道墙上，免得切出几厘米宽的小台阶
+SEG_JOINT_GAP = 1.0       # CAD 里两段轮廓首尾相距不到这么远（米），中间算一条接缝
+SEG_AREA_TOL = 0.005      # 各段面积之和与整栋轮廓面积的允许相对误差
+
+
+def split_ring(ring, u, c, side):
+    """简单多边形被直线「沿 u 方向的坐标 = c」切开，保留 side=+1（坐标大于 c）或 −1 一侧。
+
+    轮廓是凹的（塔楼、凸窗、凹口），一刀下去可能得到好几块，所以返回若干个环。
+    要求没有顶点正好压在切线上（调用方把 c 挪开 1 微米）。做法：沿轮廓走一圈，收集留在保留一侧的
+    各段折线（两头都是与切线的交点）；交点沿切线排序后两两配对（简单多边形与一条直线的交点，
+    相邻两个之间一段在内、一段在外），把一段折线的出点接到与它配对的入点，直到回到起点。
+    """
+    n = len(ring)
+    s = [((p[0] * u[0] + p[1] * u[1]) - c) * side for p in ring]
+    if all(v > 0 for v in s):
+        return [list(ring)]
+    if all(v < 0 for v in s):
+        return []
+    start = next(i for i in range(n) if s[i] < 0)
+    chains, cur = [], None
+    for k in range(n):
+        i, j = (start + k) % n, (start + k + 1) % n
+        a, b = ring[i], ring[j]
+        if (s[i] < 0) != (s[j] < 0):
+            t = s[i] / (s[i] - s[j])
+            x = (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
+            if s[j] > 0:
+                cur = [x]
+            else:
+                cur.append(x)
+                chains.append(cur)
+                cur = None
+        if s[j] > 0:
+            cur.append(b)
+    along = lambda p: -p[0] * u[1] + p[1] * u[0]
+    ends = sorted([(along(ch[0]), k, 0) for k, ch in enumerate(chains)]
+                  + [(along(ch[-1]), k, 1) for k, ch in enumerate(chains)])
+    partner = {}
+    for (_, k1, e1), (_, k2, e2) in zip(ends[0::2], ends[1::2]):
+        if e1 == e2:
+            raise RuntimeError("切线上的交点配不成对（轮廓自相交？）")
+        partner[k1, e1], partner[k2, e2] = k2, k1
+    out, seen = [], set()
+    for k0 in range(len(chains)):
+        if k0 in seen:
+            continue
+        piece, k = [], k0
+        while k not in seen:
+            seen.add(k)
+            piece += chains[k]
+            k = partner[k, 1]
+        out.append(piece)
+    return out
+
+
+def clean_ring(ring):
+    """坐标取到厘米；去掉重复点、直线上多余的中间点和原路折回的毛刺（切线贴着墙时会留下零宽的一条）。"""
+    r = []
+    for x, y in ring:
+        q = (r2(x), r2(y))
+        if not r or r[-1] != q:
+            r.append(q)
+    changed = True
+    while changed and len(r) >= 3:
+        changed = False
+        for i in range(len(r)):
+            a, b, c = r[i - 1], r[i], r[(i + 1) % len(r)]
+            if a == b or abs((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) < 1e-9:
+                r.pop(i)
+                changed = True
+                break
+    return r
+
+
+def ring_is_simple(ring):
+    """是不是简单多边形：没有重复顶点，不相邻的边不相交也不相碰，相邻的边不重叠。按厘米取整后用整数判断。"""
+    r = [(int(round(x * 100)), int(round(y * 100))) for x, y in ring]
+    n = len(r)
+    if n < 3 or len(set(r)) != n:
+        return False
+    cross = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    sgn = lambda v: (v > 0) - (v < 0)
+    on = lambda a, b, p: min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= p[1] <= max(a[1], b[1])
+    for i in range(n):
+        a, b, c = r[i], r[(i + 1) % n], r[(i + 2) % n]
+        if cross(a, b, c) == 0 and (a[0] - b[0]) * (c[0] - b[0]) + (a[1] - b[1]) * (c[1] - b[1]) > 0:
+            return False                                   # 原路折回
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1:
+                continue                                   # 首尾两条边是相邻的
+            p, q = r[j], r[(j + 1) % n]
+            d1, d2, d3, d4 = sgn(cross(a, b, p)), sgn(cross(a, b, q)), sgn(cross(p, q, a)), sgn(cross(p, q, b))
+            if d1 != d2 and d3 != d4 and 0 not in (d1, d2, d3, d4):
+                return False
+            if (d1 == 0 and on(a, b, p)) or (d2 == 0 and on(a, b, q)) or (d3 == 0 and on(p, q, a)) or (d4 == 0 and on(p, q, b)):
+                return False
+    return True
+
+
+def building_segments(bd, poly, manual_cuts):
+    """把一栋楼的轮廓按层数分段 → (segments, cuts)。poly 是写进地图的轮廓（厘米精度，不含收尾的重复点）。
+
+    各单元层数相同（或没有单元）的楼：整栋一段。不等高的楼：用垂直于楼栋轴线的直线把轮廓切开，
+    相邻、层数相同的单元并成一段。每条切线落在两个层数不同的相邻单元门之间，位置按下面的顺序定：
+      1. overrides.json 里这栋楼的 segment_cuts（人工指定，从轴线西端量起的米数）；
+      2. CAD 把这栋楼分成几段轮廓来画时，取落在这两个单元门之间的那条接缝（塔楼和板楼本来就是分开画的）；
+      3. 都没有，才取两个单元门的中点。
+    第 2、3 种再贴到 SEG_SNAP 以内最近的墙角所在的墙线上。
+    cuts 记下每条切线的位置和定法，核对表第九节照着写。
+    """
+    (ox, oy), u = bd["axis"][0], bd["u"]
+    s_of = lambda p: (p[0] - ox) * u[0] + (p[1] - oy) * u[1]
+    doors = sorted(zip((s_of(d) for d in bd["entrances"]), bd["entrance_floors"]))
+    if len({f for _, f in doors}) <= 1:
+        if manual_cuts:
+            raise SystemExit(f"overrides: {bd['id']} 号楼各单元层数相同，不需要 segment_cuts")
+        return [dict(poly=[list(p) for p in poly], floors=bd["floors"])], []
+    spans = sorted((min(map(s_of, r)), max(map(s_of, r))) for r in bd["sections"])
+    joints = [(a[1] + b[0]) / 2 for a, b in zip(spans, spans[1:]) if abs(b[0] - a[1]) < SEG_JOINT_GAP]
+    corners = [s_of(p) for p in poly]
+    cuts, floors, used = [], [doors[0][1]], set()
+    for (s1, f1), (s2, f2) in zip(doors, doors[1:]):
+        if f1 == f2:
+            continue
+        mid = (s1 + s2) / 2
+        man = [c for c in manual_cuts if s1 < c < s2]
+        jts = [c for c in joints if s1 < c < s2]
+        if len(man) > 1:
+            raise SystemExit(f"overrides: {bd['id']} 号楼 segment_cuts 有 {len(man)} 条落在同一对单元门之间")
+        if man:
+            at, rule = man[0], "manual"
+            used.add(at)
+        elif jts:
+            at, rule = min(jts, key=lambda c: abs(c - mid)), "joint"
+        else:
+            at, rule = mid, "mid"
+        if rule != "manual":
+            near = min(corners, key=lambda v: abs(v - at))
+            if abs(near - at) <= SEG_SNAP:
+                at = near
+        cuts.append(dict(at=at, rule=rule, mid=mid, between=(f1, f2)))
+        floors.append(f2)
+    if set(manual_cuts) - used:
+        raise SystemExit(f"overrides: {bd['id']} 号楼 segment_cuts {sorted(set(manual_cuts) - used)} 不在两个层数不同的相邻单元门之间")
+    base = ox * u[0] + oy * u[1]
+    lines = []
+    for c in cuts:                       # 切线不能正好压在顶点上：挪开 1 微米，取整到厘米后看不出来
+        v = base + c["at"]
+        while any(abs(base + sc - v) < 1e-9 for sc in corners):
+            v += 1e-6
+        lines.append(v)
+    segments = []
+    for i, fl in enumerate(floors):
+        pieces = [list(poly)]
+        if i > 0:
+            pieces = [q for p in pieces for q in split_ring(p, u, lines[i - 1], +1)]
+        if i < len(lines):
+            pieces = [q for p in pieces for q in split_ring(p, u, lines[i], -1)]
+        for p in pieces:
+            p = clean_ring(p)
+            if len(p) >= 3 and abs(ring_area(p)) > 1e-6:
+                if ring_area(p) < 0:
+                    p.reverse()
+                segments.append(dict(poly=[list(q) for q in p], floors=fl))
+    return segments, cuts
 
 
 # ---------------------------------------------------------------- 路网
@@ -1089,6 +1262,8 @@ def assemble(src, ov, buildings, stray, nodes, edges, names, gr, notes):
             units.append(dict(pos=[r2(door[0]), r2(door[1])], floors=fl, per_floor=per,
                               households=fl * per if per else None,
                               off=r1(f["off"]), setback=r1(f["setback"]), foot=[r2(f["foot"][0]), r2(f["foot"][1])]))
+        segments, bd["segment_cuts"] = building_segments(
+            bd, [tuple(p) for p in poly], ov.get("buildings", {}).get(str(b), {}).get("segment_cuts", []))
         blds.append(dict(
             id=b, name=bd["name"], axis=pts2(bd["axis"]), depth=r1(bd["depth"]),
             node=names[v] if v is not None else None, gate=gate_of[b],
@@ -1099,6 +1274,7 @@ def assemble(src, ov, buildings, stray, nodes, edges, names, gr, notes):
             units=units,
             footprint_m2=r1(bd["area"]),
             setback_m=r1(bd["setback"]) if "setback" in bd else None,
+            segments=segments,
         ))
     # 配景
     decor = []
@@ -1217,6 +1393,22 @@ def check_contract(v2, ov, src, notes):
             if not us or any(not u["floors"] or not u["households"] for u in us) \
                     or sum(u["households"] for u in us) != b["households"]:
                 raise SystemExit(f"{b['id']} 号楼要接单，但单元的层数 / 户数不全，或各单元户数之和不等于 {b['households']}")
+        # 分段（三维画面用）：各段拼起来就是整栋轮廓，层数和各单元对得上，每段都是能直接拿去剖分的简单多边形
+        segs = b["segments"]
+        foot = abs(ring_area(b["poly"]))
+        if not segs or abs(sum(ring_area(sg["poly"]) for sg in segs) - foot) > SEG_AREA_TOL * foot:
+            raise SystemExit(f"{b['id']} 号楼各段面积之和 {sum(ring_area(sg['poly']) for sg in segs):.1f} m² 与轮廓面积 {foot:.1f} m² 对不上")
+        for sg in segs:
+            if len(sg["poly"]) < 3 or ring_area(sg["poly"]) <= 0 or not ring_is_simple(sg["poly"]):
+                raise SystemExit(f"{b['id']} 号楼有一段（{sg['floors']} 层）不是面积为正的简单多边形")
+        if max(sg["floors"] or 0 for sg in segs) != b["floors"]:
+            raise SystemExit(f"{b['id']} 号楼最高的一段不等于整栋的层数 {b['floors']}")
+        if b["units"] and {sg["floors"] for sg in segs} != {u["floors"] for u in b["units"]}:
+            raise SystemExit(f"{b['id']} 号楼各段的层数 {sorted({sg['floors'] for sg in segs})} 与各单元的层数对不上")
+        for i, u in enumerate(b["units"]):                 # 每个单元门都落在层数相同的那一段的墙上
+            near = min(segs, key=lambda sg: pt_ring(u["pos"], sg["poly"])[0])
+            if near["floors"] != u["floors"]:
+                raise SystemExit(f"{b['id']} 号楼第 {i + 1} 单元（{u['floors']} 层）被切到了 {near['floors']} 层的那一段")
     reach = shortest({k: tuple(v) for k, v in v2["nodes"].items()}, v2["edges"], SPEEDS, "G1")
     lost = [n for n in v2["nodes"] if n not in reach]
     if lost:
@@ -1504,6 +1696,39 @@ def write_table(v2, ov, buildings, baseline, chain_info, unassigned_entrances, n
     mism = max((bd.get("off_mismatch", 0.0) for bd in buildings.values()), default=0.0)
     w(f"- 同一栋楼两个单元之间按 |off 之差| 算的里程，与沿中心线的实际里程最多差 {mism:.1f} m。")
     w("")
+    # ---- 分段
+    stepped = [b for b in v2["buildings"] if len({sg["floors"] for sg in b["segments"]}) > 1]
+    w("## 九、楼栋分段（三维画面按各段层数把楼拉高）")
+    w("")
+    w("三维画面要把每栋楼按层数拉高。同一栋楼各单元层数不一样时，脚本把轮廓切成几段，每段用自己的层数，"
+      "写在地图每栋楼的 `segments` 里（每段一个轮廓 `poly` 和一个层数 `floors`）。分段只给画面用，模拟不读它。")
+    w("")
+    w(f"- 各单元层数相同、或者没有单元的楼：整栋一段，共 {len(v2['buildings']) - len(stepped)} 栋。")
+    w(f"- 不等高的楼 {len(stepped)} 栋（{'、'.join(str(b['id']) for b in stepped)} 号楼）：用垂直于楼栋轴线的直线把轮廓切开，"
+      "相邻、层数相同的单元并成一段。")
+    w("- 切线切在哪：CAD 把这栋楼分成几段轮廓来画的（塔楼和板楼分开画），切在两段之间的接缝上；"
+      "CAD 画成一整圈的，按 `overrides.json` 里写明的位置切（理由见第四节）；两样都没有，才取两个单元门的中点。"
+      f"接缝和中点这两种切线会贴到 {SEG_SNAP} m 以内最近的一道墙上，免得切出几厘米宽的小台阶。")
+    w("- 下表的「切线位置」从楼的西端沿轴线量起；「相邻两个单元门的中点」只作对照，看得出直接取中点会偏多少。")
+    w(f"- 脚本检查过（不满足就报错停下）：每栋楼各段面积之和等于整栋轮廓面积（误差不到 {SEG_AREA_TOL:.1%}）；"
+      "每段都是不自相交的多边形；各段的层数和各单元的层数一致，最高的一段等于整栋的层数；每个单元门都落在层数相同的那一段上。")
+    for b in v2["buildings"]:
+        labs = sorted({f["n"] for f in buildings[b["id"]]["floor_labels"]})
+        if not b["units"] and len(labs) > 1:
+            w(f"- {b['id']} 号楼图上有 {'、'.join(f'{n} 层' for n in labs)}的标注，但没有单元入口，分不出哪一块是几层，"
+              f"整栋按 {b['floors']} 层一段。")
+    w("")
+    w("| 楼号 | 各单元层数 | 各段（自西向东）：层数 · 面积 | 轮廓面积 (m²) | 切线位置 (m) | 怎么定的 | 相邻两个单元门的中点 (m) |")
+    w("|---|---|---|---|---|---|---|")
+    rule_name = dict(joint="CAD 两段轮廓之间的接缝", manual="人工指定（见第四节）", mid="两个单元门的中点")
+    for b in stepped:
+        cuts = buildings[b["id"]]["segment_cuts"]
+        w(f"| {b['id']} | {'/'.join(str(u['floors']) for u in b['units'])} | "
+          + "；".join(f"{sg['floors']} 层 · {ring_area(sg['poly']):.1f} m²" for sg in b["segments"])
+          + f" | {abs(ring_area(b['poly'])):.1f} | " + "、".join(f"{c['at']:.1f}" for c in cuts)
+          + " | " + "；".join(dict.fromkeys(rule_name[c["rule"]] for c in cuts))
+          + " | " + "、".join(f"{c['mid']:.1f}" for c in cuts) + " |")
+    w("")
     TABLE_FILE.write_text("\n".join(L) + "\n", encoding="utf-8")
     return summary
 
@@ -1571,6 +1796,20 @@ def render_previews(src, v2):
                                 ha="center", va="top", zorder=8, clip_on=True)
             n = nodes[b["node"]]
             ax.plot([cx, n[0]], [cy, n[1]], color=c, lw=0.6, ls="--", zorder=4)
+            if len(b["segments"]) > 1:                     # 不等高的楼：描出每一段，在背着单元门的一侧标层数
+                ux, uy = b["axis"][1][0] - b["axis"][0][0], b["axis"][1][1] - b["axis"][0][1]
+                ul = math.hypot(ux, uy)
+                nx, ny = -uy / ul, ux / ul
+                side = sum((u["pos"][0] - cx) * nx + (u["pos"][1] - cy) * ny for u in b["units"])
+                k = (-0.27 if side > 0 else 0.27) * b["depth"]
+                for sg in b["segments"]:
+                    ring = sg["poly"] + [sg["poly"][0]]
+                    ax.plot([p[0] for p in ring], [p[1] for p in ring], color="#222", lw=1.1 if detail else 0.7, zorder=5)
+                    gx, gy = ring_centroid(sg["poly"])
+                    off = (cx - gx) * nx + (cy - gy) * ny + k      # 标在轴线的一侧，不压楼号
+                    ax.text(gx + nx * off, gy + ny * off, f"{sg['floors']}层", fontsize=7.5 if detail else 4.5,
+                            color="#111", ha="center", va="center", zorder=9, clip_on=True,
+                            bbox=dict(boxstyle="round,pad=0.15", fc="#fff", ec="#222", lw=0.5, alpha=0.9))
         for a, b, kind in v2["edges"]:
             ax.plot([nodes[a][0], nodes[b][0]], [nodes[a][1], nodes[b][1]], color=KIND_COLORS[kind],
                     lw=2.4 if detail else 1.8, zorder=5, solid_capstyle="round")
@@ -1613,7 +1852,8 @@ def render_previews(src, v2):
                Line2D([], [], marker="s", color="w", mfc="#888", mec="#111", ms=8, label="门站"),
                Line2D([], [], marker="o", color="w", mfc="#fff", mec="#222", ms=6, label="路网节点（A=楼栋上路点）"),
                Line2D([], [], marker="o", color="w", mfc="#111", ms=5, label="单元入口"),
-               Line2D([], [], color="#b5b5b5", lw=1, label="CAD 线稿（路缘 / 轮廓 / 中心线）")]
+               Line2D([], [], color="#b5b5b5", lw=1, label="CAD 线稿（路缘 / 轮廓 / 中心线）"),
+               Line2D([], [], color="#222", lw=1.1, label="不等高的楼：分段线（方框里是每段的层数）")]
         hs += [Line2D([], [], marker="s", color="w", mfc=GATE_COLORS[gt["id"]], alpha=0.6, ms=9,
                       label=f"{gt['name']}片区的楼") for gt in v2["gates"]]
         hs += [Line2D([], [], marker="s", color="w", mfc="#8f8f8f", alpha=0.6, ms=9, label="不接外卖订单的楼")]

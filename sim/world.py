@@ -204,6 +204,8 @@ class SiteMap:
       orders      接不接外卖订单（14、24 号楼为 False，订单权重 0）
       households  户数（不接单的楼为 None）
       poly        轮廓（米）
+      segments    按层数分的段 [{poly, floors}]：只给三维画面把楼拉高用，模拟不读。各单元层数相同的楼整栋一段；
+                  poly 不重复收尾点。由 tools/build_site_map.py 生成并检查（核对表第九节）。
       units       各单元入口：pos 单元门、foot 单元门在最近道路中心线上的垂足、floors 层数、
                   per_floor 每层户数、households 户数、off 从上路点沿路到 foot 的里程（带正负号）、
                   setback 单元门到 foot 的距离。算法见 tools/build_site_map.py 的文件头。
@@ -241,7 +243,8 @@ class SiteMap:
             self.buildings.append(dict(
                 id=b["id"], name=b["name"], gate=b["gate"], node=b["node"], orders=b["orders"],
                 households=b["households"], floors=b["floors"], floors_inferred=b["floors_inferred"],
-                poly=[pt(p) for p in b["poly"]], axis=[pt(p) for p in b["axis"]], units=units))
+                poly=[pt(p) for p in b["poly"]], axis=[pt(p) for p in b["axis"]], units=units,
+                segments=[dict(poly=[pt(p) for p in sg["poly"]], floors=sg["floors"]) for sg in b["segments"]]))
         self.building_by_id = {b["id"]: b for b in self.buildings}
         xs = [p[0] * k for p in data["boundary"]]
         ys = [p[1] * k for p in data["boundary"]]
@@ -311,6 +314,7 @@ class SiteMap:
         bd = raw["backdrop"]
         lines = lambda key: [sc(pl) for pl in bd[key]]
         backdrop = dict(walls=lines("walls"), greens=lines("greens"), kerbs=lines("kerbs"),
+                        redline=lines("redline"), control=lines("control"),
                         streets=[sc(pl) for pl in bd["streets"]["lines"]])
         return dict(
             site=True, name=self.name, units="m", scale=self.scale, source=self.source,
@@ -333,7 +337,10 @@ class SiteMap:
                             households=b["households"], floors=b["floors"],
                             poly=[r1(p) for p in b["poly"]], axis=[r1(p) for p in b["axis"]],
                             units=[dict(pos=r1(u["pos"]), floors=u["floors"], households=u["households"])
-                                   for u in b["units"]])
+                                   for u in b["units"]],
+                            # 分段保留厘米精度：生成时按厘米检查过不自相交，取到 0.1 m 可能把小台阶压成重复点
+                            segments=[dict(floors=sg["floors"], poly=[[round(x, 2), round(y, 2)] for x, y in sg["poly"]])
+                                      for sg in b["segments"]])
                        for b in self.buildings],
         )
 

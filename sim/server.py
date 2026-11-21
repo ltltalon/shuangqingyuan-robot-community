@@ -3,6 +3,7 @@
 两套沙盘共用一个服务：
 - `/` + `/ws`：真实小区（双清苑）门站制沙盘（sim/station.py），默认页面。
   `/guide` 使用手册（docs/GUIDE.md 排成网页），`/guide.md` 是原文。
+  `/static/scene3d.js` 三维画面的脚本（web/scene3d.js），`/static/models/…` 可选的三维模型（web/models/）。
   `/lastmile/results` 返回批量耗时模拟结果（sim.lastmile 生成的 results.json）。
   `POST /site/size` 车队测算：给定需求和条件，返回四个门各要几台车（子进程运行 sim.sizing）。
 - `/abstract` + `/ws/abstract`：旧版抽象网格沙盘（待命策略对照实验）。
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import mimetypes
 import os
 import subprocess
 import sys
@@ -44,10 +46,28 @@ WEB_GUIDE = WEB_DIR / "guide.html"
 GUIDE_FILE = ROOT / "docs" / "GUIDE.md"
 LASTMILE_FILE = ROOT / "机器人设计" / "期中后深化" / "沙盘" / "results.json"
 VENDOR_DIR = WEB_DIR / "vendor"
+WEB_SCENE3D = WEB_DIR / "scene3d.js"                # 三维画面（ES 模块，页面按需加载）
+MODELS_DIR = WEB_DIR / "models"                     # 可选的三维模型（robot.glb、station.glb），没有也能跑
 DATA_DIR = ROOT / "data"
+
+# 浏览器只肯执行 MIME 类型是 JavaScript 的 ES 模块；Windows 上 mimetypes 会读注册表，.js 可能被认成 text/plain
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("model/gltf-binary", ".glb")
+NO_CACHE = {"Cache-Control": "no-cache"}            # 浏览器每次都回来问服务器，不直接用旧缓存：改了文件，刷新页面就生效
+
+
+class FreshStaticFiles(StaticFiles):
+    """静态目录，带 NO_CACHE；文件不存在照常返回 404。"""
+
+    async def get_response(self, path, scope):
+        resp = await super().get_response(path, scope)
+        resp.headers.update(NO_CACHE)
+        return resp
+
 
 app = FastAPI()
 app.mount("/vendor", StaticFiles(directory=VENDOR_DIR), name="vendor")
+app.mount("/static/models", FreshStaticFiles(directory=MODELS_DIR, check_dir=False), name="models")
 
 _lock = threading.Lock()
 _state = {"params": C.Params(), "sim": None, "twin": None}
@@ -164,6 +184,12 @@ async def guide():
 @app.get("/guide.md")
 async def guide_md():
     return Response(GUIDE_FILE.read_text(encoding="utf-8"), media_type="text/markdown; charset=utf-8")
+
+
+@app.get("/static/scene3d.js")
+async def scene3d_js():
+    """三维画面的脚本。/static/ 下只开放它和 /static/models/，不是整个 web/ 目录。"""
+    return FileResponse(WEB_SCENE3D, media_type="text/javascript", headers=NO_CACHE)
 
 
 @app.get("/lastmile/results")
