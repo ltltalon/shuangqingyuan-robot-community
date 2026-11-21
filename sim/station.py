@@ -81,7 +81,7 @@ class Bot:
 class StationSim:
     def __init__(self, params: C.StationParams, site: world.SiteMap | None = None):
         self.params = params
-        speeds = dict(C.SITE_SPEEDS, road=params.road_speed, path=params.road_speed)   # 门区限速不变
+        speeds = dict(C.SITE_SPEEDS, road=params.road_speed, path=params.path_speed)   # 门区速度不变
         self.site = site or world.load_site(speeds=speeds, scale_factor=params.scale)
         self._reset()
 
@@ -92,7 +92,7 @@ class StationSim:
         self.paused = False
         self.speed = C.DEFAULT_SPEED
         self.finished = False
-        self.v_road = p.road_speed
+        self.v_path = p.path_speed               # 宅前路：退距 + 沿楼找单元的那一段
         self.gate_ids = [g["id"] for g in site.gates]
         self.robots: list[Bot] = []
         self.by_gate: dict[str, list[Bot]] = {}
@@ -194,11 +194,11 @@ class StationSim:
              same_building: bool) -> float:
         """两个停靠点之间的行驶秒数（含宅前路）。off=None 表示门站。"""
         if same_building:
-            return abs(a_off - b_off) / self.v_road
+            return abs(a_off - b_off) / self.v_path
         t = self.site.travel_time(a_node, b_node)
         for off in (a_off, b_off):
             if off is not None:
-                t += (C.SITE_SETBACK_M + abs(off)) / self.v_road
+                t += (C.SITE_SETBACK_M + abs(off)) / self.v_path
         return t
 
     def _plan(self, gate_node: str, orders: list[Order]) -> tuple[float, list[Order]]:
@@ -315,10 +315,10 @@ class StationSim:
             b = bld[o.building]
             o.depart, o.trip_size, o.stop_idx = self.t, len(seq), i
             if cur_b == o.building:
-                steps.append(("dwell", abs(o.off - prev_off) / self.v_road, "drive", "OUT", None))
+                steps.append(("dwell", abs(o.off - prev_off) / self.v_path, "drive", "OUT", None))
             else:
                 steps.append(("move", b["node"], "drive", "OUT"))
-                steps.append(("dwell", (C.SITE_SETBACK_M + abs(o.off)) / self.v_road, "drive", "OUT", None))
+                steps.append(("dwell", (C.SITE_SETBACK_M + abs(o.off)) / self.v_path, "drive", "OUT", None))
             steps.append(("ev", "enter", o))
             steps.append(("dwell", o.up_s, "indoor", "INDOOR", b["center"]))
             steps.append(("ev", "door", o))
@@ -327,7 +327,7 @@ class StationSim:
             steps.append(("dwell", o.down_s, "indoor", "INDOOR", b["center"]))
             last = i == len(seq) - 1
             if last or seq[i + 1].building != o.building:
-                steps.append(("dwell", (C.SITE_SETBACK_M + abs(o.off)) / self.v_road,
+                steps.append(("dwell", (C.SITE_SETBACK_M + abs(o.off)) / self.v_path,
                               "return" if last else "drive", "BACK" if last else "OUT", None))
             cur_b, prev_off = o.building, o.off
         steps.append(("move", g["node"], "return", "BACK"))

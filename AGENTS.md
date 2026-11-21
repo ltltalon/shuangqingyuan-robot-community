@@ -9,7 +9,7 @@
 - 启动：`.venv/bin/python -X utf8 -m sim.server` → http://127.0.0.1:8000；需要持续预览时后台运行。端口冲突先用 `lsof -nP -iTCP:8000 -sTCP:LISTEN` 确认进程，不要盲杀；可改用 `.venv/bin/python -X utf8 -c "from sim.server import main; main(8002)"`。
 - 回归：`.venv/bin/python -X utf8 tests/ws_smoke.py`。这是普通脚本，不是 pytest；无需启动服务，覆盖两套沙盘的 WS 协议与控制（`/ws`、`/ws/abstract`）、门站仿真的分段自洽，以及 `/analysis`、`/report.html`、`/export`、实验状态端点，但不实际跑批量实验。
 - 无头仿真：`.venv/bin/python -X utf8 -m sim.station`（真实小区，三档各跑一晚）；`.venv/bin/python -X utf8 -m sim.sim`（抽象沙盘，跑到第 2 天 19:30 并检查 KPI/导出）。
-- 耗时模拟：`.venv/bin/python -X utf8 -m sim.lastmile`（约半分钟，`--workers 1` 串行、`--no-sweep` 跳过车队扫描）→ `机器人设计/期中后深化/沙盘/results.json`；再 `.venv/bin/python -X utf8 -m sim.lastmile_report` 写《耗时模拟结论.md》和图 2–6（需要 matplotlib；`--no-figs` 只写结论）。图 1、图 1b 是真实页面截图，需另行用 headless Chrome 截。
+- 耗时模拟：`.venv/bin/python -X utf8 -m sim.lastmile`（约一分半钟，`--workers 1` 串行、`--no-sweep` 跳过车队扫描，`--out 路径/results.json` 改输出位置）→ `机器人设计/期中后深化/沙盘/results.json`；再 `.venv/bin/python -X utf8 -m sim.lastmile_report` 写《耗时模拟结论.md》和图 2–6（需要 matplotlib；`--no-figs` 只写结论）。图 1、图 1b 是真实页面截图，需另行用 headless Chrome 截。
 - 配对实验：`.venv/bin/python -X utf8 -m sim.experiment --policies off,gate --seeds 1,2,3`；`--workers 1` 可串行排查。输出 `data/experiment_results.json`（已 gitignore）；服务端以当前 Python 解释器的子进程调用此 CLI。保留 `__main__` 保护以支持 Windows ProcessPool。
 - 无 lint/typecheck/CI 或前端构建链。内联 JS 语法检查（`web/abstract.html` 同理）：`node -e 'const fs=require("fs"),cp=require("child_process"); const s=fs.readFileSync("web/index.html","utf8"); for(const m of s.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)){if(m[1].trim())cp.execFileSync(process.execPath,["--check"],{input:m[1],stdio:["pipe","inherit","inherit"]});}'`（macOS/Linux）；PowerShell 提取脚本时必须 UTF-8 读取，避免 GBK 导致假语法错误。
 
@@ -20,7 +20,7 @@
 ### 真实小区 · 门站制
 - 地图数据 `sim/maps/shuangqingyuan.json`：节点、道路边（`road`/`path`/`crowd`）、楼栋（轴线 + 进深 + 上路点 + 所属门）、四个门站，坐标是总图 `site_plan.jpg` 的像素；`world.load_site()` 按 `meters_per_px` 换算成米并按行驶时间预计算最短路。**比例尺 0.37 m/像素是估算值**（依据写在 JSON 的 `scale_note`），改它会改变所有耗时结论；`StationParams.scale` 是倍率。
 - 楼栋分区（哪栋楼归哪个门）和四门份额是用户定的，不要改。
-- `sim/config.py` 末尾的 `SITE_*` 常量和 `StationParams` 集中了全部门站参数，注释里标了来源：〔存量〕队友测算、〔汇报〕最终汇报稿、〔假设〕无实测。楼层、候梯、交付等都是假设，新增假设要同步写进 `lastmile.assumptions()` 和 `docs/GUIDE.md` A6。
+- `sim/config.py` 末尾的 `SITE_*` 常量和 `StationParams` 集中了全部门站参数，注释里标了来源：〔存量〕队友测算、〔汇报〕最终汇报稿、〔假设〕无实测。楼层、候梯、交付等都是假设，新增假设要同步写进 `lastmile.assumptions()` 和 `docs/GUIDE.md` A6。院内行驶速度默认 1.2 m/s 是用户设定（汇报稿 v9 写 0.8，不改）：`road_speed` 管主路、`path_speed` 管宅前路和沿楼那一段，页面一个输入框同时改两个；门区 0.3、单元内 0.5 不变。参数依据表在 `lastmile.parameter_basis()` 和 GUIDE A6 各有一份，要同步改，不要添加没核对过的引用。
 - `StationSim.tick`（步长 1 s）：骑手到站 → 在途机器人推进 → 各门站补位 / 装舱 / 发车 → 每分钟采样 → 结束判定。订单流和楼内随机量在 `_generate()` 里用两个独立 RNG 预生成，只由 seed 与需求参数决定；换车队、舱数、备用车策略时订单完全相同（配对）。
 - 规则：每站 `slots=2` 台接单中；一单一舱，`cap` 满或收到第一单满 `max_wait_s` 即发车；多单按总行驶时间最短排序。备用车（每站 1 台）默认不上线，`spare_active` 才参与。
 - 口径：总时长 = 到站 → 入户门外（`Order.door`），不含交付；完整周转 = 收到第一单 → 回站。批量结果只统计 18:00–19:30 到站的订单 / 发车的车次。`order_rows()` 的五段之和必须等于 total，`ws_smoke` 有断言。

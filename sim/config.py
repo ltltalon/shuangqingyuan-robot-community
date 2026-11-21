@@ -162,8 +162,12 @@ SITE_LEVELS = {
 SITE_ASSUMED_TURNAROUND = 720.0   # 〔存量〕待验证假设：完整周转 12 分钟
 SITE_ASSUMED_CAPACITY = 10.0      # 〔存量〕待验证假设：10 单/车·小时
 
-# ---- 限速〔汇报〕----
-SITE_SPEEDS = dict(road=0.8, path=0.8, crowd=0.3)   # 主路 / 宅前路 0.8；四个门区（人多处）0.3
+# ---- 行驶速度 ----
+# 主路 / 宅前路 1.2 m/s：用户设定，在文献范围内（含停让的有效速度约 0.56–1.25 m/s，1.2 在上沿；
+# 依据见 lastmile.assumptions() 的 basis 与 docs/GUIDE.md A6 参数依据表）。
+# 汇报稿 v9 写的是 0.8 / 0.5 / 0.3 m/s，汇报稿不改；0.8 在批量模拟里作为敏感性情景保留。
+# 门区 0.3、单元内 0.5 沿用〔汇报〕。
+SITE_SPEEDS = dict(road=1.2, path=1.2, crowd=0.3)   # 主路 / 宅前路 1.2；四个门区（人多处）0.3
 SITE_UNIT_SPEED = 0.5                               # 单元内（门厅、楼层走道）
 
 # ---- 门站〔汇报〕----
@@ -202,7 +206,8 @@ class StationParams:
     lift_wait_s: float = 55.0    # 上行候梯均值（秒）〔假设〕
     absent_p: float = 0.15       # 无人在家比例〔假设〕
     scale: float = 1.0           # 地图比例尺倍率（1.0 = 0.37 m/像素）
-    road_speed: float = 0.8      # 主路 / 宅前路限速（m/s）。汇报稿定 0.8；更高只用于「假如放宽限速」情景
+    road_speed: float = 1.2      # 主路行驶速度（m/s）。用户设定，在文献范围内；汇报稿 v9 写 0.8，未改
+    path_speed: float = 1.2      # 宅前路（含沿楼找单元的那一段）行驶速度（m/s），与主路分开设置
     seed: int = 1
 
     @classmethod
@@ -238,6 +243,7 @@ class StationParams:
         kw["absent_p"] = max(0.0, min(1.0, kw["absent_p"]))
         kw["scale"] = max(0.5, min(2.0, kw["scale"]))
         kw["road_speed"] = max(0.3, min(3.0, kw["road_speed"]))
+        kw["path_speed"] = max(0.3, min(3.0, kw["path_speed"]))
         return cls(**kw)
 
     def fleet(self) -> dict[str, int]:

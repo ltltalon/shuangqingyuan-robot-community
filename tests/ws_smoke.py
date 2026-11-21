@@ -63,13 +63,15 @@ with TestClient(app) as client:
         assert len(s["robots"]) == 35 and s["params"]["demand"] == 290 and s["paused"] is False
         ws.send_json({"type": "set_params", "params": {
             "level": "custom", "demand": 150, "fleet_ne": 9, "fleet_nw": 3, "fleet_sw": 5,
-            "fleet_se": 6, "cap": 3, "spare_active": True}})
+            "fleet_se": 6, "cap": 3, "spare_active": True, "road_speed": 1.0, "path_speed": 0.6}})
         s = wait_state(ws, lambda s: s["params"]["level"] == "custom")
         assert len(s["robots"]) == 23 and s["state_counts"]["SPARE"] == 0 and s["params"]["cap"] == 3
+        assert s["params"]["road_speed"] == 1.0 and s["params"]["path_speed"] == 0.6   # 两个速度各管各的
         print("set_params 生效: 高位 35 台 → 自定义", len(s["robots"]), "台，备用上线，3 单/趟")
 
         ws.send_json({"type": "set_params", "params": {"level": "mid"}})
         s = wait_state(ws, lambda s: s["params"]["level"] == "mid" and len(s["robots"]) == 25)
+        assert s["params"]["road_speed"] == s["params"]["path_speed"] == 1.2          # 不传就回到默认
         ws.send_json({"type": "reset"})
         s = wait_state(ws, lambda s: s["created"] == 0 and s["hour"] == "17:30:00")
         assert {"kpi", "gates", "buildings", "assumed"} <= set(s)
@@ -98,6 +100,24 @@ for tr in sim.trips_log:
 for g in sim.site.gates:
     assert all(sim.site.building_by_id[o.building]["gate"] == g["id"] for o in sim.pending if o.gate == g["id"])
 print("门站仿真自洽: 订单", len(rows), "| 车次", len(sim.trips_log), "| 结束", sim.snapshot()["hour"])
+
+# 主路 / 宅前路速度是两个独立参数：默认都是 1.2；各自夹在 0.3–3.0；门区、单元内不受影响
+d = C.StationParams()
+assert d.road_speed == d.path_speed == C.SITE_SPEEDS["road"] == C.SITE_SPEEDS["path"] == 1.2
+assert C.SITE_SPEEDS["crowd"] == 0.3 and C.SITE_UNIT_SPEED == 0.5
+p = C.StationParams.from_dict({"road_speed": 0.8})
+assert (p.road_speed, p.path_speed) == (0.8, 1.2)
+p = C.StationParams.from_dict({"path_speed": 0.1, "road_speed": 9})
+assert (p.road_speed, p.path_speed) == (3.0, 0.3) and p.to_dict()["path_speed"] == 0.3
+slow_path = StationSim(C.StationParams.from_dict({"level": "low", "seed": 3, "path_speed": 0.6}))
+assert slow_path.site.speeds == dict(road=1.2, path=0.6, crowd=0.3)
+assert slow_path.pending[0].t == sim.pending[0].t and len(slow_path.pending) == len(sim.pending)   # 订单流不随速度变
+o1 = next(o for o in sim.pending if abs(o.off) > 1)
+leg = lambda s: s._leg(None, o1.off, None, o1.off + 12.0, True)      # 沿楼从一个单元到另一个单元
+assert abs(leg(sim) - 12.0 / 1.2) < 1e-9 and abs(leg(slow_path) - 12.0 / 0.6) < 1e-9
+k_fast, k_slow = sim.kpi(), slow_path.run().kpi()
+assert k_slow["turn_mean"] > k_fast["turn_mean"], (k_slow["turn_mean"], k_fast["turn_mean"])
+print("path_speed 独立生效: 周转", round(k_fast["turn_mean"] / 60, 1), "→", round(k_slow["turn_mean"] / 60, 1), "分钟（宅前路 1.2 → 0.6）")
 print("真实小区冒烟测试通过")
 
 # ---------------- 旧版抽象沙盘 ----------------

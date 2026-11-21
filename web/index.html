@@ -526,8 +526,8 @@
             <div class="field"><label>候梯均值（秒，假设）</label><input id="f_lift_wait_s" type="number" min="0" max="600" step="5"></div>
             <div class="field"><label>无人在家比例</label><input id="f_absent_p" type="number" min="0" max="1" step="0.05"></div>
             <div class="field"><label>比例尺倍率</label><input id="f_scale" type="number" min="0.5" max="2" step="0.05"></div>
-            <div class="field"><label>道路限速（m/s）
-              <span class="info" title="主路和宅前路的限速。汇报稿的设计值是 0.8；调高只是「假如放宽限速」的情景。单元内 0.5、门区 0.3 不变。">?</span></label>
+            <div class="field"><label>行驶速度（m/s）
+              <span class="info" title="主路和宅前路上的行驶速度，这里两个一起改。默认 1.2，在文献范围内；汇报稿写的是 0.8。单元内 0.5、门区 0.3 不变。">?</span></label>
               <input id="f_road_speed" type="number" min="0.3" max="3" step="0.1"></div>
             <div class="field"><label>随机种子</label><input id="f_seed" type="number" min="1" step="1"></div>
           </div>
@@ -946,6 +946,7 @@ function send(obj) { if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify
 $("btnApply").addEventListener("click", () => {
   const params = { level: S.level, spare_active: $("f_spare_active").checked };
   for (const k of PARAM_KEYS) params[k] = Number($("f_" + k).value);
+  params.path_speed = params.road_speed;   // 页面只有一个速度输入框，宅前路跟主路一起改
   send({ type: "set_params", params }); markDirty(false); S.series = []; S.lastMinute = -1;
 });
 $("btnPause").addEventListener("click", () => send({ type: "pause" }));
@@ -977,7 +978,7 @@ async function loadResults() {
     R = await resp.json();
   } catch (e) {
     $("resLead").textContent = "还没有批量结果。";
-    body.innerHTML = `<div class="banner">在仓库根目录运行 <b>.venv/bin/python -X utf8 -m sim.lastmile</b>，约半分钟后回到这里点「重新读取」。</div>`;
+    body.innerHTML = `<div class="banner">在仓库根目录运行 <b>.venv/bin/python -X utf8 -m sim.lastmile</b>，约一分半钟后回到这里点「重新读取」。</div>`;
     return;
   }
   resultCharts.splice(0).forEach(c => c.dispose());
@@ -1011,7 +1012,7 @@ async function loadResults() {
       ${tableHtml(["楼栋", "门站", "门到楼路程", "单数", "总时长均值", "P50", "P90"], bRows)}</div></div>
     <div class="card"><div class="hd"><span class="t">建模假设</span></div><div class="bd"><ul class="assume">
       <li>时间：${esc(A.window)}；需求强度 ${esc(A.demand_profile)}。</li>
-      <li>限速：主路 / 宅前路 ${A.speeds_mps.road} m/s，单元内 ${A.speeds_mps.unit} m/s，${esc(A.crowd_zone)}。</li>
+      <li>速度：主路 ${A.speeds_mps.road} m/s、宅前路 ${A.speeds_mps.path} m/s，单元内 ${A.speeds_mps.unit} m/s，${esc(A.crowd_zone)}。</li>
       <li>门站：每站 ${A.slots} 台接单中，收到第一单后最多等 ${A.max_wait_s} 秒，基准每趟 ${A.cap} 单，每单装舱 ${A.load_s} 秒。${esc(A.spare)}。</li>
       <li>楼栋：${esc(A.building_demand)}；住宅 ${A.floors} 层、订单楼层均匀分布；上行候梯均值 ${A.lift.wait_up_mean_s} 秒；无人在家 ${(A.absent_p * 100).toFixed(0)}%，此时 ${A.absent_s} 秒内由机械臂放门口。以上楼内参数均无实测，为假设。</li>
       <li>未建模：${esc(A.not_modeled)}。</li></ul></div></div>`;
