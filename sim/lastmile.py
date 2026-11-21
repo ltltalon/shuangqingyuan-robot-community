@@ -4,6 +4,8 @@
     .venv/bin/python -X utf8 -m sim.lastmile                      # 三档 × 对应车队，10 个种子
     .venv/bin/python -X utf8 -m sim.lastmile --seeds 1,2,3 --workers 1 --no-sweep
     .venv/bin/python -X utf8 -m sim.lastmile --out /某个临时目录/results.json   # 不覆盖正式输出
+    .venv/bin/python -X utf8 -m sim.lastmile --no-scan            # 跳过「需求—车数」扫描
+    .venv/bin/python -X utf8 -m sim.lastmile --scan-demands 60,120,180
 
 内容：
   base     低 / 中 / 高三档需求 × 队友给的对应车队（备用车不上线）
@@ -13,6 +15,11 @@
   whatif   行驶速度敏感性 0.56 / 0.8 / 1.2 m/s（文献低值 / 汇报稿取值 / 默认；主路和宅前路一起变）
            及各自够用的车数、默认速度下「三舱 + 备用车上线」组合方案及其所需车数、
            25 台能稳定接住的需求
+  demand_scan        需求 50–300 单/h（每 25 一档）× 行驶速度 0.56 / 0.8 / 1.2 m/s，外加 1.2 m/s 三舱：
+                     每个点用 sim.sizing.size_fleet 算出各门所需车数，再按这个车队跑一遍取耗时、周转、单车运力
+  seed_ci            各方案的均值在种子之间的波动：每个种子（每一晚）各算一个均值，取这些均值的 95% 置信区间（t 分布）
+  fleet_robustness   所需车数稳不稳：默认需求和低 / 中 / 高三档，用前一半种子、后一半种子、去掉任意一个种子分别重算
+  criterion          「够用」判据的数值和白话说明
 
 统计口径：只统计 18:00–19:30 到站的订单 / 发车的车次；多种子合并后取分位数。
 总时长 = 骑手把外卖交到门站 → 机器人到达入户门外。
@@ -22,14 +29,17 @@
 也没有「楼层数」敏感性。四个门的到站份额按片区户数占比；低 / 中 / 高三档车队是队友按另一套
 规划权重（35% / 13% / 22% / 30%）分到各门的，两者不一致，三档只作对照。
 
-输出：默认 机器人设计/期中后深化/沙盘/results.json（stdout 打印 PROGRESS n/total）。
+输出：默认 机器人设计/期中后深化/沙盘/results.json（stdout 打印 PROGRESS n/total；扫描阶段打印 SCAN n/total）。
+需求—车数扫描的每个点在一个子进程里串行跑完 size_fleet（workers=1），不嵌套进程池。
 保留 __main__ 保护以支持 Windows ProcessPool。
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
+import statistics as st
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -37,7 +47,10 @@ from pathlib import Path
 
 from . import config as C
 from . import world
-from .sizing import OK_QUEUE_END, OK_QUEUE_P90, aggregate, first_adequate, run_one, sweep_point
+from .sizing import (OK_QUEUE_END, OK_QUEUE_P90, aggregate, first_adequate, is_adequate, run_one, size_fleet,
+                     sweep_point)
+from .station import summarize
+from .stats import pct
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "机器人设计" / "期中后深化" / "沙盘"
@@ -47,6 +60,10 @@ DEFAULT_SPEED = C.StationParams().road_speed          # 1.2 m/s（用户设定�
 WHATIF_SPEEDS = ((0.56, "文献低值"), (0.8, "汇报稿取值"), (DEFAULT_SPEED, "默认"))
 COMBO = dict(cap=3, spare_active=True)                # 组合方案：默认速度 + 三舱 + 备用车上线
 DEMAND_GRID = tuple(range(50, 201, 10))   # 反推 25 台能接住的需求
+# 需求—车数扫描：真实需求未知，所以把「需求 → 所需车数」整条线算出来。50–300 单/h 盖住队友的三档（110 / 200 / 290）。
+SCAN_DEMANDS = tuple(range(50, 301, 25))
+SCAN_CAP3 = 3                             # 扫描里另算一条「三个舱都装外卖」的线（默认速度，备用车仍不上线）
+HEADLINE = (("total_mean", 1), ("total_p90", 1), ("turn_mean", 1), ("cap_cycle", 2))   # 做种子间置信区间的指标
 # 「够用」判据（OK_QUEUE_P90 / OK_QUEUE_END）、单次仿真 run_one 与汇总 aggregate 在 sim/sizing.py，
 # 与页面的车队测算共用同一份定义。
 
@@ -67,6 +84,216 @@ def _pool(tasks: list[tuple], workers: int, progress: list[int]) -> dict[str, li
             for fut in as_completed([ex.submit(run_one, task) for task in tasks]):
                 take(fut.result())
     return out
+
+
+# ---------- 种子之间的波动 ----------
+# 双侧 95% 的 t 临界值，自由度 1–30；更大的自由度用正态分位数加修正项（标准库没有 t 分布）
+_T975 = (12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
+         2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086,
+         2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042)
+
+
+def t_crit95(df: int) -> float:
+    if df <= len(_T975):
+        return _T975[max(1, df) - 1]
+    z = st.NormalDist().inv_cdf(0.975)
+    return z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df * df)
+
+
+def mean_ci(values: list, nd: int = 1) -> dict:
+    """一组「每个种子一个值」→ 均值、标准差、均值的 95% 置信区间（t 分布，自由度 = 个数 − 1）。
+    per_seed 与种子一一对应（没有数据的种子为 None）；不足 2 个值时没有区间。"""
+    v = [x for x in values if x is not None]
+    out = dict(n=len(v), per_seed=[None if x is None else round(x, nd) for x in values],
+               mean=None, sd=None, half=None, ci95=None, min=None, max=None)
+    if v:
+        mu = st.mean(v)
+        out.update(mean=round(mu, nd), min=round(min(v), nd), max=round(max(v), nd))
+        if len(v) > 1:
+            sd = st.stdev(v)
+            half = t_crit95(len(v) - 1) * sd / math.sqrt(len(v))
+            out.update(sd=round(sd, nd + 1), half=round(half, nd + 1),
+                       ci95=[round(mu - half, nd), round(mu + half, nd)])
+    return out
+
+
+def seed_ci(runs: list[dict]) -> dict:
+    """一个方案的各种子原始结果 → HEADLINE 里每个指标在种子之间的波动（时间单位秒）。"""
+    per = [summarize(r["rows"], r["trips"]) for r in sorted(runs, key=lambda r: r["seed"])]
+    return {k: mean_ci([s[k] for s in per], nd) for k, nd in HEADLINE}
+
+
+def fleet_by_seed_subsets(res: dict, prefix: str, seeds: list[int], expect: dict | None = None) -> dict:
+    """所需车数稳不稳：同一批逐台扫描的结果（{prefix}_{n}，备用车上线，n = 运营车数），
+    换一组种子合并统计，看「第一个够用的车数」变不变。不用再跑仿真。
+
+    三种取法：全部种子；前一半 / 后一半；去掉任意一个（留一法）。判据与 sizing.aggregate 完全相同
+    （排队 P90 与 19:30 积压都先四舍五入到 0.1 再判）；expect = 全部种子时按 aggregate 得到的各门车数，
+    对不上就报错，避免两处口径悄悄走样。
+    """
+    gates = list(C.SITE_GATES)
+    queue: dict[int, dict[int, dict[str, list[float]]]] = {}
+    end: dict[int, dict[int, dict[str, float]]] = {}
+    for n in range(1, SWEEP_MAX + 1):
+        queue[n], end[n] = {}, {}
+        for run in res[f"{prefix}_{n}"]:
+            q = {g: [] for g in gates}
+            for r in run["rows"]:
+                q[r["gate"]].append(r["queue"])
+            queue[n][run["seed"]] = q
+            end[n][run["seed"]] = {g: run["gates"][g]["queue_at_peak_end"] for g in gates}
+
+    def need(keep: list[int]) -> dict:
+        op = {}
+        for g in gates:
+            op[g] = None
+            for n in range(1, SWEEP_MAX + 1):
+                v = [x for s in keep for x in queue[n][s][g]]
+                p90 = round(pct(v, 0.9), 1) if v else None
+                if is_adequate(p90, round(st.mean(end[n][s][g] for s in keep), 1)):
+                    op[g] = n
+                    break
+        ok = all(op[g] is not None for g in gates)
+        return dict(seeds=list(keep), operating=op, operating_total=sum(op.values()) if ok else None,
+                    total=sum(op.values()) + len(gates) if ok else None)
+
+    full = need(seeds)
+    if expect is not None and full["operating"] != expect:
+        raise RuntimeError(f"{prefix}：按种子子集重算的车数 {full['operating']} 与 aggregate 的 {expect} 不一致")
+    out = dict(all=full, halves=[], leave_one_out=None)
+    if len(seeds) >= 4:
+        h = len(seeds) // 2
+        out["halves"] = [need(seeds[:h]), need(seeds[h:])]
+    if len(seeds) >= 3:
+        loo = [dict(need([s for s in seeds if s != drop]), dropped=drop) for drop in seeds]
+        tot = [x["total"] for x in loo]
+        known = [t for t in tot if t is not None]
+        out["leave_one_out"] = dict(
+            totals=tot, dropped=[x["dropped"] for x in loo],
+            total_min=min(known) if known else None, total_max=max(known) if known else None,
+            same_as_all=sum(1 for t in tot if t == full["total"]),
+            operating_min={g: min((x["operating"][g] for x in loo if x["operating"][g] is not None), default=None)
+                           for g in gates},
+            operating_max={g: max((x["operating"][g] for x in loo if x["operating"][g] is not None), default=None)
+                           for g in gates})
+    cand = [x["total"] for x in [full] + out["halves"]] + (out["leave_one_out"]["totals"] if out["leave_one_out"] else [])
+    known = [t for t in cand if t is not None]
+    out["range"] = [min(known), max(known)] if known else None
+    return out
+
+
+# ---------- 需求—车数扫描 ----------
+def scan_point(task: tuple) -> dict:
+    """扫描的一个点：task = (序列 key, 需求, 覆盖的参数, 种子)。在一个子进程里串行算完：
+    size_fleet(workers=1) 给出各门所需车数，再按这个车队（备用车不上线）把各种子重跑一遍，
+    取每个种子自己的均值做置信区间。重跑的合并结果应与 size_fleet 的整体复跑一致（记在 verified 里）。"""
+    key, demand, over, seeds = task
+    t0 = time.perf_counter()
+    res = size_fleet(dict(over, demand=demand), seeds=seeds, workers=1)
+    ov = res["overall"]
+    fleet = {g["id"]: res["live_params"][f"fleet_{g['id'].lower()}"] for g in res["gates"]}
+    runs = [run_one((key, dict(res["live_params"], seed=s, fleet_exact=fleet))) for s in seeds]
+    o = aggregate(runs, "", by_building=False)["overall"]
+    same = (o["total_mean"], o["total_p90"], o["turn_mean"], o["cap_cycle"]) == \
+        (ov["delivery"]["mean"], ov["delivery"]["p90"], ov["turnaround"]["mean"], ov["capacity_per_robot_h"])
+    return dict(
+        key=key, demand=demand, operating=ov["operating"], spare=ov["spare"], total=ov["total"],
+        hit_limit=ov["hit_limit"], undelivered=ov["undelivered"],
+        total_mean=ov["delivery"]["mean"], total_p50=ov["delivery"]["p50"], total_p90=ov["delivery"]["p90"],
+        turn_mean=ov["turnaround"]["mean"], turn_p90=ov["turnaround"]["p90"],
+        cap_cycle=ov["capacity_per_robot_h"], per_trip=ov["per_trip"], util=ov["util"],
+        queue_p90=ov["queue_p90"], n_orders=ov["n_orders"], n_trips=ov["n_trips"],
+        trip_dist_m=o["trip_dist_m"],
+        turnaround=ov["turnaround"], delivery=ov["delivery"],
+        gates={g["id"]: dict(
+            operating=g["operating"], total=g["total"], orders_per_h=g["orders_per_h"],
+            lower_bound=g["lower_bound"], total_mean=g["delivery"]["mean"], total_p90=g["delivery"]["p90"],
+            turn_mean=g["turnaround"]["mean"], cap_cycle=g["capacity_per_robot_h"],
+            queue_p90=g["queue_p90"], queue_at_peak_end=g["queue_at_peak_end"]) for g in res["gates"]},
+        seed_ci=seed_ci(runs),
+        simulations=res["simulations"] + len(runs), verified=bool(res["verified"] and same),
+        elapsed_s=round(time.perf_counter() - t0, 1))
+
+
+def linfit(xs: list[float], ys: list[float]) -> dict | None:
+    """所需车数对需求的直线拟合（最小二乘）：车数 ≈ intercept + slope × 需求。
+    per_50 = 每多 50 单/h 多几台；per_50_ci95 = 斜率的 95% 置信区间（t，自由度 n − 2）× 50；
+    step_50 = 网格上每隔 50 单/h 实际多出来的台数的最小 / 最大值；resid_max = 拟合线与各点最大相差几台。"""
+    pts = [(x, y) for x, y in zip(xs, ys) if y is not None]
+    if len(pts) < 3:
+        return None
+    n = len(pts)
+    mx, my = st.mean(x for x, _ in pts), st.mean(y for _, y in pts)
+    sxx = sum((x - mx) ** 2 for x, _ in pts)
+    slope = sum((x - mx) * (y - my) for x, y in pts) / sxx
+    icpt = my - slope * mx
+    resid = [y - (icpt + slope * x) for x, y in pts]
+    sse, sst = sum(r * r for r in resid), sum((y - my) ** 2 for _, y in pts)
+    se = math.sqrt(sse / (n - 2) / sxx)
+    half = t_crit95(n - 2) * se
+    by_x = dict(pts)
+    steps = [by_x[x + 50] - y for x, y in pts if x + 50 in by_x]
+    return dict(n=n, x_min=min(by_x), x_max=max(by_x), slope=round(slope, 4), intercept=round(icpt, 2),
+                per_50=round(slope * 50, 1), per_50_ci95=[round((slope - half) * 50, 1), round((slope + half) * 50, 1)],
+                r2=round(1 - sse / sst, 4) if sst else None, resid_max=round(max(abs(r) for r in resid), 1),
+                step_50=[min(steps), max(steps)] if steps else None)
+
+
+def scan_series(seeds: list[int], demands: list[float]) -> list[dict]:
+    """扫描的几条线：三档行驶速度（两舱）+ 默认速度三舱。每条线上备用车都不上线，所需车数 = 运营 + 每站 1 台备用。"""
+    cap = C.StationParams().cap
+    series = [dict(key=f"v{v}_cap{cap}", label=f"{v} m/s（{role}）", role=role, road_speed=v, path_speed=v, cap=cap,
+                   default=v == DEFAULT_SPEED) for v, role in WHATIF_SPEEDS]
+    series.append(dict(key=f"v{DEFAULT_SPEED}_cap{SCAN_CAP3}", label=f"{DEFAULT_SPEED} m/s · 每趟最多 {SCAN_CAP3} 单",
+                       role="三舱", road_speed=DEFAULT_SPEED, path_speed=DEFAULT_SPEED, cap=SCAN_CAP3, default=False))
+    for s in series:
+        s["tasks"] = [(s["key"], float(d), dict(road_speed=s["road_speed"], path_speed=s["path_speed"], cap=s["cap"]),
+                       seeds) for d in demands]
+    return series
+
+
+def run_scan(seeds: list[int], demands: list[float], workers: int) -> dict:
+    t0 = time.time()
+    series = scan_series(seeds, demands)
+    # 慢速、高需求的点最费时，先交给进程池，收尾时各进程不至于闲着
+    tasks = sorted((t for s in series for t in s["tasks"]), key=lambda t: -t[1] / t[2]["road_speed"])
+    pts: dict[tuple, dict] = {}
+
+    def take(r):
+        pts[(r["key"], r["demand"])] = r
+        print(f"SCAN {len(pts)}/{len(tasks)}", flush=True)
+
+    if workers <= 1:
+        for t in tasks:
+            take(scan_point(t))
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            for fut in as_completed([ex.submit(scan_point, t) for t in tasks]):
+                take(fut.result())
+    gates = list(C.SITE_GATES)
+    out_series = []
+    for s in series:
+        ps = [pts[(s["key"], t[1])] for t in s.pop("tasks")]
+        col = lambda k: [p[k] for p in ps]
+        ci = lambda k: [p["seed_ci"][k]["ci95"] for p in ps]
+        out_series.append(dict(
+            s, demand=col("demand"), operating=col("operating"), total=col("total"),
+            operating_by_gate={g: [p["gates"][g]["operating"] for p in ps] for g in gates},
+            total_by_gate={g: [p["gates"][g]["total"] for p in ps] for g in gates},
+            total_mean=col("total_mean"), total_p90=col("total_p90"), turn_mean=col("turn_mean"),
+            cap_cycle=col("cap_cycle"), total_mean_ci95=ci("total_mean"), total_p90_ci95=ci("total_p90"),
+            turn_mean_ci95=ci("turn_mean"), cap_cycle_ci95=ci("cap_cycle"),
+            fit=linfit(col("demand"), col("total")), points=ps))
+    d = C.StationParams()
+    return dict(
+        note="每个点：给定全社区晚高峰需求，用 sim.sizing.size_fleet 算出四个门各要几台运营车（判据见 criterion），"
+             "所需车数 = 运营 + 每个门 1 台备用（备用车不出车）。耗时、周转、单车运力是按这个车队再跑一遍得到的。"
+             "各条线上主路和宅前路速度一起变；其余参数取默认值。",
+        seeds=seeds, demands=[float(x) for x in demands], gates=gates, default_demand=d.demand,
+        default_key=f"v{DEFAULT_SPEED}_cap{d.cap}", series=out_series,
+        simulations=sum(p["simulations"] for p in pts.values()),
+        verified=all(p["verified"] for p in pts.values()),
+        elapsed_s=round(time.time() - t0, 1))
 
 
 def site_meta() -> dict:
@@ -232,9 +459,13 @@ def main():
     ap.add_argument("--seeds", default="1,2,3,4,5,6,7,8,9,10")
     ap.add_argument("--workers", type=int, default=max(1, min(8, (os.cpu_count() or 2) - 1)))
     ap.add_argument("--no-sweep", action="store_true", help="跳过车队规模扫描与 fitted 方案")
+    ap.add_argument("--no-scan", action="store_true", help="跳过「需求—车数」扫描（demand_scan）")
+    ap.add_argument("--scan-demands", default=",".join(str(x) for x in SCAN_DEMANDS),
+                    help="「需求—车数」扫描的需求网格（单/h，逗号分隔）")
     ap.add_argument("--out", default=str(OUT_DIR / "results.json"))
     a = ap.parse_args()
     seeds = [int(s) for s in a.seeds.split(",") if s.strip()]
+    scan_demands = sorted({float(x) for x in a.scan_demands.split(",") if x.strip()})
     t0 = time.time()
 
     scen: dict[str, tuple[str, dict]] = {}
@@ -273,6 +504,12 @@ def main():
                 pd = dict(level="custom", demand=info["demand"], spare_active=True,
                           fleet_ne=n, fleet_nw=n, fleet_sw=n, fleet_se=n)
                 sweep_tasks += [(f"sweep_{lv}_{n}", dict(pd, seed=s)) for s in seeds]
+        # 默认需求也逐台扫一遍：只用来看「所需车数」换一组种子变不变（fleet_robustness），不进 sweep
+        if d.demand not in [i["demand"] for i in C.SITE_LEVELS.values()]:
+            for n in range(1, SWEEP_MAX + 1):
+                pd = dict(level="custom", demand=d.demand, spare_active=True,
+                          fleet_ne=n, fleet_nw=n, fleet_sw=n, fleet_se=n)
+                sweep_tasks += [(f"sweep_default_{n}", dict(pd, seed=s)) for s in seeds]
     progress = [0, len(tasks) + len(sweep_tasks) + (0 if a.no_sweep else 3 * len(seeds))]
     scen_keys = list(scen)
     res = _pool(tasks + sweep_tasks, a.workers, progress)
@@ -284,6 +521,8 @@ def main():
                           for lv, i in C.SITE_LEVELS.items()}),
         scenarios={k: aggregate(res[k], scen[k][0]) for k in scen_keys},
     )
+    ci = {k: seed_ci(res[k]) for k in scen_keys}
+    n_sims = 0
 
     if not a.no_sweep:
         sweep, fitted_fleet = {}, {}
@@ -311,6 +550,7 @@ def main():
         fres = _pool(ftasks, a.workers, progress)
         for lv in C.SITE_LEVELS:
             out["scenarios"][f"fitted_{lv}"] = aggregate(fres[f"fitted_{lv}"], scen[f"fitted_{lv}"][0])
+            ci[f"fitted_{lv}"] = seed_ci(fres[f"fitted_{lv}"])
 
         def need_from(prefix: str) -> dict:
             """各门刚好够用的运营车数（扫描里备用车上线，所以 n = 运营车数）。扫到 SWEEP_MAX 仍不够则为 None。"""
@@ -362,12 +602,69 @@ def main():
                 rows=search, stable_demand=max(stable) if stable else None,
                 first_overload=min((x["demand"] for x in search if not x["all_adequate"]), default=None)))
 
+    # ---- 「够用」判据（数值 + 白话）、种子间波动、所需车数稳不稳、需求—车数扫描 ----
+    out["criterion"] = dict(
+        queue_p90_max_s=OK_QUEUE_P90, queue_at_peak_end_max=OK_QUEUE_END, window=list(C.SITE_PEAK),
+        spare_per_gate=1,
+        text=f"一个门的车「够用」= 高峰期九成订单交到门站后等车位不超过 {OK_QUEUE_P90 / 60:.0f} 分钟，"
+             f"而且 19:30 高峰结束时平均积压不超过 {OK_QUEUE_END:.0f} 单。"
+             "所需车数 = 从 1 台往上数第一个够用的台数，每个门另加 1 台备用（不出车，留给故障和充电）。")
+    out["seed_ci"] = dict(
+        note="每个方案里，每个种子（每一晚）各算一个值，对这些值取均值的 95% 置信区间（t 分布，自由度 = 种子数 − 1）。"
+             "时间单位秒；cap_cycle 是单/车·小时。它只反映订单随机性，不含参数假设不准带来的误差。"
+             "注意 scenarios 里的均值是全部订单合并后算的，和这里「各种子均值的平均」会差一点。",
+        seeds=seeds, scenarios=ci)
+    if not a.no_sweep:
+        rows = []
+        targets = [("default", "默认", d.demand)] + [(lv, i["name"], i["demand"]) for lv, i in C.SITE_LEVELS.items()]
+        for key, name, dem in targets:
+            lv = next((k for k, i in C.SITE_LEVELS.items() if i["demand"] == dem), None)
+            prefix = f"sweep_{lv}" if lv else "sweep_default"
+            expect = {g: out["fitted_fleet"][lv][g]["operating"] for g in C.SITE_GATES} if lv else None
+            rows.append(dict(key=key, name=name, demand=dem,
+                             **fleet_by_seed_subsets(res, prefix, seeds, expect)))
+        out["fleet_robustness"] = dict(
+            note="同一批逐台扫描的仿真结果，换一组种子合并统计后重新找「第一个够用的车数」："
+                 "全部种子、前一半、后一半、去掉任意一个种子（留一法）。total 含每个门 1 台备用。"
+                 "默认行驶速度、两舱。",
+            seeds=seeds, rows=rows)
+    if not a.no_scan and scan_demands:
+        scan = run_scan(seeds, scan_demands, a.workers)
+        n_sims += scan["simulations"]
+        # 与逐台扫描对照：同一条件下 size_fleet 的答案应当和 1..N 逐台试的一样
+        checks = []
+
+        def check(what, skey, dem, sweep_need):
+            ser = next((x for x in scan["series"] if x["key"] == skey), None)
+            if ser and dem in ser["demand"] and sweep_need is not None:
+                got = {g: ser["operating_by_gate"][g][ser["demand"].index(dem)] for g in C.SITE_GATES}
+                checks.append(dict(what=what, series=skey, demand=dem, scan=got, sweep=sweep_need,
+                                   same=got == sweep_need))
+
+        if not a.no_sweep:
+            mid_d = C.SITE_LEVELS["mid"]["demand"]
+            for lv, info in C.SITE_LEVELS.items():
+                check(f"{info['name']}需求 · 默认速度", scan["default_key"], info["demand"],
+                      {g: out["fitted_fleet"][lv][g]["operating"] for g in C.SITE_GATES})
+            for r in out["fleet_robustness"]["rows"]:
+                if r["key"] == "default":
+                    check("默认需求 · 默认速度", scan["default_key"], r["demand"], r["all"]["operating"])
+            for x in out["whatif"]["speeds"]:
+                if x["road_speed"] != DEFAULT_SPEED:
+                    check(f"中位需求 · {x['road_speed']} m/s", f"v{x['road_speed']}_cap{d.cap}", mid_d,
+                          {g: x["need"][g]["fleet"] for g in C.SITE_GATES})
+            if COMBO["cap"] == SCAN_CAP3:      # 逐台扫描里备用车都上线，所以组合方案的运营车数 = 三舱这条线的运营车数
+                check("中位需求 · 三舱", f"v{DEFAULT_SPEED}_cap{SCAN_CAP3}", mid_d,
+                      {g: out["whatif"]["combo"]["need"][g]["fleet"] for g in C.SITE_GATES})
+        scan["checks"] = checks
+        out["demand_scan"] = scan
+
     out["meta"]["elapsed_s"] = round(time.time() - t0, 1)
     path = Path(a.out)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    print(f"\n完成：{progress[0]} 次仿真，用时 {out['meta']['elapsed_s']}s → {path}")
+    print(f"\n完成：{progress[0] + n_sims} 次仿真，用时 {out['meta']['elapsed_s']}s → {path}")
     print(f"{'方案':<44}{'单数':>6}{'均值':>7}{'P50':>7}{'P90':>7}{'周转':>7}{'单/车h':>8}{'积压峰值':>8}")
     for k, s in out["scenarios"].items():
         o = s["overall"]
@@ -378,6 +675,27 @@ def main():
         for lv, fl in out["fitted_fleet"].items():
             print(f"[{lv}] 刚好够用的运营车数：",
                   " ".join(f"{g}={v['operating']}(存量含备用 {v['teammate']})" for g, v in fl.items()))
+        for r in out["fleet_robustness"]["rows"]:
+            loo = r["leave_one_out"]
+            print(f"[{r['name']} {r['demand']:.0f} 单/h] 含备用 {r['all']['total']} 台；"
+                  f"前一半 / 后一半种子 {' / '.join(str(h['total']) for h in r['halves']) or '—'}；"
+                  + (f"留一法 {loo['total_min']}–{loo['total_max']}" if loo else "留一法 —"))
+    if "demand_scan" in out:
+        sc = out["demand_scan"]
+        print(f"\n需求—车数扫描（含每站 1 台备用；{sc['simulations']} 次仿真，{sc['elapsed_s']}s，"
+              f"{'与整体复跑一致' if sc['verified'] else '有的点与整体复跑不一致！'}）")
+        print(f"{'需求 单/h':<12}" + "".join(f"{x['key']:>14}" for x in sc["series"]))
+        for i, dem in enumerate(sc["demands"]):
+            print(f"{dem:<14.0f}" + "".join(f"{x['total'][i] if x['total'][i] is not None else '超上限':>14}"
+                                             for x in sc["series"]))
+        for x in sc["series"]:
+            f = x["fit"]
+            if f:
+                print(f"  {x['key']}: 车数 ≈ {f['intercept']} + {f['slope']} × 需求；每多 50 单/h 约多 {f['per_50']} 台"
+                      + (f"（逐段 {f['step_50'][0]}–{f['step_50'][1]}）" if f["step_50"] else "")
+                      + f"，与各点最多差 {f['resid_max']} 台")
+        for c in sc["checks"]:
+            print(f"  对照逐台扫描 · {c['what']}：{'一致' if c['same'] else '不一致 ' + str(c['scan']) + ' vs ' + str(c['sweep'])}")
 
 
 if __name__ == "__main__":
