@@ -192,9 +192,12 @@ SITE_ARM_PLACE_S = 30.0          # 机械臂把外卖放到门口
 
 @dataclass
 class StationParams:
-    level: str = "mid"           # low / mid / high / custom
-    demand: float = 200.0        # 全社区晚高峰需求（单/h）
-    fleet_ne: int = 8            # 各门车队总数（含备用 1 台）
+    # 默认 = 自定义、100 单/h（用户设定；真实需求未知，由使用者自己填）。level 取 low / mid / high 时，
+    # from_dict 会用队友那一档的需求和车队覆盖 demand 与 fleet_*；其它取值一律当作 custom。
+    level: str = "custom"        # low / mid / high / custom
+    demand: float = 100.0        # 全社区晚高峰需求（单/h）
+    fleet_ne: int = 8            # 各门车队总数（含备用 1 台）。默认值只是实时画面的起始车队，
+                                 # 不代表 100 单/h 需要这么多；要几台用 sim.sizing 算
     fleet_nw: int = 4
     fleet_sw: int = 6
     fleet_se: int = 7

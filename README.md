@@ -21,6 +21,13 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Windows �
 
 输出在 `机器人设计/期中后深化/沙盘/`。地图数据在 `sim/maps/shuangqingyuan.json`（比例尺为估算值，依据见文件内 `scale_note`）。
 
+车队测算（自己填一个需求，算出四个门各要几台车，几秒钟出结果）：
+
+```bash
+.venv/bin/python -X utf8 -m sim.sizing --demand 150                 # 其它条件用 --set，例如 --set cap=3
+curl -X POST http://127.0.0.1:8000/site/size -H 'content-type: application/json' -d '{"demand": 150}'
+```
+
 无头自检与测试：
 
 ```bash

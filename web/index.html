@@ -577,7 +577,7 @@ const SEGS = [
 const PARAM_KEYS = ["demand", "fleet_ne", "fleet_nw", "fleet_sw", "fleet_se", "cap", "max_wait_s",
                     "floors", "lift_wait_s", "absent_p", "scale", "road_speed", "seed"];
 const S = { ws: null, world: null, snap: null, robotPos: [], view: null, series: [], lastMinute: -1,
-            level: "mid", dirty: false, hover: null };
+            level: "custom", dirty: false, hover: null };
 
 const min1 = v => v == null ? "—" : (v / 60).toFixed(1);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

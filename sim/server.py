@@ -3,6 +3,7 @@
 两套沙盘共用一个服务：
 - `/` + `/ws`：真实小区（双清苑）门站制沙盘（sim/station.py），默认页面。
   `/lastmile/results` 返回批量耗时模拟结果（sim.lastmile 生成的 results.json）。
+  `POST /site/size` 车队测算：给定需求和条件，返回四个门各要几台车（子进程运行 sim.sizing）。
 - `/abstract` + `/ws/abstract`：旧版抽象网格沙盘（待命策略对照实验）。
   主仿真 + 对照仿真（同一参数与种子，不同策略）并行推进；只有该页面有连接时才推进时钟。
   /export 导出 zip；/analysis 实时分析；/report.html 离线报告；
@@ -29,6 +30,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import config as C
 from . import report
+from . import sizing
 from . import world
 from .sim import Simulation
 from .station import StationSim
@@ -180,6 +182,45 @@ async def export():
         content=data, media_type="application/zip",
         headers={"Content-Disposition": f'attachment; filename="sandbox_export_{ts}.zip"'},
     )
+
+
+# ---------------- 车队测算（子进程） ----------------
+_size_lock = threading.Lock()      # 一次只跑一个测算；后到的请求排队等前一个跑完
+SIZE_WAIT_S = 60.0                 # 排队最多等这么久，等不到返回 503
+SIZE_LIMIT_S = 60.0                # 单次测算的时间上限（sim.sizing 自己在两轮之间检查），超过返回 504
+
+
+@app.post("/site/size")
+def site_size(payload: dict | None = None):
+    """车队测算：请求体是 StationParams 的字段（都可省略；fleet_* 和 seed 不参与），另可带 seeds。
+
+    普通（非 async）函数：FastAPI 把它放到线程池里跑，不占事件循环，实时画面照常推送；
+    仿真在子进程（sim.sizing 自带进程池）里跑，不碰 _lock，也不动正在运行的 _site。
+    """
+    try:
+        params, seeds = sizing.parse_request(payload)
+    except ValueError as e:
+        return JSONResponse({"ok": False, "error": str(e)}, status_code=400)
+    if not _size_lock.acquire(timeout=SIZE_WAIT_S):
+        return JSONResponse({"ok": False, "error": "前面的测算还没跑完，请稍后再试"}, status_code=503)
+    try:
+        cmd = [sys.executable, "-X", "utf8", "-m", "sim.sizing", "--stdin", "--time-limit", str(SIZE_LIMIT_S)]
+        flags = 0x08000000 if os.name == "nt" else 0     # CREATE_NO_WINDOW
+        proc = subprocess.run(cmd, cwd=str(ROOT), input=json.dumps(dict(params, seeds=seeds)),
+                              capture_output=True, text=True, encoding="utf-8",
+                              timeout=SIZE_LIMIT_S + 60.0, creationflags=flags)
+    except subprocess.TimeoutExpired:
+        return JSONResponse({"ok": False, "error": "测算超时"}, status_code=504)
+    finally:
+        _size_lock.release()
+    try:
+        data = json.loads(proc.stdout)
+    except ValueError:
+        tail = (proc.stderr or "").strip().splitlines()[-1:] or [f"退出码 {proc.returncode}"]
+        return JSONResponse({"ok": False, "error": "测算失败：" + tail[0]}, status_code=500)
+    if not data.get("ok"):
+        return JSONResponse(data, status_code=504 if data.get("timeout") else 400)
+    return JSONResponse(data)
 
 
 # ---------------- 批量实验（子进程） ----------------

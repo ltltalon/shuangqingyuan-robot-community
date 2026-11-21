@@ -26,7 +26,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import statistics as st
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -34,102 +33,18 @@ from pathlib import Path
 
 from . import config as C
 from . import world
-from .station import StationSim, summarize
-from .stats import pct
+from .sizing import OK_QUEUE_END, OK_QUEUE_P90, aggregate, first_adequate, run_one, sweep_point
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "机器人设计" / "期中后深化" / "沙盘"
-PEAK_H = (C.SITE_PEAK[1] - C.SITE_PEAK[0]) / 3600.0
 SWEEP_MAX = 30
 DEFAULT_SPEED = C.StationParams().road_speed          # 1.2 m/s（用户设定，在文献范围内）
 # 行驶速度敏感性（主路、宅前路一起变）：文献低值 / 汇报稿取值 / 默认。依据见 assumptions()["basis"]
 WHATIF_SPEEDS = ((0.56, "文献低值"), (0.8, "汇报稿取值"), (DEFAULT_SPEED, "默认"))
 COMBO = dict(cap=3, spare_active=True)                # 组合方案：默认速度 + 三舱 + 备用车上线
 DEMAND_GRID = tuple(range(50, 201, 10))   # 反推 25 台能接住的需求
-# 「够用」判据：订单到站后排队等车位 P90 ≤ 2 分钟，且 19:30 时积压平均 ≤ 2 单
-OK_QUEUE_P90 = 120.0
-OK_QUEUE_END = 2.0
-
-
-def run_one(task: tuple) -> dict:
-    key, pdict = task
-    p = C.StationParams.from_dict(pdict)
-    sim = StationSim(p).run()
-    rows, trips = sim.order_rows(), sim.trip_rows()
-    thru = {g: 0 for g in sim.gate_ids}
-    for o in sim.orders_log:
-        if C.SITE_PEAK[0] <= o.done < C.SITE_PEAK[1]:
-            thru[o.gate] += 1
-    return dict(key=key, seed=p.seed, rows=rows, trips=trips, gates=sim.gate_summary(),
-                thru=thru, undelivered=sim.undelivered(), end_t=sim.t, params=p.to_dict())
-
-
-def _box(v: list[float]) -> dict | None:
-    if not v:
-        return None
-    return dict(p5=round(pct(v, 0.05), 1), p25=round(pct(v, 0.25), 1), p50=round(pct(v, 0.5), 1),
-                p75=round(pct(v, 0.75), 1), p95=round(pct(v, 0.95), 1), mean=round(sum(v) / len(v), 1))
-
-
-def _gate_block(runs: list[dict], gid: str | None) -> dict:
-    rows = [r for run in runs for r in run["rows"] if gid is None or r["gate"] == gid]
-    trips = [t for run in runs for t in run["trips"] if gid is None or t["gate"] == gid]
-    s = summarize(rows, trips)
-    gids = [gid] if gid else list(runs[0]["gates"])
-    n_op = sum(runs[0]["gates"][g]["operating"] for g in gids)
-    n_fleet = sum(runs[0]["gates"][g]["fleet"] for g in gids)
-    thru = [sum(run["thru"][g] for g in gids) / (n_op * PEAK_H) for run in runs]
-    s.update(
-        fleet=n_fleet, operating=n_op,
-        orders_per_h=round(len(rows) / len(runs) / PEAK_H, 1),
-        throughput=round(st.mean(thru), 2),
-        total_box=_box([r["total"] for r in rows]),
-        lift_wait_mean=round(st.mean(r["lift_wait"] for r in rows), 1) if rows else None,
-        lift_ride_mean=round(st.mean(r["lift_ride"] for r in rows), 1) if rows else None,
-        handover_mean=round(st.mean(r["handover"] for r in rows), 1) if rows else None,
-        trip_dist_m=round(st.mean(t["dist"] for t in trips), 1) if trips else None,
-        vacant_share=round(st.mean(st.mean(run["gates"][g]["vacant_share"] for g in gids) for run in runs), 3),
-        starve_min=round(st.mean(sum(run["gates"][g]["starve_min"] for g in gids) for run in runs), 1),
-        util=round(st.mean(sum(run["gates"][g]["util"] * run["gates"][g]["operating"] for g in gids) / n_op
-                           for run in runs), 3),
-        queue_peak_mean=round(st.mean(sum(run["gates"][g]["queue_peak"] for g in gids) for run in runs), 1),
-        queue_peak_max=max(sum(run["gates"][g]["queue_peak"] for g in gids) for run in runs),
-        queue_at_peak_end=round(st.mean(sum(run["gates"][g]["queue_at_peak_end"] for g in gids)
-                                        for run in runs), 1),
-    )
-    if gid:
-        s["adequate"] = bool(s["queue_p90"] is not None and s["queue_p90"] <= OK_QUEUE_P90
-                             and s["queue_at_peak_end"] <= OK_QUEUE_END)
-    return s
-
-
-def aggregate(runs: list[dict], label: str, by_building: bool = True) -> dict:
-    runs = sorted(runs, key=lambda r: r["seed"])
-    gids = list(runs[0]["gates"])
-    out = dict(
-        label=label, params={k: v for k, v in runs[0]["params"].items() if k != "seed"},
-        seeds=[r["seed"] for r in runs],
-        undelivered=round(st.mean(r["undelivered"] for r in runs), 1),
-        end_clock=round(st.mean(r["end_t"] for r in runs) / 3600.0, 2),
-        overall=_gate_block(runs, None),
-        gates={g: _gate_block(runs, g) for g in gids},
-    )
-    per_seed = [summarize(r["rows"], r["trips"])["total_mean"] for r in runs]
-    per_seed = [v for v in per_seed if v is not None]
-    out["overall"]["total_mean_seed_sd"] = round(st.stdev(per_seed), 1) if len(per_seed) > 1 else None
-    if by_building:
-        blds = {}
-        for r in (x for run in runs for x in run["rows"]):
-            blds.setdefault(r["building"], []).append(r)
-        out["buildings"] = {
-            str(b): dict(gate=v[0]["gate"], n=len(v),
-                         total_mean=round(st.mean(x["total"] for x in v), 1),
-                         total_p50=round(pct([x["total"] for x in v], 0.5), 1),
-                         total_p90=round(pct([x["total"] for x in v], 0.9), 1),
-                         drive_mean=round(st.mean(x["drive"] for x in v), 1),
-                         indoor_up_mean=round(st.mean(x["indoor_up"] for x in v), 1))
-            for b, v in sorted(blds.items())}
-    return out
+# 「够用」判据（OK_QUEUE_P90 / OK_QUEUE_END）、单次仿真 run_one 与汇总 aggregate 在 sim/sizing.py，
+# 与页面的车队测算共用同一份定义。
 
 
 def _pool(tasks: list[tuple], workers: int, progress: list[int]) -> dict[str, list[dict]]:
@@ -342,16 +257,10 @@ def main():
             for n in range(1, SWEEP_MAX + 1):
                 agg = aggregate(res[f"sweep_{lv}_{n}"], "", by_building=False)
                 for g in C.SITE_GATES:
-                    b = agg["gates"][g]
-                    sweep[lv][g].append(dict(
-                        operating=n, queue_p90=b["queue_p90"], queue_mean=b["queue_mean"],
-                        total_mean=b["total_mean"], total_p90=b["total_p90"],
-                        queue_at_peak_end=b["queue_at_peak_end"], util=b["util"],
-                        throughput=b["throughput"], adequate=b["adequate"]))
+                    sweep[lv][g].append(sweep_point(agg["gates"][g], n))
             for g in C.SITE_GATES:
-                ok = [x["operating"] for x in sweep[lv][g] if x["adequate"]]
-                fitted_fleet[lv][g] = dict(operating=min(ok) if ok else None,
-                                           with_spare=min(ok) + 1 if ok else None,
+                n_ok = first_adequate(sweep[lv][g])
+                fitted_fleet[lv][g] = dict(operating=n_ok, with_spare=n_ok + 1 if n_ok else None,
                                            teammate=info["fleet"][g])
         out["sweep"] = sweep
         out["fitted_fleet"] = fitted_fleet
@@ -369,11 +278,12 @@ def main():
 
         def need_from(prefix: str) -> dict:
             """各门刚好够用的运营车数（扫描里备用车上线，所以 n = 运营车数）。扫到 SWEEP_MAX 仍不够则为 None。"""
-            aggs = [(n, aggregate(res[f"{prefix}_{n}"], "", by_building=False)["gates"])
-                    for n in range(1, SWEEP_MAX + 1)]
+            aggs = {n: aggregate(res[f"{prefix}_{n}"], "", by_building=False)["gates"]
+                    for n in range(1, SWEEP_MAX + 1)}
             need = {}
             for g in C.SITE_GATES:
-                n, b = next(((n, gs[g]) for n, gs in aggs if gs[g]["adequate"]), (None, None))
+                n = first_adequate(sweep_point(gs[g], k) for k, gs in aggs.items())
+                b = aggs[n][g] if n else None
                 need[g] = dict(fleet=n, total_mean=b and b["total_mean"], total_p90=b and b["total_p90"],
                                queue_p90=b and b["queue_p90"], teammate=C.SITE_LEVELS["mid"]["fleet"][g])
             return need
