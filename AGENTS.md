@@ -80,7 +80,8 @@
 - 真实小区页的底图（CAD 线稿、路面、路名）画在离屏画布上（`staticLayer()`），只在窗口或取景变化时重画；`drawStatic()` 通过全局 `ctx` 画图，调用时 `ctx` 被临时换成离屏 context。取景范围由 `fitView()` 从地图数据（用地边界、门、门站、路名位置）算，不要写死偏移。楼栋、单元门、机器人每帧重画。
 
 ## 工作流
-- 每批改动先验证（`ws_smoke` + 端点检查 + `node --check`），再作为新的本地 commit 提交；无 remote。
+- 每批改动先验证（`ws_smoke` + 端点检查 + `node --check`），再作为新的本地 commit 提交。远程仓库 `origin` 是 GitHub 私有仓库 `ltltalon/shuangqingyuan-robot-community`，**只在用户要求时推送**。
+- 本仓库用 GitHub 账号 `ltltalon`：本机 `.git/config` 里设了提交身份（noreply 邮箱）和取凭据的方式，`git push` / `git pull` 自动用它。本机 `gh` 的默认账号是另一个，在这里跑 `gh`（建 PR、看仓库等）要加前缀 `GH_TOKEN="$(gh auth token -h github.com -u ltltalon)"`；不要用 `gh auth switch` 改默认账号（其他仓库要用）。
 - UI 改动后重启服务并打开实际监听地址给用户看（默认 http://127.0.0.1:8000）。真实小区页面改动后至少用真实浏览器过一遍：自动测算出结果、改条件重算、1440 和 900 宽都没有横向滚动条、控制台没有报错；页面上的台数要和 `sim.sizing` 同条件的输出一致。改了 `web/scene3d.js` 还要切到三维看一遍（headless Chrome 不带 `--disable-gpu`）：默认斜视、俯视、门站近景、半透明，控制台没有错误和警告（three.js 的废弃警告也算）。
 - `docs/GUIDE.md` 是面向用户的中文手册，页面上的「使用手册」（`/guide`）打开的就是它：增删页面参数、指标口径或图表时同步更新它（用户明确要求"小白也能看懂"）。
 - `docs/PLAN.md` 是抽象沙盘的历史设计（旧区域策略、默认规模等），当前行为以代码为准；§8 的真实地图接入点已由 `world.load_site()` 实现，真实订单流仍未接入。
