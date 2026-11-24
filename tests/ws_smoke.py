@@ -156,10 +156,24 @@ with TestClient(app) as client:
     assert "http://" not in r.text and "https://" not in r.text
     models = client.get("/static/models.json")                                  # 三维画面先问哪些模型在，缺文件时不发请求
     assert models.status_code == 200 and models.headers["cache-control"] == "no-cache"
-    assert models.json() == {n: (web / "models" / n).is_file() for n in ("robot.glb", "station.glb")}, models.json()
-    for name in ("robot.glb", "station.glb"):                                    # 可选模型：没有就是 404，页面用内置形状
+    assert models.json() == {n: (web / "models" / n).is_file() for n in ("robot.glb", "station.glb", "gates.json")}, models.json()
+    for name in ("robot.glb", "station.glb", "gates.json"):                      # 可选模型：没有就是 404，页面用内置形状
         r = client.get(f"/static/models/{name}")
         assert r.status_code == (200 if (web / "models" / name).exists() else 404), (name, r.status_code)
+    # 四个门的设计模型：清单里每个门的 GLB 都在、MIME 对（不是 HTML、不是 text/plain），原点和地图的门节点一致
+    n_gate_glb = 0
+    if models.json()["gates.json"]:
+        man = client.get("/static/models/gates.json").json()
+        from sim import world as _world
+        nodes = {g["id"]: g["pos"] for g in _world.load_site().static()["gates"]}
+        for gid, gm in man["gates"].items():
+            r = client.get(f"/static/models/{gm['file']}")
+            assert r.status_code == 200 and r.headers["content-type"] == "model/gltf-binary", (gid, r.status_code, r.headers["content-type"])
+            assert r.content[:4] == b"glTF" and len(r.content) == gm["bytes"] and r.headers["cache-control"] == "no-cache", gid
+            assert max(abs(gm["origin"][k] - nodes[gid][k]) for k in (0, 1)) < 0.05, (gid, gm["origin"], nodes[gid])   # 局部原点 = 门节点
+            assert len(gm["station"]) == 2 and isinstance(gm["solids"], list) and isinstance(gm["equipment"], list), gid
+            n_gate_glb += 1
+        assert client.get("/static/models/gates/XX.glb").status_code == 404
     # 页面：声明了 import map，第四步有「平面 | 三维」切换；three.js 只在切到三维时用 import() 加载，打开页面时不加载
     page = client.get("/").text
     assert '<script type="importmap">' in page and page.index('<script type="importmap">') < page.index("<script>")
@@ -174,6 +188,7 @@ with TestClient(app) as client:
     js3d = client.get("/static/scene3d.js").text
     assert "setHover, follow, dispose" in js3d and "opts.onFollow(" in js3d
     for missing in ("/static/models/no-such-model.glb", "/static/models/%2e%2e/index.html", "/static/index.html",
+                    "/static/models/gates/%2e%2e/%2e%2e/index.html", "/static/models/gates/",
                     "/static/vendor/echarts.min.js", "/static/"):
         assert client.get(missing).status_code == 404, missing
     three = ["three.module.min.js", "three.core.min.js"] + ["addons/" + f for f in (
@@ -187,7 +202,7 @@ with TestClient(app) as client:
     assert 'from"./three.core.min.js"' in client.get("/vendor/three/three.module.min.js").text
     assert 'const t="185"' in client.get("/vendor/three/three.core.min.js").text            # three.js r185（0.185.1）
     assert client.get("/vendor/three/LICENSE").status_code == 200
-    print("三维画面: scene3d.js 导出 createScene3D | models.json + 缺文件 404 | 页面 import map + 平面/三维切换 | three.js r185", len(three), "个文件")
+    print("三维画面: scene3d.js 导出 createScene3D | models.json + 缺文件 404 | 门的模型", n_gate_glb, "个 GLB | 页面 import map + 平面/三维切换 | three.js r185", len(three), "个文件")
 
 # 仿真核心：整晚跑完、订单全部送达、时间分段自洽（不依赖 Web）
 from sim import config as C

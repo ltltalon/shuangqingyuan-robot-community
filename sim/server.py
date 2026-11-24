@@ -48,7 +48,7 @@ GUIDE_FILE = ROOT / "docs" / "GUIDE.md"
 LASTMILE_FILE = ROOT / "机器人设计" / "期中后深化" / "沙盘" / "results.json"
 VENDOR_DIR = WEB_DIR / "vendor"
 WEB_SCENE3D = WEB_DIR / "scene3d.js"                # 三维画面（ES 模块，页面按需加载）
-MODELS_DIR = WEB_DIR / "models"                     # 可选的三维模型（robot.glb、station.glb），没有也能跑
+MODELS_DIR = WEB_DIR / "models"                     # 可选的三维模型（robot.glb、station.glb、gates.json + gates/*.glb），没有也能跑
 DATA_DIR = ROOT / "data"
 
 # 浏览器只肯执行 MIME 类型是 JavaScript 的 ES 模块；Windows 上 mimetypes 会读注册表，.js 可能被认成 text/plain
@@ -193,7 +193,7 @@ async def scene3d_js():
     return FileResponse(WEB_SCENE3D, media_type="text/javascript", headers=NO_CACHE)
 
 
-MODEL_FILES = ("robot.glb", "station.glb")        # 三维画面认的可选模型（见 web/models/README.md）
+MODEL_FILES = ("robot.glb", "station.glb", "gates.json")   # 三维画面认的可选模型（见 web/models/README.md）；gates.json 列出 gates/ 下四个门的 GLB
 
 
 @app.get("/static/models.json")

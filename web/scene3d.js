@@ -507,6 +507,7 @@ export function createScene3D(container, world, opts = {}) {
   /* ---------- 建筑数据 ---------- */
   const bldInfo = new Map();                                 // building id → 三维里用的数据
   const proxies = [];                                        // 拾取用的简化体块（不放进场景）
+  let rayTargets = null;                                     // 跟车时查「楼挡住镜头」用的东西：楼的简化体块 + 配套建筑 + 门的实体（变了就置空，用时再拼）
   const doors = new Map();                                   // 单元门（快照坐标）→ 位置、外法线、切线
   const doorKey = (x, z) => Math.round(x * 10) + "," + Math.round(z * 10);
   function nearestEdge(ring, p) {
@@ -533,7 +534,7 @@ export function createScene3D(container, world, opts = {}) {
   /* ---------- 住宅楼：红砖、每层一排窗、首层石材、女儿墙 + 门色压顶、屋面 ---------- */
   const winMats = [], doorMats = [], canopyList = [];
   const resi = { brick: new Geo(true), parapet: new Geo(true), plinth: new Geo(true, true), roof: new Geo(), cap: new Geo(false, true) };
-  const nonres = { wall: new Geo(), roof: new Geo(), cap: new Geo() };
+  const nonres = { wall: new Geo(), roof: new Geo() };
   const PARA = 0.62, CAPH = 0.36, CAPW = 0.32;
   for (const b of world.buildings) {
     const segs = b.segments.map(s => ({ ring: outwardRing(s.poly), h: s.floors * FLOOR_H, floors: s.floors }));
@@ -630,10 +631,12 @@ export function createScene3D(container, world, opts = {}) {
   const winList = winMats.filter(w => w.f > 0 || !doorsArr.some(d => Math.hypot(d.pos[0] - w.x, d.pos[1] - w.z) < 2.3));
 
   /* ---------- 配套建筑（商业楼、配电房等）：浅色体块，高度是示意 ---------- */
+  // 单独成一组网格：门的模型载入后要重建（东北门的三拱门廊替掉商业楼正对门的那一段，见 cutBands）
   const decorBlocks = world.decor.filter(d => d.kind === "block");
-  for (const d of decorBlocks) {
-    const ring = outwardRing(openRing(d.poly));
-    const H = /商业/.test(d.name) ? 12.6 : 7.2, h0 = 4.6;
+  for (const d of decorBlocks) d._h = /商业/.test(d.name) ? 12.6 : 7.2;
+  let decorMeshes = [];
+  function decorBlock(ring, H, geo) {
+    const h0 = 4.6;
     // 有路从体块下面穿过（门洞）：首层沿路让出一条通道，上面照常
     const cuts = edgeList.filter(e => {
       for (let i = 0; i < ring.length; i++) {
@@ -651,18 +654,45 @@ export function createScene3D(container, world, opts = {}) {
     }
     const parts = cuts.length ? [...ground.map(r => [r, 0, h0]), [ring, h0, H]] : [[ring, 0, H]];
     for (const [r, y0, y1] of parts) {
-      for (let i = 0; i < r.length; i++) wallQuad(nonres.wall, r[i], r[(i + 1) % r.length], y0, y1);
+      for (let i = 0; i < r.length; i++) wallQuad(geo.wall, r[i], r[(i + 1) % r.length], y0, y1);
       if (y0 > 0) {                                                    // 门洞顶面（朝下）
         const tmp = new Geo(); flatPoly(tmp, r, y0);
         for (let i = 0; i < tmp.p.length; i += 9) {
-          nonres.wall.v(tmp.p[i], y0, tmp.p[i + 2], 0, -1, 0); nonres.wall.v(tmp.p[i + 6], y0, tmp.p[i + 8], 0, -1, 0); nonres.wall.v(tmp.p[i + 3], y0, tmp.p[i + 5], 0, -1, 0);
+          geo.wall.v(tmp.p[i], y0, tmp.p[i + 2], 0, -1, 0); geo.wall.v(tmp.p[i + 6], y0, tmp.p[i + 8], 0, -1, 0); geo.wall.v(tmp.p[i + 3], y0, tmp.p[i + 5], 0, -1, 0);
         }
       }
     }
-    flatPoly(nonres.roof, ring, H);
-    for (let i = 0; i < ring.length; i++) wallQuad(nonres.cap, ring[i], ring[(i + 1) % ring.length], H, H + 0.45);
-    d._h = H;
+    flatPoly(geo.roof, ring, H);
+    for (let i = 0; i < ring.length; i++) wallQuad(geo.cap, ring[i], ring[(i + 1) % ring.length], H, H + 0.45);
   }
+  // cuts：门的模型里又高又大的实体 { c, size: [长, 宽], yaw }。体块上沿它的长边方向、落在它长度范围里的那一条让出来
+  // （两边各留一块，切口处补墙）。只有那一条整个都在实体的宽度以内时才切，免得顺带切掉一大片别的楼。
+  const decorCutLog = [];
+  function buildDecor(cuts = []) {
+    for (const m of decorMeshes) { root.remove(m); m.geometry.dispose(); }
+    decorCutLog.length = 0;
+    const geo = { wall: new Geo(), roof: new Geo(), cap: new Geo() };
+    for (const d of decorBlocks) {
+      let rings = [outwardRing(openRing(d.poly))];
+      for (const so of cuts) {
+        const u = [Math.cos(so.yaw), Math.sin(so.yaw)], n = [-u[1], u[0]], mu = [-u[0], -u[1]];
+        const cu = u[0] * so.c[0] + u[1] * so.c[1], cn = n[0] * so.c[0] + n[1] * so.c[1];
+        const c0 = cu - so.size[0] / 2, c1 = cu + so.size[0] / 2;
+        rings = rings.flatMap(r => {
+          const half = clipHalf(r, u, c0 + 0.5), mid = half && clipHalf(half, mu, -(c1 - 0.5));   // 量的时候两头各缩 0.5 米，不让切口处几厘米的错位算进来
+          if (!mid) return [r];
+          const ns = mid.map(p => n[0] * p[0] + n[1] * p[1]);
+          if (Math.min(...ns) < cn - so.size[1] / 2 - 1.5 || Math.max(...ns) > cn + so.size[1] / 2 + 1.5) return [r];
+          decorCutLog.push({ block: d.name, area: +Math.abs(signedArea(mid)).toFixed(1), across: [+Math.min(...ns).toFixed(2), +Math.max(...ns).toFixed(2)] });
+          return [clipHalf(r, u, c1), clipHalf(r, mu, -c0)].filter(Boolean).map(outwardRing);
+        });
+      }
+      for (const r of rings) decorBlock(r, d._h, geo);
+    }
+    decorMeshes = [add(geo.wall.build(), M.massing), add(geo.roof.build(), M.massingRoof), add(geo.cap.build(), M.massingCap)];
+    rayTargets = null;
+  }
+  buildDecor();
 
   const meshes = {
     brick: add(resi.brick.build(), M.brick, { name: "resi" }),
@@ -674,7 +704,6 @@ export function createScene3D(container, world, opts = {}) {
   };
   add(nonres.wall.build(), M.massing);
   add(nonres.roof.build(), M.massingRoof);
-  add(nonres.cap.build(), M.massingCap);
   // 窗、门：实例化的贴图面片
   const instQuads = (list, w, h, mat, yOf) => {
     const g = new THREE.PlaneGeometry(w, h);
@@ -747,28 +776,79 @@ export function createScene3D(container, world, opts = {}) {
       }
     }
   }
-  {
+  // 每种树一对实例网格（树冠、树干）；门的模型载入后，落在门卫房、门站设备、车位里的树藏起来（缩成 0），门的设计里的树另种一组。
+  // 跟车时挡在镜头和车之间、或者离镜头不到 10 米的树也暂时藏起来（cutFollowTrees），镜头移开、不跟了就放回来
+  const treeSets = [], allTreeSets = [];                       // 程序撒的树；所有树（再加上门的设计里的树）
+  const CROWN = { round: [4.9, 2.6], cone: [4.6, 3.2], small: [2.7, 1.7] };   // 树冠中心高度、半径（s = 1 时，米）
+  const TREE_H = 7.3;                                          // 圆冠树 s = 1 时大约多高（米）
+  const treeGeo = (() => {
     const crownR = new THREE.IcosahedronGeometry(2.6, 1); crownR.scale(1, 0.92, 1); crownR.translate(0, 4.9, 0);
     const trunkR = new THREE.CylinderGeometry(0.2, 0.28, 2.8, 6); trunkR.translate(0, 1.4, 0);
     const crownC = new THREE.ConeGeometry(2.1, 6.2, 7); crownC.translate(0, 4.6, 0);
     const trunkC = new THREE.CylinderGeometry(0.18, 0.24, 1.8, 6); trunkC.translate(0, 0.9, 0);
     const crownS = new THREE.IcosahedronGeometry(1.7, 1); crownS.translate(0, 2.7, 0);
     const trunkS = new THREE.CylinderGeometry(0.14, 0.2, 1.4, 6); trunkS.translate(0, 0.7, 0);
-    const col = new THREE.Color(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sv = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-    const plant = (list, crown, trunk, palette) => {
-      if (!list.length) return;
-      const ic = new THREE.InstancedMesh(crown, M.crown, list.length), it = new THREE.InstancedMesh(trunk, M.trunk, list.length);
-      list.forEach((t, i) => {
-        const y = groundAt(t.x, t.z);
-        q.setFromAxisAngle(up, t.r); m4.compose(v.set(t.x, y, t.z), q, sv.set(t.s, t.s * (0.92 + (t.c % 3) * 0.06), t.s));
-        ic.setMatrixAt(i, m4); it.setMatrixAt(i, m4);
-        ic.setColorAt(i, col.set(palette[t.c % palette.length]));
-      });
-      for (const im of [ic, it]) { im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); root.add(im); }
-    };
-    plant(trees.round, crownR, trunkR, PAL.crowns);
-    plant(trees.cone, crownC, trunkC, PAL.conifer);
-    plant(trees.small, crownS, trunkS, PAL.crowns);
+    return { round: [crownR, trunkR, PAL.crowns], cone: [crownC, trunkC, PAL.conifer], small: [crownS, trunkS, PAL.crowns] };
+  })();
+  Object.values(treeGeo).forEach(([a, b]) => { track(a); track(b); });
+  const treeTmp = { col: new THREE.Color(), m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), sv: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0) };
+  function setTree(ts, i) {                                    // 藏不藏 = 门的模型要藏 || 跟车要藏
+    const t = ts.list[i], T = treeTmp;
+    if (ts.base[i] || ts.cut[i]) T.m4.makeScale(0, 0, 0);
+    else { T.q.setFromAxisAngle(T.up, t.r); T.m4.compose(T.v.set(t.x, t.y ?? groundAt(t.x, t.z), t.z), T.q, T.sv.set(t.s, t.s * (0.92 + (t.c % 3) * 0.06), t.s)); }
+    ts.ic.setMatrixAt(i, T.m4); ts.it.setMatrixAt(i, T.m4);
+  }
+  function plant(list, kind) {
+    if (!list.length) return null;
+    const [crown, trunk, palette] = treeGeo[kind], n = list.length, [ch, cr] = CROWN[kind];
+    const ts = { list, ic: new THREE.InstancedMesh(crown, M.crown, n), it: new THREE.InstancedMesh(trunk, M.trunk, n),
+                 base: new Uint8Array(n), cut: new Uint8Array(n), crown: new Float32Array(n * 4) };
+    ts.ic.name = "tree-crown"; ts.it.name = "tree-trunk";
+    list.forEach((t, i) => {
+      setTree(ts, i); ts.ic.setColorAt(i, treeTmp.col.set(palette[t.c % palette.length]));
+      const sy = t.s * (0.92 + (t.c % 3) * 0.06);
+      ts.crown.set([t.x, (t.y ?? groundAt(t.x, t.z)) + ch * sy, t.z, cr * t.s], i * 4);
+    });
+    for (const im of [ts.ic, ts.it]) { im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); root.add(im); }
+    allTreeSets.push(ts);
+    return ts;
+  }
+  for (const kind of ["round", "cone", "small"]) { const ts = plant(trees[kind], kind); if (ts) treeSets.push(ts); }
+  // hidden(x, z) 为真的树藏起来；改完要重算阴影
+  function hideTrees(hidden) {
+    for (const ts of treeSets) {
+      ts.list.forEach((t, i) => { ts.base[i] = hidden(t.x, t.z) ? 1 : 0; setTree(ts, i); });
+      ts.ic.instanceMatrix.needsUpdate = ts.it.instanceMatrix.needsUpdate = true;
+    }
+  }
+  // 跟车：树冠（当成球）离「镜头 → 车」这条线不到半径 + 0.6 米、或者离镜头不到 10 米 + 半径，就先藏起来；
+  // 离开到半径 + 1.5 米、10.5 米以外才放回来，免得在边上一闪一闪。只改实例矩阵，阴影图不重画（树影留着）。
+  // cam、tgt 是 Vector3；cam 为 null 表示全部放回来。返回有没有树变了
+  let cutTreesOn = true;
+  function cutFollowTrees(cam, tgt) {
+    let any = false;
+    const on = !!cam && cutTreesOn;
+    const x0 = on ? Math.min(cam.x, tgt.x) - 16 : 0, x1 = on ? Math.max(cam.x, tgt.x) + 16 : 0;
+    const z0 = on ? Math.min(cam.z, tgt.z) - 16 : 0, z1 = on ? Math.max(cam.z, tgt.z) + 16 : 0;
+    const dx = on ? tgt.x - cam.x : 0, dy = on ? tgt.y - cam.y : 0, dz = on ? tgt.z - cam.z : 0, L2 = dx * dx + dy * dy + dz * dz || 1;
+    for (const ts of allTreeSets) {
+      let changed = false;
+      const C = ts.crown;
+      for (let i = 0; i < ts.list.length; i++) {
+        const k = i * 4, cx = C[k], cz = C[k + 2];
+        let want = 0;
+        if (on && cx > x0 && cx < x1 && cz > z0 && cz < z1) {
+          const cy = C[k + 1], r = C[k + 3], was = ts.cut[i];
+          const t = clamp(((cx - cam.x) * dx + (cy - cam.y) * dy + (cz - cam.z) * dz) / L2, 0, 1);
+          const dSeg = Math.hypot(cam.x + dx * t - cx, cam.y + dy * t - cy, cam.z + dz * t - cz);
+          const dCam = Math.hypot(cam.x - cx, cam.y - cy, cam.z - cz);
+          want = dSeg < r + (was ? 1.5 : 0.6) || dCam < r + (was ? 10.5 : 10) ? 1 : 0;
+        }
+        if (want !== ts.cut[i]) { ts.cut[i] = want; setTree(ts, i); changed = true; }
+      }
+      if (changed) { ts.ic.instanceMatrix.needsUpdate = ts.it.instanceMatrix.needsUpdate = true; any = true; }
+    }
+    return any;
   }
 
   /* ---------- 文字：路名写在路面上，楼号写在屋顶上 ---------- */
@@ -831,15 +911,12 @@ export function createScene3D(container, world, opts = {}) {
     const d = [(other[0] - g.pos[0]) / L, (other[1] - g.pos[1]) / L], n = [-d[1], d[0]];
     return { g, d, n, hw: ROAD_W[e.c] / 2 };
   });
-  {
-    const posts = [], beams = [];
-    for (const gi of gateInfo) {
-      const { g, n, hw } = gi, ang = -Math.atan2(n[1], n[0]);
-      for (const s of [-1, 1]) boxAt(posts, g.pos[0] + n[0] * s * (hw + 0.9), g.pos[1] + n[1] * s * (hw + 0.9), 0.9, 0.9, 0, 5.2, ang);
-      boxAt(beams, g.pos[0], g.pos[1], 2 * hw + 2.8, 0.7, 5.2, 5.75, ang);
-    }
-    add(merged(posts), M.post);
-    add(merged(beams), M.dark);
+  // 每个门单独一组网格：这个门有设计模型（web/models/gates/）时整组藏起来
+  for (const gi of gateInfo) {
+    const posts = [], beams = [], { g, n, hw } = gi, ang = -Math.atan2(n[1], n[0]);
+    for (const s of [-1, 1]) boxAt(posts, g.pos[0] + n[0] * s * (hw + 0.9), g.pos[1] + n[1] * s * (hw + 0.9), 0.9, 0.9, 0, 5.2, ang);
+    boxAt(beams, g.pos[0], g.pos[1], 2 * hw + 2.8, 0.7, 5.2, 5.75, ang);
+    gi.meshes = [add(merged(posts), M.post), add(merged(beams), M.dark)];
   }
 
   /* ---------- 门站：小亭子 + 车位 ---------- */
@@ -848,7 +925,14 @@ export function createScene3D(container, world, opts = {}) {
     const xs = p.map(q => q[0]), zs = p.map(q => q[1]);
     return { p, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
   });
+  // 门的设计模型载入后，门卫房、门廊这些实体（solids）和门站设备（equipment）也算障碍：{ c, u: 长边方向, hl, hw, w: 分数 }
+  const gateObs = [];
+  const inRect = (o, x, z, pad = 0) => {
+    const dx = x - o.c[0], dz = z - o.c[1];
+    return Math.abs(dx * o.u[0] + dz * o.u[1]) <= o.hl + pad && Math.abs(-dx * o.u[1] + dz * o.u[0]) <= o.hw + pad;
+  };
   function obstacleScore(x, z) {
+    for (const o of gateObs) if (inRect(o, x, z)) return o.w;
     for (const o of blockPolys) if (x >= o.x0 && x <= o.x1 && z >= o.z0 && z <= o.z1 && inPoly(x, z, o.p)) return 1;
     for (const pl of world.backdrop.walls) for (let i = 0; i + 1 < pl.length; i++) if (distSeg(x, z, pl[i], pl[i + 1]) < 0.9) return 1;
     for (const r of roadSegs) if (distSeg(x, z, r.a, r.b) < r.hw + 0.6) return 0.9;
@@ -862,11 +946,12 @@ export function createScene3D(container, world, opts = {}) {
     let u = [w[0] - d[0] * along, w[1] - d[1] * along]; const ul = Math.hypot(u[0], u[1]);
     u = ul > 0.5 ? [u[0] / ul, u[1] / ul] : [-d[1], d[0]];
     const pu = Math.max(w[0] * u[0] + w[1] * u[1], hw + 1.2 + STATION.kioskU / 2);
-    return { idx, gi, u, v: d, pu, pv: along, cols: 0, rows: 0, shift: null, kiosk: null, pad: null };
+    return { idx, gi, u, v: d, pu, pv: along, cols: 0, rows: 0, shift: null, kiosk: null, pad: null, model: null };
   });
   const toWorld = (st, a, b) => [st.gi.g.pos[0] + st.u[0] * a + st.v[0] * b, st.gi.g.pos[1] + st.u[1] * a + st.v[1] * b];
   function layoutStation(st, fleet) {
     const cols = Math.max(3, Math.ceil(Math.sqrt(Math.max(1, fleet)))), rows = Math.max(1, Math.ceil(fleet / cols));
+    if (st.model) { layoutModelled(st, fleet, cols); return; }
     const ku0 = st.pu - STATION.kioskU / 2, pu0 = ku0 + STATION.kioskU + STATION.gap;
     const depth = Math.max(rows * STATION.cellV, STATION.kioskV), span = pu0 + cols * STATION.cellU - ku0;
     let best = null;
@@ -880,12 +965,57 @@ export function createScene3D(container, world, opts = {}) {
     }
     Object.assign(st, { cols, rows, ku0, pu0, shift: best.sh, vc: st.pv + best.sh });
   }
+  // 有设计模型的门：没有小亭子；车位在设计的门站设备旁边找一块空地（不压设备、门卫房、楼、路，不出小区，
+  // 和门站之间不隔着围墙），在门站周围 ±26 米里逐米试，分数 = 车位上障碍的平均分 + 离门站每米 0.01；
+  // 车位也不放到门站朝街的那一侧（沿进门的路往外超过 6 米），那是骑手交外卖的地方
+  const crosses = (p, q, a, b) => {
+    const cr = (o, u, v) => (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0]);
+    return cr(p, q, a) * cr(p, q, b) < 0 && cr(a, b, p) * cr(a, b, q) < 0;
+  };
+  function obstacleGrid(st) {
+    const R = 46, res = 0.75, n = Math.ceil(2 * R / res), c = st.model.station, data = new Float32Array(n * n);
+    const walls = [];
+    for (const pl of world.backdrop.walls) for (let i = 0; i + 1 < pl.length; i++) walls.push([pl[i], pl[i + 1]]);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = c[0] - R + (i + 0.5) * res, z = c[1] - R + (j + 0.5) * res;
+      let v = Math.max(obstacleScore(x, z), inPoly(x, z, world.boundary) ? 0 : 0.5);
+      if (walls.some(([a, b]) => crosses(c, [x, z], a, b))) v = Math.max(v, 0.6);
+      data[j * n + i] = v;
+    }
+    return { x0: c[0] - R, z0: c[1] - R, res, n, data };
+  }
+  // 门站附近地方紧（东南门夹在门区和幼儿园围墙之间）：列数在 2–5 之间也试一试，平常的列数稍微优先
+  function layoutModelled(st, fleet, cols0) {
+    const g = st.gi.g, P = st.model.station;
+    if (!st.grid) st.grid = obstacleGrid(st);
+    const G = st.grid, at = (x, z) => {
+      const i = Math.floor((x - G.x0) / G.res), j = Math.floor((z - G.z0) / G.res);
+      return i < 0 || j < 0 || i >= G.n || j >= G.n ? 1 : G.data[j * G.n + i];
+    };
+    const w = [P[0] - g.pos[0], P[1] - g.pos[1]], a0 = w[0] * st.u[0] + w[1] * st.u[1], b0 = w[0] * st.v[0] + w[1] * st.v[1];
+    let best = null;
+    for (const cols of new Set([cols0, 2, 3, 4, 5])) {
+      if (cols > Math.max(2, fleet)) continue;
+      const rows = Math.max(1, Math.ceil(fleet / cols)), W = cols * STATION.cellU, D = rows * STATION.cellV;
+      for (let da = -26; da <= 26; da += 1) for (let db = -26; db <= 26; db += 1) {
+        const ac = a0 + da, bc = b0 + db;
+        let sum = 0, n = 0;
+        for (let i = 0.2; i < W + 0.6; i += 1.1) for (let j = 0.2; j < D + 0.6; j += 1.1) {
+          const p = toWorld(st, ac - W / 2 - 0.3 + i, bc - D / 2 - 0.3 + j); sum += at(p[0], p[1]); n++;
+        }
+        const score = sum / n + 0.01 * Math.hypot(da, db) + (db < -3 ? 0.35 : 0) + (cols === cols0 ? 0 : 0.03);
+        if (!best || score < best.score - 1e-9) best = { score, ac, bc, cols, rows, W };
+      }
+    }
+    Object.assign(st, { cols: best.cols, rows: best.rows, pu0: best.ac - best.W / 2, vc: best.bc, shift: 0, padScore: +best.score.toFixed(3) });
+  }
   const kioskGroup = new THREE.Group(); root.add(kioskGroup);
   const padGroup = new THREE.Group(); root.add(padGroup);
   let stationModel = null;                                         // 可选的 station.glb
   const bandMats = {};
   function buildKiosk(st) {
-    if (st.kiosk) { kioskGroup.remove(st.kiosk); st.kiosk.traverse(o => { if (o.geometry && !stationModel) o.geometry.dispose(); }); }
+    if (st.kiosk) { kioskGroup.remove(st.kiosk); st.kiosk.traverse(o => { if (o.geometry && !stationModel) o.geometry.dispose(); }); st.kiosk = null; }
+    if (st.model) return;                                          // 设计模型里有门站设备，不要小亭子
     const grp = new THREE.Group();
     const c = toWorld(st, st.ku0 + STATION.kioskU / 2, st.vc), ang = -Math.atan2(st.v[1], st.v[0]);
     const gid = st.gi.g.id;
@@ -1262,31 +1392,76 @@ export function createScene3D(container, world, opts = {}) {
     kick();
   }
   function updatePads(s) {
-    let moved = false;
+    let moved = false, modelled = false;
     stations.forEach((st, gi) => {
       const fleet = s.gates[gi] ? s.gates[gi].fleet : 1;
       if (st.fleet === fleet) return;
       const old = st.kiosk ? st.vc : null;
       st.fleet = fleet; layoutStation(st, fleet); buildPad(st);
-      if (old === null || Math.abs(old - st.vc) > 0.01) { buildKiosk(st); moved = true; }
+      if (st.model) { modelled = true; if (st.kiosk) { buildKiosk(st); moved = true; } }
+      else if (old === null || Math.abs(old - st.vc) > 0.01) { buildKiosk(st); moved = true; }
     });
+    if (modelled) { hideTrees(treeBlocked); moved = true; }                  // 车位挪了：车位上的树藏起来
     if (moved) renderer.shadowMap.needsUpdate = true;
+  }
+  // 有设计模型的门：模拟里车在门节点（街边那条线）装外卖、出发和回来，车位却在门里的空地上。
+  // 刚出发的车先在车位上等着，模拟里的车离「路上离车位最近的那一点」还剩多远，画面上的车就离那一点多远时才从车位开过去，
+  // 两边同时到；回来的车开过那一点就直接停进车位。这样不会从车位一下子穿过门廊、门卫房滑到街边再折回来。
+  // 车位离它要走的路超过 25 米的不这样处理。返回 { kind: "depart" | "arrive", j: 路上那一点, remain: 模拟里还要走多远 }
+  function padHold(r) {
+    const st = stations[r[4]];
+    if (!st || !st.model || !st.pad) return null;
+    const rec = R.get(r[0]), wasHome = rec && (rec.held || rec.state === "LOADING" || rec.state === "IDLE"), g = st.gi.g;
+    // 刚变成「出发」的那一帧模拟还没给路线，车还在门节点上
+    if (!r[6].length) return r[3] === "OUT" && wasHome && Math.hypot(r[1] - g.pos[0], r[2] - g.pos[1]) < 2 ? { kind: "depart", j: null, remain: Infinity } : null;
+    const W = st.cols * STATION.cellU, c = toWorld(st, st.pu0 + W / 2, st.vc);
+    const pts = [[r[1], r[2]], ...r[6].map(nodeXY)];
+    let best = { d: Infinity, s: 0, j: null }, acc = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+      const t = L > 1e-6 ? clamp(((c[0] - a[0]) * dx + (c[1] - a[1]) * dz) / (L * L), 0, 1) : 0;
+      const j = [a[0] + dx * t, a[1] + dz * t], d = Math.hypot(j[0] - c[0], j[1] - c[1]);
+      if (d < best.d - 1e-6) best = { d, s: acc + t * L, j };
+      acc += L;
+    }
+    const homeward = r[3] === "BACK" && nodeIds[r[6][r[6].length - 1]] === g.node;
+    if (homeward && rec && rec.held && rec.state === "BACK") return { kind: "arrive", j: null, remain: 0 };   // 已经停进车位了，等模拟里开到门口
+    if (best.d > 25) return null;
+    if (r[3] === "OUT" && wasHome && best.s > 1.5 && best.s < acc - 1) return { kind: "depart", j: best.j, remain: best.s };
+    if (homeward && best.s <= 1.5 && acc <= 45) return { kind: "arrive", j: null, remain: 0 };
+    return null;
   }
   function layoutTargets(s, now) {
     const seen = new Set();
-    const atGate = stations.map(() => ({ LOADING: [], IDLE: [], SPARE: [] })), indoor = new Map();
-    const target = new Map();
+    const atGate = stations.map(() => ({ LOADING: [], IDLE: [], SPARE: [], depart: [], arrive: [] })), indoor = new Map();
+    const target = new Map(), hold = new Map();
     for (const r of s.robots) {
       const st = r[3];
       if (st === "LOADING" || st === "IDLE" || st === "SPARE") (atGate[r[4]] || atGate[0])[st].push(r);
       else if (st === "INDOOR") { const k = doorKey(r[1], r[2]); if (!indoor.has(k)) indoor.set(k, []); indoor.get(k).push(r); }
-      else target.set(r[0], { x: r[1], z: r[2], rest: null, lane: true });
+      else {
+        const h = padHold(r);
+        if (h) { atGate[r[4]][h.kind].push(r); hold.set(r[0], h); }
+        else target.set(r[0], { x: r[1], z: r[2], rest: null, lane: true });
+      }
     }
-    // 门站：装外卖的、等着的、备用的依次排进车位，车头朝门前路（和平面图的 layoutRobots 同一顺序）
+    // 门站：装外卖的、等着的、备用的依次排进车位，车头朝门前路（和平面图的 layoutRobots 同一顺序）；
+    // 刚出发还在车位上等的排最前，开回来直接停进车位的排最后
     stations.forEach((st, gi) => {
-      const list = [...atGate[gi].LOADING, ...atGate[gi].IDLE, ...atGate[gi].SPARE];
+      const A = atGate[gi], list = [...A.depart, ...A.LOADING, ...A.IDLE, ...A.SPARE, ...A.arrive], held = new Set([...A.depart, ...A.arrive]);
       const head = Math.atan2(-st.u[0], -st.u[1]);
-      list.forEach((r, i) => { const p = slotPos(st, i); target.set(r[0], { x: p[0], z: p[1], rest: head, y: LV.pad, lane: false }); });
+      list.forEach((r, i) => {
+        const p = slotPos(st, i), h = hold.get(r[0]);
+        if (h && h.j) {                                      // 正在从车位开到路上：离路上那一点还剩的路程和模拟里一样
+          const L0 = Math.hypot(h.j[0] - p[0], h.j[1] - p[1]);
+          if (h.remain < L0) {
+            const f = h.remain / Math.max(L0, 1e-6);
+            target.set(r[0], { x: h.j[0] + (p[0] - h.j[0]) * f, z: h.j[1] + (p[1] - h.j[1]) * f, rest: null, lane: false, held: true });
+            return;
+          }
+        }
+        target.set(r[0], { x: p[0], z: p[1], rest: head, y: LV.pad, lane: false, held: held.has(r) });
+      });
     });
     // 楼里：停在单元门外，同一个门的几台沿墙排开，面朝门
     for (const [k, list] of indoor) {
@@ -1312,14 +1487,14 @@ export function createScene3D(container, world, opts = {}) {
       // 起点 = 现在画面上的位置；中间经过上一帧路线里已经走过的节点
       const cur = currentPos(rec, now);
       const way = [];
-      if (rec.path && rec.path.length && (r[3] === "OUT" || r[3] === "BACK" || rec.state === "OUT" || rec.state === "BACK")) {
+      if (!rec.held && !tg.held && rec.path && rec.path.length && (r[3] === "OUT" || r[3] === "BACK" || rec.state === "OUT" || rec.state === "BACK")) {
         const prev = rec.path, nxt = r[6], k = prev.length - nxt.length;
         if (k > 0 && nxt.every((v, i) => prev[k + i] === v)) for (let i = 0; i < k; i++) way.push(nodeXY(prev[i]));
       }
       const pts = [[cur.x, cur.z], ...way, [tg.x, tg.z]], cum = [0];
       for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-      Object.assign(rec, { poly: pts, cum, y0: cur.y, y1: ty, t0: now, dur: snapGap * 1.08, rest: tg.rest, pathHead, lane: tg.lane,
-                           state: r[3], gate: r[4], cargo: r[5], path: r[6], r });
+      Object.assign(rec, { poly: pts, cum, y0: cur.y, y1: ty, t0: now, dur: snapGap * 1.08, rest: tg.rest, pathHead: tg.held ? null : pathHead, lane: tg.lane,
+                           state: r[3], gate: r[4], cargo: r[5], path: r[6], r, held: !!tg.held });
     }
     for (const id of [...R.keys()]) if (!seen.has(id)) R.delete(id);
   }
@@ -1457,7 +1632,7 @@ export function createScene3D(container, world, opts = {}) {
     }
     if (best) return { r: best.r };
     for (let i = 0; i < gateLabels.length; i++) {
-      const gl = gateLabels[i], g = gl.gi.g, p = project(g.pos[0], 6.2, g.pos[1]); if (!p) continue;
+      const gl = gateLabels[i], g = gl.gi.g, at = gl.at || g.pos, p = project(at[0], gl.h ?? 6.2, at[1]); if (!p) continue;
       const hpx = gl.s.userData.px, wpx = hpx * gl.s.userData.aspect, cx = gl.s.center.x;
       const inLabel = mx >= p[0] - wpx * cx && mx <= p[0] + wpx * (1 - cx) && my <= p[1] && my >= p[1] - hpx;
       const q = project(g.pos[0], 2.5, g.pos[1]);
@@ -1503,6 +1678,7 @@ export function createScene3D(container, world, opts = {}) {
     meshes.win.visible = meshes.door.visible = !ghost;
     if (meshes.canopy) meshes.canopy.visible = !ghost;
     for (const k of ["brick", "parapet", "plinth", "roof", "cap"]) if (meshes[k]) meshes[k].castShadow = !ghost;
+    for (const gm of gateModels) applyGateGhost(gm);
     renderer.shadowMap.needsUpdate = true;
     dirty = true; kick();
   }
@@ -1624,6 +1800,7 @@ export function createScene3D(container, world, opts = {}) {
     if (!F) return;
     const info = followInfo(reason, tEnd);
     F = null; followTag.visible = false;
+    cutFollowTrees(null);                                             // 跟车时藏起来的树放回来
     controls.enableZoom = true;
     if (reason === "hidden") { userMoved = false; goView("oblique", true); controls.minDistance = DIST_MIN; }
     else if (reason !== "drag" && reason !== "view") { userMoved = false; goView("oblique"); }   // 飞回斜视全景
@@ -1642,7 +1819,8 @@ export function createScene3D(container, world, opts = {}) {
     // 按镜头现在所在的方向查（镜头转向比车慢，车拐过楼角时挡住它的是现在这个方向上的楼）
     fDir.setFromSphericalCoords(1, F.cphi, F.ctheta);
     fRay.set(fT, fDir); fRay.far = F.dist;
-    const hit = fRay.intersectObjects(proxies, false)[0];
+    if (!rayTargets) rayTargets = [...proxies, ...decorMeshes.filter(m => m && m.material === M.massing), ...gateProxies];
+    const hit = fRay.intersectObjects(rayTargets, false)[0];
     const dW = hit ? Math.max(8, hit.distance - 1.5) : F.dist;
     const kT = 1 - Math.exp(-dt * 5), kR = 1 - Math.exp(-dt * (dW < F.cr ? 6 : 2.5)), kP = 1 - Math.exp(-dt * 3), kH = 1 - Math.exp(-dt * 1.8);
     const dth = angleTo(F.ctheta, thetaW);
@@ -1652,6 +1830,7 @@ export function createScene3D(container, world, opts = {}) {
     F.cphi += (phiW - F.cphi) * kP;
     F.ctheta += dth * kH;
     applyCam(F.ct, fSph.set(F.cr, F.cphi, F.ctheta));
+    if (cutFollowTrees(camera.position, fT)) dirty = true;           // 挡住车、贴着镜头的树先藏起来
     return busy;
   }
   // 不跟车以后把最近距离恢复成平时的 60 米：飞回全景的动画走完再恢复；人拖着走的时候慢慢往外推，不跳
@@ -1664,11 +1843,145 @@ export function createScene3D(container, world, opts = {}) {
     return true;
   }
 
+  /* ---------- 四个门的设计模型（web/models/gates/*.glb + gates.json，tools/gate_models.py 从门站设计 3dm 生成） ---------- */
+  // 地面：模型的铺装顶面在 0.034 m，整个模型抬高 GATE_LIFT 后在 0.064 m，比小区铺地（0）高 6 cm，远看也不闪，
+  // 和草地（0.22）、路缘（0.30）、路面（0.38）、门区（0.46）也都错开 5 cm 以上（逐个三角形核对过）。
+  // 小区的路、门区、草地从模型底下穿过的地方，模型的铺装被盖住，路照样连着；门卫房、门廊柱的墙脚埋进路面几十厘米，看不出来。
+  const GATE_LIFT = 0.03;
+  const gateModels = [];                     // { gid, st, box: [x0, z0, x1, z1], keepOut, top, mats, labelH, ... }
+  const gateProxies = [];                    // 跟车时「楼挡住镜头」也算上落地的门卫房、门廊柱（简化成方盒）
+  const proxyMat = track(new THREE.MeshBasicMaterial());
+  const EQ_MAT = {                           // 门站设备的方盒：金属架、柜体、浅色顶棚（再加一圈门的颜色）
+    metal: std("#4f5459", { roughness: 0.5, metalness: 0.3, polygonOffset: true, polygonOffsetUnits: -1 }),   // 底座和铺装同高，往前挪一点免得闪
+    shell: std("#ebe8e1", { roughness: 0.6 }), light: std("#f7f5f0", { roughness: 0.7 }),
+  };
+  const rectOf = (c, size, yaw) => ({ c, u: [Math.cos(yaw), Math.sin(yaw)], hl: size[0] / 2, hw: size[1] / 2 });
+  // 树要不要藏：落在门的实体、设备上（外扩 1–1.5 米），或者落在这个门的车位上
+  function treeBlocked(x, z) {
+    for (const gm of gateModels) {
+      if (x < gm.box[0] - 40 || x > gm.box[2] + 40 || z < gm.box[1] - 40 || z > gm.box[3] + 40) continue;
+      for (const o of gm.keepOut) if (inRect(o, x, z, o.pad)) return true;
+      const st = gm.st;
+      if (st.pad) {
+        const W = st.cols * STATION.cellU, D = st.rows * STATION.cellV;
+        if (inRect({ c: toWorld(st, st.pu0 + W / 2, st.vc), u: st.u, hl: W / 2, hw: D / 2 }, x, z, 1.5)) return true;
+      }
+    }
+    return false;
+  }
+  function applyGateGhost(gm) {                 // 高的门（东北门的门廊）跟着「楼体半透明」一起变透明
+    if (!gm.tall) return;
+    for (const m of gm.mats) {
+      const o = m.userData.orig || (m.userData.orig = { transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite });
+      m.transparent = ghost || o.transparent; m.opacity = ghost ? o.opacity * 0.2 : o.opacity; m.depthWrite = ghost ? false : o.depthWrite;
+      m.needsUpdate = true;
+    }
+    gm.group.traverse(o => { if (o.isMesh) o.castShadow = !ghost && !o.material.transparent; });
+  }
+  function addGateModel(st, gm, model) {
+    const gid = st.gi.g.id, L = GATE_LIFT;
+    const group = new THREE.Group(); group.name = "gate-" + gid;
+    group.position.set(gm.origin[0], L, gm.origin[1]);
+    const mats = new Set();
+    model.traverse(o => {
+      if (!o.isMesh) return;
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      ms.forEach(m => mats.add(m));
+      const clear = ms.every(m => m.transparent);
+      o.castShadow = !clear; o.receiveShadow = true;
+      if (clear) o.renderOrder = 1;                                  // 玻璃在不透明的东西之后画
+    });
+    group.add(model);
+    // 门站设备：清单里的方盒按原尺寸画（已经在 GLB 里的不画），金属 / 柜体 / 顶棚三种材质，顶棚外沿一圈门的颜色
+    const lists = { metal: [], shell: [], light: [], band: [] };
+    for (const e of gm.equipment || []) {
+      if (e.in_glb) continue;
+      const kind = e.kind === "canopy" ? "light" : e.kind === "cabinet" && !/DARK/.test(e.src || "") ? "shell" : "metal";
+      const y0 = e.z[0] + L, y1 = Math.max(e.z[1] + L, y0 + 0.01), sx = Math.max(e.size[0], 0.01), sz = Math.max(e.size[1], 0.01);
+      boxAt(lists[kind], e.c[0], e.c[1], sx, sz, y0, y1, -e.yaw);
+      if (e.kind === "canopy") {
+        const t = 0.07, Lx = sx + 2 * t, Wz = sz + 2 * t, u = [Math.cos(e.yaw), Math.sin(e.yaw)], n = [-u[1], u[0]];
+        for (const sg of [-1, 1]) {
+          boxAt(lists.band, e.c[0] + n[0] * sg * (Wz - t) / 2, e.c[1] + n[1] * sg * (Wz - t) / 2, Lx, t, y0 - 0.03, y1 + 0.03, -e.yaw);
+          boxAt(lists.band, e.c[0] + u[0] * sg * (Lx - t) / 2, e.c[1] + u[1] * sg * (Lx - t) / 2, t, Wz, y0 - 0.03, y1 + 0.03, -e.yaw);
+        }
+      }
+    }
+    if (!bandMats[gid]) bandMats[gid] = std(GATE_COLOR[gid], { roughness: 0.7 });
+    const eq = new THREE.Group(); eq.name = "equipment-" + gid;
+    for (const [k, mat] of [["metal", EQ_MAT.metal], ["shell", EQ_MAT.shell], ["light", EQ_MAT.light], ["band", bandMats[gid]]]) {
+      const geo = merged(lists[k]); if (!geo) continue;
+      const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; eq.add(m);
+    }
+    root.add(group, eq);
+    // 障碍、要藏树的范围、跟车用的挡镜头方盒
+    const keepOut = [];
+    for (const so of gm.solids || []) {
+      const r = rectOf(so.c, so.size, so.yaw), ground = so.z[0] <= 0.5;
+      keepOut.push(Object.assign({ pad: ground ? 1.5 : 1 }, r));
+      if (so.z[0] <= 2.5) gateObs.push(Object.assign({ w: so.z[0] <= 1.5 ? 1 : 0.7 }, r));   // 门卫房、驿站算满分；2.5 米以上的顶棚底下能停车，不算
+      if (ground && so.z[1] >= 2.5 && so.size[0] * so.size[1] >= 0.5) {
+        const bg = new THREE.BoxGeometry(so.size[0], so.z[1] - so.z[0], so.size[1]);
+        bg.rotateY(-so.yaw); bg.translate(so.c[0], (so.z[0] + so.z[1]) / 2 + L, so.c[1]);
+        const px = new THREE.Mesh(track(bg), proxyMat); px.updateMatrixWorld(true); gateProxies.push(px);
+      }
+    }
+    for (const e of gm.equipment || []) {
+      const r = rectOf(e.c, e.size, e.yaw);
+      gateObs.push(Object.assign({ w: 1 }, r)); keepOut.push(Object.assign({ pad: 1 }, r));
+    }
+    // 设计里的乔木：种画面自己的圆冠树，按清单的树高缩放
+    let planted = 0;
+    if (gm.trees && gm.trees.length) {
+      const list = gm.trees.map(([x, z, h], i) => ({ x, z, s: h / TREE_H, c: Math.floor(hash2(Math.round(x * 10), Math.round(z * 10)) * 5), r: hash2(i, Math.round(x)) * Math.PI * 2 }));
+      if (plant(list, "round")) planted = list.length;
+    }
+    // 门牌抬到模型顶上：东北门的门廊 12 米多高，门牌挪到门廊正中上方；其余门的模型不到 4 米，门牌照旧在门节点上方 6.2 米
+    const gl = gateLabels[st.idx], g = st.gi.g;
+    const near = (gm.solids || []).filter(so => Math.hypot(so.c[0] - g.pos[0], so.c[1] - g.pos[1]) < 25 + so.size[0] / 2);
+    const tall = near.reduce((a, so) => (!a || so.z[1] > a.z[1] ? so : a), null);
+    gl.h = Math.max(6.2, (tall ? tall.z[1] : 0) + L + 1.5);
+    gl.at = tall && tall.z[1] > 5 ? [tall.c[0], tall.c[1]] : [g.pos[0], g.pos[1]];
+    gl.s.position.set(gl.at[0], gl.h, gl.at[1]);
+    // 这个门不要内置的门柱、横梁和小亭子；车位按设计的门站位置重新找地方
+    for (const m of st.gi.meshes) if (m) m.visible = false;
+    const b = gm.bbox || [gm.origin[0], gm.origin[1], gm.origin[0], gm.origin[1]];
+    const rec = { gid, st, group, eq, mats: [...mats], tall: (gm.top || 0) > 6, keepOut, box: b, top: gm.top, tris: gm.tris, labelH: gl.h, trees: planted };
+    gateModels.push(rec);
+    st.model = { station: gm.station || g.station }; st.grid = null; st.fleet = null;
+    applyGateGhost(rec);
+    return rec;
+  }
+  // 东北门的门廊（高 12 m、占地 27.5 × 8.5 m）正好是「1号楼商业中心」体块正对门的那一段：把体块这一段让出来
+  let decorCuts = [];
+  async function loadGates(load) {
+    let man = null;
+    try { const r = await fetch("/static/models/gates.json"); if (r.ok) man = await r.json(); } catch (e) { man = null; }
+    if (!man || !man.gates || disposed) return;
+    const jobs = stations.map(async st => {
+      const gm = man.gates[st.gi.g.id];
+      if (!gm || !gm.file || !Array.isArray(gm.origin)) return null;
+      try { return { st, gm, gl: await load("/static/models/" + gm.file) }; } catch (e) { return null; }   // 读不了这个门就保持内置的样子
+    });
+    const got = (await Promise.all(jobs)).filter(Boolean);
+    if (disposed || !got.length) return;
+    const cuts = [];
+    for (const { st, gm, gl } of got) {
+      addGateModel(st, gm, gl.scene);
+      for (const so of gm.solids || []) if (so.z[1] >= 6 && so.size[0] * so.size[1] >= 30) cuts.push(so);
+    }
+    if (cuts.length) { decorCuts = cuts; buildDecor(cuts); }
+    rayTargets = null;
+    hideTrees(treeBlocked);
+    if (snap) updatePads(snap);
+    renderer.shadowMap.needsUpdate = true; dirty = true; kick();
+  }
+
   /* ---------- 可选模型（web/models/robot.glb、station.glb）：先问服务端有没有，没有就不发请求 ---------- */
   (async () => {
     let have = null;
     try { const r = await fetch("/static/models.json"); if (r.ok) have = await r.json(); } catch (e) { have = null; }
-    if (!have || disposed || !(have["robot.glb"] || have["station.glb"])) return;
+    if (!have || disposed || !(have["robot.glb"] || have["station.glb"] || have["gates.json"])) return;
     let GLTFLoader;
     try { ({ GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js")); } catch (e) { return; }
     const loader = new GLTFLoader();
@@ -1706,6 +2019,8 @@ export function createScene3D(container, world, opts = {}) {
         renderer.shadowMap.needsUpdate = true; dirty = true; kick();
       } catch (e) { /* 同上 */ }
     }
+    // 门的设计模型：第一帧画出来以后再取（2 MB 左右），不拖慢打开三维画面
+    if (have["gates.json"]) { await ready; if (!disposed) await loadGates(load); }
   })();
 
   /* ---------- 释放 ---------- */
@@ -1768,6 +2083,19 @@ export function createScene3D(container, world, opts = {}) {
           robot: rec ? { x: +(rec.dx ?? rec.x).toFixed(2), z: +(rec.dz ?? rec.z).toFixed(2), head: +rec.head.toFixed(3), sc: rec.sc } : null,
           target: controls.target.toArray().map(v => +v.toFixed(2)), tagVisible: followTag.visible });
       },
+      // 门的设计模型：哪些门载入了、车位放在哪、门牌多高、商业楼体块切掉了哪一段、藏了几棵树
+      // 跟车时藏树：on = false 关掉（只给自动化检查对照用）；返回现在藏着几棵
+      followTrees: on => { if (on !== undefined) cutTreesOn = !!on; return allTreeSets.reduce((n, ts) => n + ts.cut.reduce((a, b) => a + b, 0), 0); },
+      gates: () => ({
+        loaded: gateModels.map(gm => {
+          const st = gm.st, W = st.cols * STATION.cellU, D = st.rows * STATION.cellV, c = st.pad ? toWorld(st, st.pu0 + W / 2, st.vc) : null;
+          return { gid: gm.gid, tris: gm.tris, top: gm.top, labelH: +gm.labelH.toFixed(2), trees: gm.trees, kiosk: !!st.kiosk,
+                   postsVisible: st.gi.meshes.some(m => m && m.visible), padCenter: c && c.map(v => +v.toFixed(2)), padSize: [+W.toFixed(1), +D.toFixed(1)],
+                   padScore: st.padScore, station: st.model.station, padToStation: c && +Math.hypot(c[0] - st.model.station[0], c[1] - st.model.station[1]).toFixed(1) };
+        }),
+        decorCuts: decorCutLog.slice(), proxies: gateProxies.length, obstacles: gateObs.length,
+        hiddenTrees: treeSets.reduce((n, ts) => n + ts.list.filter(t => treeBlocked(t.x, t.z)).length, 0),
+      }),
       padDebug: () => stations.map(st => {
         const box = new THREE.Box3().setFromObject(st.pad);
         const parked = [...R.values()].filter(r => r.gate === st.idx && (r.state === "LOADING" || r.state === "IDLE" || r.state === "SPARE"));
