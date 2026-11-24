@@ -10,8 +10,11 @@
 //   setView(name)       "top" 俯视 | "oblique" 斜视 | "reset" 复位
 //   pick(x, y)          容器内的像素坐标 → { r } 机器人 | { g, gi } 门 | { b } 楼 | null（和平面图 hitTest 同样的结构）
 //   setHover(h)         高亮 pick 的结果（null 取消）
+//   follow(id | null)   镜头跟着这台机器人看一趟（null 停止）；返回是否跟上了
 //   dispose()           释放全部资源
 //   ready               第一帧画出来以后 resolve 的 Promise
+// 选项 opts.onFollow(info)：跟车时大约每秒一次、换阶段时马上调用；跟车结束时 info.ended 写原因（见 followInfo）。
+// 选项 opts.onUserMove()：人拖动了画面或用滚轮缩放（单击不算）。
 //
 // 坐标：地图单位是米，x 朝东、y 朝南；三维里 x → x，y → z，高度是 y（朝上）。所以北是 −z。
 // 要和平面图保持一致的东西：状态颜色（opts.STATE）、门的颜色（opts.GATE_COLOR）、门站排车的规则（layoutTargets）。
@@ -24,8 +27,13 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 /* ======================== 常量 ======================== */
 const FLOOR_H = 2.9;                    // 每层高度（米）：楼高 = 层数 × 2.9
-const ROBOT_SCALE = 5;                  // 机器人放大倍数（真实约 0.5 × 0.6 米，太小看不见）
+// 机器人放大倍数（真实约 0.5 × 0.6 米）：内置形状按 5 倍画；镜头拉近时缩小，近处（跟车时）约 1.5 倍、和门站一样接近真实比例
+const ROBOT_GEO = 5;                    // 内置形状（和可选的 robot.glb）按这个倍数做的
+const ROBOT_FAR = 5, ROBOT_NEAR = 1.5;  // 远看、近看的倍数
+const ROBOT_D_FAR = 300, ROBOT_D_NEAR = 30;   // 镜头到观察点多远（米）算远、算近，中间按距离的对数过渡
 const DIST_MIN = 60, DIST_MAX = 900;    // 镜头离观察点的距离范围（米）
+// 跟车：镜头在机器人身后约 30 米、高出地面约 25°；滚轮可在 12–120 米之间调
+const FOLLOW = { dist: 30, distMin: 12, distMax: 120, elev: 25, near: 6, aim: 1.2 };
 const ELEV_MIN = 8, ELEV_MAX = 85;      // 镜头高出地面的角度范围（度）
 const FOV = 36;
 const DEG = Math.PI / 180;
@@ -86,6 +94,11 @@ function distSeg(px, py, a, b) {
 }
 function angleTo(a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
 function makeCanvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+/* 镜头到观察点 d 米时机器人放大几倍：近处 ROBOT_NEAR，远处 ROBOT_FAR，中间按距离的对数过渡 */
+function robotMag(d) {
+  const t = clamp(Math.log(Math.max(1, d) / ROBOT_D_NEAR) / Math.log(ROBOT_D_FAR / ROBOT_D_NEAR), 0, 1);
+  return ROBOT_NEAR + (ROBOT_FAR - ROBOT_NEAR) * t;
+}
 
 /* 一个简单的几何体拼装器：非索引三角形，带法线，可选 uv、顶点色 */
 class Geo {
@@ -1082,15 +1095,34 @@ export function createScene3D(container, world, opts = {}) {
     if (dx || dy || dz) { t.x += dx; t.y += dy; t.z += dz; camera.position.x += dx; camera.position.y += dy; camera.position.z += dz; }
   }
   let userMoved = false, anim = null, dragging = false;
-  controls.addEventListener("start", () => {
-    userMoved = true; anim = null; dragging = true;
-    if (opts.onUserMove) opts.onUserMove();
-    kick();
-  });
+  let F = null;                                            // 正在跟的车（见「跟车」一节）
+  // OrbitControls 在按下鼠标时就发 start；单击（比如点一台机器人）不算动了镜头，按住移动超过 4 像素或滚轮缩放才算
+  controls.addEventListener("start", () => { dragging = true; kick(); });
   controls.addEventListener("end", () => { dragging = false; });
   controls.addEventListener("change", () => { dirty = true; kick(); });
-  // 在三维画面上用滚轮只缩放、不滚动页面（OrbitControls 自己会 preventDefault；这里兜底）
-  const onWheel = ev => ev.preventDefault();
+  function userMove() {
+    if (F) endFollow("drag");
+    userMoved = true; anim = null;
+    if (opts.onUserMove) opts.onUserMove();
+    kick();
+  }
+  let press = null;
+  const onDown = ev => { press = { x: ev.clientX, y: ev.clientY, moved: false }; };
+  const onMove = ev => {
+    if (!press || press.moved || !ev.buttons) return;
+    if (Math.hypot(ev.clientX - press.x, ev.clientY - press.y) > 4) { press.moved = true; userMove(); }
+  };
+  const onUp = () => { press = null; };
+  canvas.addEventListener("pointerdown", onDown);
+  canvas.addEventListener("pointermove", onMove);
+  canvas.addEventListener("pointerup", onUp);
+  canvas.addEventListener("pointercancel", onUp);
+  // 在三维画面上用滚轮只缩放、不滚动页面（OrbitControls 自己会 preventDefault；这里兜底）。跟车时滚轮调镜头离车多远
+  const onWheel = ev => {
+    ev.preventDefault();
+    if (F) { F.dist = clamp(F.dist * Math.exp(ev.deltaY * 0.0012), FOLLOW.distMin, FOLLOW.distMax); kick(); return; }
+    userMove();
+  };
   canvas.addEventListener("wheel", onWheel, { passive: false });
 
   const tmpCam = new THREE.PerspectiveCamera(FOV, 1, 3, 9000);
@@ -1167,7 +1199,7 @@ export function createScene3D(container, world, opts = {}) {
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
-    for (const s of [...gateLabels.map(x => x.s), ...[...badges.values()].map(x => x.s)]) sizeSprite(s);
+    for (const s of [...gateLabels.map(x => x.s), ...[...badges.values()].map(x => x.s), followTag]) sizeSprite(s);
     if (!userMoved) goView("oblique", true);
     dirty = true; kick();
   }
@@ -1189,8 +1221,10 @@ export function createScene3D(container, world, opts = {}) {
     const dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0.016; lastFrame = now;
     let busy = stepAnim(now);
     if (controls.update(dt)) busy = true;
-    clampTarget();
+    if (!F) clampTarget();                               // 跟车时观察点跟着车走，门站可能在用地范围外一点
     const moving = updateRobots(now, dt);
+    if (F && stepFollow(dt)) busy = true;
+    if (restoreMinDist(dt)) busy = true;
     if (busy || moving || dirty) {
       updateLabels();
       const t0 = performance.now();
@@ -1224,6 +1258,7 @@ export function createScene3D(container, world, opts = {}) {
     updateBadges(s);
     updateGateLabels(s);
     if (sig !== lastSig) { layoutTargets(s, now); lastSig = sig; dirty = true; }
+    trackFollow(s);
     kick();
   }
   function updatePads(s) {
@@ -1305,9 +1340,9 @@ export function createScene3D(container, world, opts = {}) {
     const count = R.size;
     if (count > CAP) { CAP = Math.ceil(count / 64) * 64 + 64; buildRobotMeshes(currentParts); }
     const routeData = [];
-    // 脚下圆环远看至少约 16 像素（和平面图的圆点差不多大），近看保持 RING_D 米
-    const camD = camera.position.distanceTo(controls.target), mpp = 2 * camD * Math.tan(FOV * DEG / 2) / Math.max(1, size.h);
-    const ringK = Math.max(1, 16 * mpp / RING_D);
+    // 放大倍数跟着镜头远近走（远 5 倍、近 1.5 倍）；脚下圆环按每台车到镜头的距离，在屏幕上至少约 16 像素（和平面图的圆点差不多大）
+    const base = robotMag(camera.position.distanceTo(controls.target)) / ROBOT_GEO;
+    const mppK = 2 * Math.tan(FOV * DEG / 2) / Math.max(1, size.h);
     for (const rec of R.values()) {
       const p = currentPos(rec, now);
       if (p.f !== undefined && p.f < 1) moving = true;
@@ -1324,7 +1359,9 @@ export function createScene3D(container, world, opts = {}) {
       let x = p.x, z = p.z;
       if (rec.lane) { const o = ((rec.id * 7) % 5 - 2) * 0.32; x += Math.cos(rec.head) * o; z -= Math.sin(rec.head) * o; }
       rec.dx = x; rec.dz = z;
-      const sc = (hoverId === rec.id ? 1.3 : 1) * ROBOT_SCALE / 5;
+      const sc = (hoverId === rec.id ? 1.3 : 1) * base;
+      rec.sc = sc;
+      const ringK = Math.max(1, 16 * mppK * camera.position.distanceTo(vv.set(x, p.y, z)) / (RING_D * base));
       qq.setFromAxisAngle(upY, rec.head);
       m4.compose(vv.set(x, p.y, z), qq, ss.set(sc, sc, sc));
       colTmp.set(STATE[rec.state] ? STATE[rec.state].color : "#888888");
@@ -1340,6 +1377,7 @@ export function createScene3D(container, world, opts = {}) {
         sp.material = digitMat(rec.state, Math.min(9, rec.cargo));
         sp.position.set(x, p.y + 4.3 * sc, z); const k = pxScale(13); sp.scale.set(k, k, 1); sp.visible = true; nd++;
       }
+      if (F && F.id === rec.id) { followTag.position.set(x, p.y + 4.3 * sc, z); followTag.visible = true; }   // 和「车上几单」同一个点，往上让开 16 像素
       // 路线：从现在的位置，经过插值里还没走到的点，再沿快照给的路径节点
       if (showRoutes && rec.path && rec.path.length) {
         const pts = [[p.x, p.z]];
@@ -1413,7 +1451,7 @@ export function createScene3D(container, world, opts = {}) {
     if (!snap || dragging) return null;
     let best = null, bd = 12;
     for (const rec of R.values()) {
-      const p = project(rec.dx ?? rec.x, rec.y + 1.8, rec.dz ?? rec.z); if (!p) continue;
+      const p = project(rec.dx ?? rec.x, rec.y + 1.8 * (rec.sc ?? 1), rec.dz ?? rec.z); if (!p) continue;
       const d = Math.hypot(p[0] - mx, p[1] - my);
       if (d < bd) { bd = d; best = rec; }
     }
@@ -1452,7 +1490,10 @@ export function createScene3D(container, world, opts = {}) {
   function setVisible(on) {
     visible = !!on;
     if (visible) { resize(); dirty = true; kick(); }
-    else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    else {
+      if (F) endFollow("hidden");                        // 换回平面图：不再跟车，下次打开三维是斜视全景
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
   }
   function setRoutes(on) { showRoutes = !!on; dirty = true; kick(); }
   let ghost = false;
@@ -1466,9 +1507,161 @@ export function createScene3D(container, world, opts = {}) {
     dirty = true; kick();
   }
   function setView(name) {
+    if (F) endFollow("view");
     if (name === "reset") { if (ghost) setGhost(false); userMoved = false; goView("oblique"); return; }
     userMoved = true;
     goView(name === "top" ? "top" : "oblique");
+  }
+
+  /* ---------- 跟车：镜头跟着一台机器人看完一趟（装外卖 → 出发 → 在楼里送 → 回门站） ---------- */
+  // 阶段：wait 在门站等着轮到自己 | load 在门站装外卖 | out 去楼里（或同一栋楼换单元）| indoor 在楼里送 | back 回门站 | spare 备用。
+  // out 时另有 leaving：刚从单元门出来（走回路上，或沿楼走到同一栋楼的下一个单元门），这时还不知道下一站
+  const PHASE_OF = { IDLE: "wait", LOADING: "load", SPARE: "spare", OUT: "out", INDOOR: "indoor", BACK: "back" };
+  const AT_STATION = new Set(["wait", "load", "spare"]);
+  const nodeBld = new Map(world.buildings.map(b => [b.node, b.id]));     // 每栋楼的上路点各不相同
+  // 去哪栋楼：路上看路线的最后一个路口；在楼里看停在哪个单元门；楼前那一小段（路线是空的）沿用上一次知道的楼
+  function buildingOf(r) {
+    if (r[3] === "INDOOR") {
+      let d = doors.get(doorKey(r[1], r[2]));
+      if (!d) for (const v of doors.values()) if (Math.hypot(v.pos[0] - r[1], v.pos[1] - r[2]) < 1.5) { d = v; break; }
+      return d ? d.b : null;
+    }
+    if (r[3] === "OUT" && r[6].length) return nodeBld.get(nodeIds[r[6][r[6].length - 1]]) ?? null;
+    return null;
+  }
+  function tagCanvas(text) {
+    const scale = 2, h = 22 * scale, f = `600 ${12 * scale}px ${FONT}`;
+    const probe = makeCanvas(8, 8).getContext("2d"); probe.font = f;
+    const w = Math.ceil(probe.measureText(text).width + 22 * scale);
+    const c = makeCanvas(w, h + 7 * scale), x = c.getContext("2d");
+    x.fillStyle = PAL.ink; x.beginPath(); x.roundRect(0, 0, w, h, h / 2); x.fill();
+    x.beginPath(); x.moveTo(w / 2 - 5 * scale, h - 1); x.lineTo(w / 2 + 5 * scale, h - 1); x.lineTo(w / 2, h + 6 * scale); x.fill();
+    x.fillStyle = "#faf9f5"; x.font = f; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, w / 2, h / 2 + scale);
+    return c;
+  }
+  // 跟着的车头上一块「几号车」的牌子（固定像素大小），底下给「车上几单」的小圆牌留出位置
+  const followTag = spriteFrom(tagCanvas("0 号车"), 29);
+  followTag.visible = false; uiLayer.add(followTag);
+  function setTag(id) {
+    const c = tagCanvas(`${id} 号车`), px = c.height / 2;
+    setSpriteCanvas(followTag, c, px);
+    followTag.center.set(0.5, -16 / px);
+    sizeSprite(followTag);
+  }
+  let lastFollow = null;
+  /* 跟车时交给页面的信息（秒都是演示里的时间）：
+     id、gate（门的序号）、gateName、phase（见上）、building（几号楼，不知道时 null）、cargo（车上几单）、
+     leaving（见上）、elapsed + from：from = "depart" 从离开门站算起，"follow" 从开始跟算起（开始跟时它已经出发了），null 还没出发；
+     loadWait（装外卖时：装上第一单多久了）、stops（这一趟依次进过的楼）、paused、t、ended（null 表示还在跟）。
+     ended 是结束原因：done 送完回到门站 | stop 页面让停 | drag 人拖动了画面 | view 换了视角 | reset 演示重新开始 |
+     gone 这台车不在了 | hidden 换回平面图。done 时另有 total（出发或开始跟 → 回到门站）、loadSecs（装上第一单 → 出发）、
+     trip（一趟来回：装上第一单 → 回到门站，和第三步的口径一样；不知道时 null）、delivered（出发时车上几单） */
+  function followInfo(ended = null, tEnd = null) {
+    const r = F.r, t = tEnd ?? F.lastT ?? F.startT, g = world.gates[r[4]];
+    const from = F.departT != null ? "depart" : F.left ? "follow" : null;
+    const t0 = from === "depart" ? F.departT : F.startT;
+    const info = { id: F.id, gate: r[4], gateName: g ? g.name : "", phase: F.phase, leaving: F.leaving, building: F.building ?? null, cargo: r[5],
+                   elapsed: from ? t - t0 : null, from, loadWait: F.loadWait, stops: F.stops.slice(), paused: !!F.paused, t, ended };
+    if (ended === "done") {
+      info.total = from ? t - t0 : null;
+      info.loadSecs = from === "depart" && F.firstLoad != null ? F.departT - F.firstLoad : null;
+      info.trip = info.loadSecs != null ? info.loadSecs + info.total : null;
+      info.delivered = from === "depart" ? F.cargoOut : null;
+    }
+    return info;
+  }
+  function emitFollow() {
+    if (!F || !opts.onFollow) return;
+    const now = performance.now(), key = [F.phase, F.leaving, F.building, F.r[5], F.paused].join("|");
+    if (key === F.key && now - F.emitAt < 1000) return;                 // 大约每秒一次；换阶段、换楼、车上单数变了马上报
+    F.key = key; F.emitAt = now;
+    opts.onFollow(followInfo());
+  }
+  // 每来一帧快照：判断阶段、去哪栋楼、这一趟是不是跑完了（回到门站就结束）
+  function trackFollow(s) {
+    if (!F) return;
+    if (F.lastT != null && s.t < F.lastT - 0.5) { endFollow("reset"); return; }     // 时间倒回去了：演示重新开始
+    const r = s.robots.find(x => x[0] === F.id);
+    if (!r) { endFollow("gone"); return; }
+    const ph = PHASE_OF[r[3]] || "out", home = AT_STATION.has(ph);
+    const mid = F.lastT != null ? (F.lastT + s.t) / 2 : s.t;           // 两帧快照之间发生的事，记在中间
+    F.r = r;
+    if (F.left && home) { F.lastT = s.t; endFollow("done", mid); return; }
+    if (!home && !F.left) { F.left = true; F.cargoOut = r[5]; if (F.sawHome) F.departT = mid; }
+    if (home) F.sawHome = true;
+    if (ph === "load") {
+      const e = ((s.gates[r[4]] || {}).loading || []).find(x => x[0] === F.id);
+      F.loadWait = e && e[2] != null ? e[2] : null;
+      if (F.loadWait != null) F.firstLoad = s.t - F.loadWait;
+    } else F.loadWait = null;
+    if (ph === "out" || ph === "indoor") { const b = buildingOf(r); if (b != null) F.building = b; }
+    F.leaving = ph === "out" && !r[6].length && (F.phase === "indoor" || F.leaving);
+    if (ph === "indoor" && F.building != null && F.stops[F.stops.length - 1] !== F.building) F.stops.push(F.building);
+    F.phase = ph; F.lastT = s.t; F.paused = s.paused;
+    emitFollow();
+  }
+  function follow(id) {
+    if (id == null) { if (F) endFollow("stop"); return false; }
+    if (disposed || !snap) return false;
+    const r = snap.robots.find(x => x[0] === id);
+    if (!r) return false;
+    if (F && F.id === id) return true;
+    // 镜头从现在的位置平滑地飞过去；换一台跟时接着上一台的镜头走
+    const sph = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)), prev = F;
+    F = { id, r, startT: snap.t, lastT: null, left: false, sawHome: false, departT: null, firstLoad: null, loadWait: null,
+          building: null, stops: [], cargoOut: null, phase: null, leaving: false, paused: false, key: "", emitAt: 0,
+          dist: prev ? prev.dist : FOLLOW.dist,
+          ct: prev ? prev.ct : controls.target.clone(), cr: prev ? prev.cr : sph.radius,
+          cphi: prev ? prev.cphi : sph.phi, ctheta: prev ? prev.ctheta : sph.theta };
+    anim = null; userMoved = true;
+    controls.minDistance = FOLLOW.near; controls.enableZoom = false;   // 跟车时可以靠得比平时近；滚轮改调跟车距离
+    setTag(id);
+    trackFollow(snap);
+    dirty = true; kick();
+    return !!F;
+  }
+  function endFollow(reason, tEnd = null) {
+    if (!F) return;
+    const info = followInfo(reason, tEnd);
+    F = null; followTag.visible = false;
+    controls.enableZoom = true;
+    if (reason === "hidden") { userMoved = false; goView("oblique", true); controls.minDistance = DIST_MIN; }
+    else if (reason !== "drag" && reason !== "view") { userMoved = false; goView("oblique"); }   // 飞回斜视全景
+    lastFollow = info;
+    dirty = true; kick();
+    if (opts.onFollow) opts.onFollow(info);
+  }
+  // 每帧（机器人位置算完之后）：观察点移到车上，镜头放在车身后、高出 25°，用 1 - e^(−dt·k) 平滑；镜头转向比移动更慢
+  const fT = new THREE.Vector3(), fDir = new THREE.Vector3(), fSph = new THREE.Spherical(), fRay = new THREE.Raycaster();
+  function stepFollow(dt) {
+    const rec = R.get(F.id);
+    if (!rec || rec.dx == null) return false;
+    fT.set(rec.dx, rec.y + FOLLOW.aim, rec.dz);
+    const thetaW = rec.head + Math.PI, phiW = (90 - FOLLOW.elev) * DEG;
+    // 车和镜头之间隔着楼时，把镜头拉到楼前（只看住宅楼和不接单的楼，树和围墙不挡）。
+    // 按镜头现在所在的方向查（镜头转向比车慢，车拐过楼角时挡住它的是现在这个方向上的楼）
+    fDir.setFromSphericalCoords(1, F.cphi, F.ctheta);
+    fRay.set(fT, fDir); fRay.far = F.dist;
+    const hit = fRay.intersectObjects(proxies, false)[0];
+    const dW = hit ? Math.max(8, hit.distance - 1.5) : F.dist;
+    const kT = 1 - Math.exp(-dt * 5), kR = 1 - Math.exp(-dt * (dW < F.cr ? 6 : 2.5)), kP = 1 - Math.exp(-dt * 3), kH = 1 - Math.exp(-dt * 1.8);
+    const dth = angleTo(F.ctheta, thetaW);
+    const busy = F.ct.distanceTo(fT) > 0.01 || Math.abs(dW - F.cr) > 0.02 || Math.abs(dth) > 0.001 || Math.abs(phiW - F.cphi) > 0.001;
+    F.ct.lerp(fT, kT);
+    F.cr += (dW - F.cr) * kR;
+    F.cphi += (phiW - F.cphi) * kP;
+    F.ctheta += dth * kH;
+    applyCam(F.ct, fSph.set(F.cr, F.cphi, F.ctheta));
+    return busy;
+  }
+  // 不跟车以后把最近距离恢复成平时的 60 米：飞回全景的动画走完再恢复；人拖着走的时候慢慢往外推，不跳
+  function restoreMinDist(dt) {
+    if (F || controls.minDistance >= DIST_MIN) return false;
+    if (anim) return true;
+    const d = camera.position.distanceTo(controls.target), m = Math.max(controls.minDistance, d);
+    if (m >= DIST_MIN - 0.5) { controls.minDistance = DIST_MIN; return false; }
+    controls.minDistance = Math.min(DIST_MIN, m + (DIST_MIN - m) * (1 - Math.exp(-dt * 4)) + 0.1);
+    return true;
   }
 
   /* ---------- 可选模型（web/models/robot.glb、station.glb）：先问服务端有没有，没有就不发请求 ---------- */
@@ -1523,6 +1716,9 @@ export function createScene3D(container, world, opts = {}) {
     ro.disconnect(); io.disconnect();
     document.removeEventListener("visibilitychange", onVis);
     canvas.removeEventListener("wheel", onWheel);
+    canvas.removeEventListener("pointerdown", onDown); canvas.removeEventListener("pointermove", onMove);
+    canvas.removeEventListener("pointerup", onUp); canvas.removeEventListener("pointercancel", onUp);
+    F = null;
     controls.dispose();
     const mats = new Set(), texs = new Set();
     scene.traverse(o => {
@@ -1546,7 +1742,7 @@ export function createScene3D(container, world, opts = {}) {
   dirty = true; kick();
 
   return {
-    update, setVisible, resize, setRoutes, setGhost, setView, pick, setHover, dispose, ready,
+    update, setVisible, resize, setRoutes, setGhost, setView, pick, setHover, follow, dispose, ready,
     // 调试 / 自动化检查用：镜头、控制器、渲染统计、画面里机器人的状态（和快照对照）、某样东西在屏幕上的位置
     _debug: { camera, controls, renderer, scene, perf, clampTarget,
       info: () => ({ windows: winList.length, trees: trees.round.length + trees.cone.length + trees.small.length,
@@ -1560,7 +1756,18 @@ export function createScene3D(container, world, opts = {}) {
         return { states, atStation, count: R.size };
       },
       gateTexts: () => gateLabels.map(g => g.text),
-      robotRec: id => { const r = R.get(id); return r ? { x: r.x, z: r.z, head: r.head, state: r.state, path: r.path.length } : null; },
+      robotRec: id => { const r = R.get(id); return r ? { x: r.x, z: r.z, head: r.head, state: r.state, path: r.path.length, sc: r.sc } : null; },
+      // 跟车：正在跟的车（和 onFollow 同样的字段）+ 镜头离观察点多远、机器人现在放大几倍；没在跟时给最后一次的结束信息
+      follow: () => {
+        const camD = camera.position.distanceTo(controls.target);
+        const common = { cameraDistance: +camD.toFixed(1), robotScale: +robotMag(camD).toFixed(2), minDistance: +controls.minDistance.toFixed(1),
+                         zoom: controls.enableZoom, anim: !!anim, userMoved };
+        if (!F) return Object.assign({ following: false, last: lastFollow }, common);
+        const rec = R.get(F.id);
+        return Object.assign({ following: true }, followInfo(), common, { dist: F.dist, left: F.left, departT: F.departT, firstLoad: F.firstLoad,
+          robot: rec ? { x: +(rec.dx ?? rec.x).toFixed(2), z: +(rec.dz ?? rec.z).toFixed(2), head: +rec.head.toFixed(3), sc: rec.sc } : null,
+          target: controls.target.toArray().map(v => +v.toFixed(2)), tagVisible: followTag.visible });
+      },
       padDebug: () => stations.map(st => {
         const box = new THREE.Box3().setFromObject(st.pad);
         const parked = [...R.values()].filter(r => r.gate === st.idx && (r.state === "LOADING" || r.state === "IDLE" || r.state === "SPARE"));
@@ -1568,7 +1775,7 @@ export function createScene3D(container, world, opts = {}) {
                  robots: parked.map(r => [+r.x.toFixed(1), +r.z.toFixed(1), box.containsPoint(new THREE.Vector3(r.x, (box.min.y + box.max.y) / 2, r.z))]) };
       }),
       screenOf: (kind, id) => {
-        if (kind === "robot") { const r = R.get(id); return r ? project(r.dx ?? r.x, r.y + 1.8, r.dz ?? r.z) : null; }
+        if (kind === "robot") { const r = R.get(id); return r ? project(r.dx ?? r.x, r.y + 1.8 * (r.sc ?? 1), r.dz ?? r.z) : null; }
         if (kind === "gate") { const g = gateLabels[id].gi.g; return project(g.pos[0], 2.5, g.pos[1]); }
         const info = bldInfo.get(id), b = info.b, mx = (b.axis[0][0] + b.axis[1][0]) / 2, mz = (b.axis[0][1] + b.axis[1][1]) / 2;
         return project(mx, heightAt(info, mx, mz) * 0.6, mz);

@@ -168,6 +168,11 @@ with TestClient(app) as client:
     assert 'id="segMode"' in page and 'data-v="2d"' in page and 'data-v="3d"' in page and ">三维</button>" in page
     assert 'import("/static/scene3d.js")' in page and 'type="module"' not in page and "/vendor/three/" not in page.replace(imap, "")
     assert 'id="stage3d"' in page and 'id="segCam"' in page and 'id="chkGhost"' in page
+    # 跟车看一趟：视角那一行里的按钮、一行说明、调慢速度的按钮；三维画面提供 follow / onFollow
+    assert 'id="followBar"' in page and 'id="btnFollow"' in page and 'id="followMsg"' in page and 'id="btnFollowSlow"' in page
+    assert page.index('id="viewbar"') < page.index('id="btnFollow"') < page.index('id="stage"')      # 在地图上方的文档流里，不浮在地图上
+    js3d = client.get("/static/scene3d.js").text
+    assert "setHover, follow, dispose" in js3d and "opts.onFollow(" in js3d
     for missing in ("/static/models/no-such-model.glb", "/static/models/%2e%2e/index.html", "/static/index.html",
                     "/static/vendor/echarts.min.js", "/static/"):
         assert client.get(missing).status_code == 404, missing

@@ -207,6 +207,12 @@
   .viewbar .lbl { font-size: 12.5px; color: var(--muted); }
   .viewbar .seg { background: var(--surface); }
   .seg.act button.on { background: var(--ink); color: var(--bg); }
+  /* 跟车看一趟：按钮 + 一行说明，在视角那一栏里单占一行（文字长短变化时地图不跟着上下跳），不浮在地图上 */
+  .btn.sm { padding: 4px 11px; font-size: 12.5px; border-radius: 8px; }
+  .follow { flex: 1 1 100%; display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; min-width: 0; }
+  .follow-msg { flex: 0 1 auto; min-width: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+  .follow-msg.hint { color: var(--muted); }
+  .follow-msg b { font-weight: 600; color: var(--ink); }
   #hint { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); color: var(--muted); pointer-events: none; }
   .tooltip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 9px;
              padding: 8px 11px; font-size: 12px; line-height: 1.55; box-shadow: 0 6px 18px rgba(20,20,19,.18);
@@ -391,6 +397,11 @@
         <div class="seg small act" id="segCam">
           <button type="button" data-v="top" title="从正上方往下看，上方是北">俯视</button><button type="button" data-v="oblique" class="on" title="从东南方向斜着看整个小区">斜视</button><button type="button" data-v="reset" title="回到打开三维画面时的样子">复位</button></div>
         <label class="toggle"><input type="checkbox" id="chkGhost">楼体半透明（看清楼后面的路和机器人）</label>
+        <div class="follow" id="followBar">
+          <button class="btn sm" id="btnFollow" type="button" disabled>跟车看一趟</button>
+          <span class="follow-msg" id="followMsg"></span>
+          <button class="btn sm" id="btnFollowSlow" type="button" hidden>调到 5 倍速看</button>
+        </div>
       </div>
       <div class="note bad" id="note3d" hidden></div>
       <div class="note bad" id="noteConn" hidden>和沙盘服务的连接断开了，正在自动重连。画面先停住，连上以后继续。</div>
@@ -408,7 +419,7 @@
             <h3 class="only2d">圆点是机器人，颜色表示它在做什么</h3>
             <h3 class="only3d">机器人的颜色表示它在做什么</h3>
             <ul class="key" id="keyRobots"></ul>
-            <p class="key only3d" style="margin-top:6px"><small>机器人放大约 5 倍显示（真实只有半米见方），脚下的圆圈和车身同一个颜色。</small></p>
+            <p class="key only3d" style="margin-top:6px"><small>机器人真实只有半米见方：远看时放大约 5 倍显示，拉近时逐渐变小，跟车时约 1.5 倍。脚下的圆圈和车身同一个颜色。</small></p>
           </div>
           <div>
             <h3 class="only2d">楼的颜色表示归哪个门送</h3>
@@ -430,7 +441,7 @@
             <label class="toggle" style="margin-top:10px"><input type="checkbox" id="chkPath" checked>显示机器人要走的路</label>
           </div>
           <div class="key only2d"><small>鼠标停在机器人、门或楼上，可以看详情。</small></div>
-          <div class="key only3d"><small>左键拖动：转动视角；右键拖动：平移；滚轮：拉近拉远。鼠标停在机器人、门或楼上，可以看详情。</small></div>
+          <div class="key only3d"><small>左键拖动：转动视角；右键拖动：平移；滚轮：拉近拉远。鼠标停在机器人、门或楼上，可以看详情；点一台机器人，镜头跟着它送一趟。</small></div>
         </aside>
       </div>
       <div class="timeline">
@@ -493,7 +504,7 @@ const SEGS = [
 const S = { ws: null, world: null, snap: null, robotPos: [], view: null, hover: null,
             cap: 2, result: null, resultKey: null, computing: false, wantLive: null,
             formInit: false, autoDone: false, charts: [], lastMatch: 0, fresh: true,
-            mode: "2d", scene3d: null, loading3d: false };
+            mode: "2d", scene3d: null, loading3d: false, follow: null, followHtml: null };
 
 const min1 = v => v == null ? "—" : (v / 60).toFixed(1);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -772,8 +783,9 @@ function hitTest(mx, my) {
 function tipHtml(h) {
   if (h.r) {
     const g = S.world.gates[h.r[4]];
+    const f = S.follow, canFollow = is3D() && h.r[3] !== "SPARE" && !(f && !f.ended && f.id === h.r[0]);
     return `<div class="tt-h">${h.r[0]} 号机器人 · ${STATE[h.r[3]].name}</div>
-            <div class="tt-b">属于${g.name}的门站 · 车上有 ${h.r[5]} 单</div>`;
+            <div class="tt-b">属于${g.name}的门站 · 车上有 ${h.r[5]} 单${canFollow ? "<br>点一下，镜头跟着它送一趟" : ""}</div>`;
   }
   if (h.g) {
     const gs = S.snap.gates[h.gi];
@@ -795,6 +807,7 @@ function showTip(ev) {
   // 三维画面里按着鼠标拖动（转视角、平移）时不弹提示
   const h = is3D() ? (ev.buttons ? null : S.scene3d.pick(mx, my)) : hitTest(mx, my);
   S.hover = h;
+  stage.style.cursor = is3D() && h && h.r ? "pointer" : "";
   if (!h) { tip.style.opacity = 0; redrawHover(); return; }
   tip.innerHTML = tipHtml(h); tip.style.opacity = 1;
   const tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -840,10 +853,10 @@ function ensure3D() {
   setHint("正在载入三维画面…");
   import("/static/scene3d.js")
     .then(mod => {
-      S.scene3d = mod.createScene3D($("stage3d"), S.world, { STATE, GATE_COLOR, font: FONT, onUserMove: () => setCamBtn(null) });
+      S.scene3d = mod.createScene3D($("stage3d"), S.world, { STATE, GATE_COLOR, font: FONT, onUserMove: () => setCamBtn(null), onFollow });
       S.scene3d.setRoutes($("chkPath").checked); S.scene3d.setGhost($("chkGhost").checked);
       if (S.snap) S.scene3d.update(S.snap);
-      S.loading3d = false; applyMode();
+      S.loading3d = false; applyMode(); renderFollow();
       return S.scene3d.ready;
     })
     .then(() => setHint(""))
@@ -863,6 +876,111 @@ $("segCam").addEventListener("click", ev => {
   setCamBtn(b.dataset.v === "reset" ? "oblique" : b.dataset.v);
 });
 $("chkGhost").addEventListener("change", () => { if (S.scene3d) S.scene3d.setGhost($("chkGhost").checked); });
+
+/* ---------- 三维画面：跟车看一趟 ---------- */
+/* 镜头跟着一台机器人看它送完一趟：装外卖 → 出发 → 在楼里送 → 回门站。三维画面每秒报一次它在做什么（onFollow），
+   这里只负责把它写成一句话。播放速度是大家共用的，这里从不自动改，只在太快时给一个按钮 */
+const durTxt = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), r = s % 60; return m ? `${m} 分 ${r} 秒` : `${r} 秒`; };
+/* 正在装外卖的车里，车上单数最多的那台（一样多时取装上第一单最久的，它最先出发）。
+   20:00 以后不再来新单，车上没有外卖的车不会再出发，不算 */
+const lateNight = snap => !!S.world && snap.t >= S.world.arrival_end;
+function loadingPick(snap) {
+  let best = null;
+  for (const g of snap.gates) for (const [id, n, wait] of g.loading || []) {
+    if (n === 0 && lateNight(snap)) continue;
+    const w = wait == null ? -1 : wait;
+    if (!best || n > best.n || (n === best.n && w > best.w)) best = { id, n, w };
+  }
+  return best;
+}
+function followText(f) {
+  const car = `<b>${f.id} 号车</b>`, at = `${esc(f.gateName || "")}的门站`, p = S.snap && S.snap.params;
+  if (!f.ended) {
+    let doing;
+    const idleLate = (f.phase === "wait" || (f.phase === "load" && !f.cargo)) && S.snap && lateNight(S.snap);
+    if (idleLate) doing = `在${at}；${hhmm(S.world.arrival_end)} 以后不再来新的外卖，它不会再出发了`;
+    else if (f.phase === "wait") doing = `在${at}等着，轮到它才装外卖`;
+    else if (f.phase === "load") doing = `在${at}装外卖，车上 ${f.cargo} 单` + (f.loadWait != null ? `，装上第一单 ${durTxt(f.loadWait)}了` : "")
+                                        + (p ? `（装满 ${p.cap} 单或等满 ${trim(p.max_wait_s / 60)} 分钟就出发）` : "");
+    else if (f.phase === "spare") doing = "这是备用车，今晚不出车";
+    else if (f.phase === "indoor") doing = `在${f.building != null ? ` ${f.building} 号` : ""}楼里送：等电梯、上楼、交给住户`;
+    else if (f.phase === "back") doing = `送完了，开回${at}`;
+    else if (f.leaving && f.building != null) doing = `从 ${f.building} 号楼的单元门出来`;
+    else doing = f.building != null ? `去 ${f.building} 号楼` : "去送外卖";
+    const time = f.from === "depart" ? `，已走 ${durTxt(f.elapsed)}` : f.from === "follow" ? `，跟了 ${durTxt(f.elapsed)}` : "";
+    const cargo = f.phase === "out" || f.phase === "indoor" ? `，车上 ${f.cargo} 单` : "";
+    return `正在跟 ${car}：${doing}${time}${cargo}${f.paused ? "（演示暂停中）" : ""}`;
+  }
+  if (f.ended === "done") {
+    const stops = f.stops && f.stops.length ? `（${f.stops.join("、")} 号楼）` : "";
+    const sent = f.delivered ? `，送了 ${f.delivered} 单${stops}` : stops ? `，去了${stops.slice(1, -1)}` : "";
+    const res = S.result, avg = res && res.overall && res.overall.turnaround && sameAsLive(res.live_params)
+      ? `第三步算出的平均是 ${min1(res.overall.turnaround.mean)} 分钟。` : "";
+    if (f.trip != null) return `${car}回到门站了。这一趟来回用了 <b>${durTxt(f.trip)}</b>：在门站装外卖 ${durTxt(f.loadSecs)}，出发到回来 ${durTxt(f.total)}${sent}。${avg}`;
+    if (f.from === "depart") return `${car}回到门站了。出发到回来用了 <b>${durTxt(f.total)}</b>${sent}。`;
+    return `${car}回到门站了。从开始跟到回来用了 <b>${durTxt(f.total)}</b>${sent}；开始跟的时候它已经出发了，整趟比这个长。`;
+  }
+  if (performance.now() - (f.at || 0) > 8000) return "";          // 下面这几句只说几秒钟，之后换回平常的说明
+  if (f.ended === "reset") return "演示重新开始了，跟车停下了。";
+  if (f.ended === "gone") return `${car}不在演示里了（演示换了条件），跟车停下了。`;
+  if (f.ended === "drag") return "你拖动了画面，跟车停下了。";
+  if (f.ended === "spare") return `${car}是备用车，今晚不出车。点一台别的车，或者点「跟车看一趟」。`;
+  return "";                                   // 自己点了停止、换了视角、换回平面图：不用多说
+}
+function renderFollow() {
+  const f = S.follow, on = !!f && !f.ended, snap = S.snap, ready = !!S.scene3d, btn = $("btnFollow");
+  const reason = on || !snap || !ready || loadingPick(snap) ? "" : snap.finished ? "今晚已经送完，没有车要出发。"
+               : lateNight(snap) ? `${hhmm(S.world.arrival_end)} 以后不再来新的外卖，门站没有车要出发了。` : "现在没有车在门站装外卖，等一会儿再点。";
+  const label = on ? "停止跟车" : f && f.ended === "done" ? "再跟一趟" : "跟车看一趟";
+  if (btn.textContent !== label) btn.textContent = label;
+  btn.disabled = !on && (!ready || !snap || !!reason);
+  btn.title = on ? "不跟了，镜头回到斜视全景" : reason || "挑一台正在门站装外卖的车，镜头跟着它送完一趟";
+  let html = f ? followText(f) : "", hint = false;
+  if (reason) { hint = !html; html += reason; }
+  else if (!html && ready) { hint = true; html = "挑一台正在门站装外卖的车，镜头跟着它送完一趟；也可以直接点画面里的机器人。"; }
+  if (html !== S.followHtml) { $("followMsg").innerHTML = html; S.followHtml = html; }
+  $("followMsg").classList.toggle("hint", hint);
+  $("followBar").classList.toggle("on", on);
+  // 太快了一趟一晃就过去：给一个调慢的按钮（取播放速度里比现在慢、最接近 5 倍的那一档），点了才改
+  const sp = snap ? snap.speed : 0, slower = ((S.world && S.world.speeds) || []).filter(v => v < sp);
+  const slow = on && sp > 5 && slower.length ? slower.reduce((a, v) => (Math.abs(v - 5) < Math.abs(a - 5) ? v : a)) : null;
+  const sb = $("btnFollowSlow");
+  sb.hidden = !slow;
+  if (slow) {
+    const turn = S.result && S.result.overall && S.result.overall.turnaround && S.result.overall.turnaround.mean;
+    const lbl = `调到 ${slow} 倍速看`;
+    if (sb.textContent !== lbl) sb.textContent = lbl;
+    sb.dataset.v = slow;
+    sb.title = `现在是 ${sp} 倍速${turn ? `，一趟来回在画面里大约只有 ${Math.max(1, Math.round(turn / sp))} 秒` : ""}。播放速度是所有打开这个页面的人共用的，点了大家看到的都会变慢。`;
+  }
+}
+function onFollow(info) {
+  S.follow = Object.assign(info, { at: performance.now() });
+  if (info.ended && info.ended !== "drag" && info.ended !== "view") setCamBtn("oblique");   // 镜头飞回斜视全景
+  renderFollow();
+}
+function startFollow(id) {
+  if (!S.scene3d || !S.scene3d.follow(id)) return;
+  setCamBtn(null);
+  S.hover = null; $("tip").style.opacity = 0; S.scene3d.setHover(null);    // 提示框别挡着刚开始跟的车
+}
+$("btnFollow").addEventListener("click", () => {
+  if (!S.scene3d) return;
+  if (S.follow && !S.follow.ended) { S.scene3d.follow(null); return; }
+  const pk = S.snap && loadingPick(S.snap);
+  if (pk) startFollow(pk.id);
+});
+$("btnFollowSlow").addEventListener("click", ev => send({ type: "set_speed", value: +ev.currentTarget.dataset.v }));
+/* 在三维画面上点一台机器人（按下到松开没怎么动，不是拖动视角）：跟着它 */
+let press = null;
+stage.addEventListener("pointerdown", ev => { press = [ev.clientX, ev.clientY]; });
+stage.addEventListener("click", ev => {
+  if (!is3D() || !press || Math.hypot(ev.clientX - press[0], ev.clientY - press[1]) > 4) return;
+  const rect = stage.getBoundingClientRect(), h = S.scene3d.pick(ev.clientX - rect.left, ev.clientY - rect.top);
+  if (!h || !h.r) return;
+  if (h.r[3] !== "SPARE") startFollow(h.r[0]);
+  else if (!S.follow || S.follow.ended) { S.follow = { ended: "spare", id: h.r[0], at: performance.now() }; renderFollow(); }
+});
 
 /* ======================== 第一步：条件 ======================== */
 const FIELDS = [      // [输入框, 叫法, 最小, 最大, 单位]
@@ -1167,6 +1285,7 @@ function onState(snap) {
   }
   updateLive(snap);
   if (S.scene3d) S.scene3d.update(snap);
+  if (is3D()) renderFollow();
   if (!is3D() && !S.raf) S.raf = requestAnimationFrame(() => { S.raf = 0; renderMap(); });
 }
 function setConn(state) {

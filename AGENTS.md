@@ -43,14 +43,15 @@
 - `/guide` 由 `web/guide.html` 在浏览器里把 `docs/GUIDE.md`（`/guide.md`）排成网页，自带一个只认手册现有写法的小解析器（标题、段落、列表、表格、引用、代码块、加粗、行内代码、链接）；手册里用别的 Markdown 写法前先看它认不认。
 
 ### 三维画面 `web/scene3d.js`
-- 第四步顶栏「平面 | 三维」切换，选择记在 `localStorage` 的 `sqy-view`（读写包 try/catch）。第一次切到三维才 `import("/static/scene3d.js")`，three.js 由 `<head>` 里的 import map 解析；平面图下一个 three.js 文件都不请求。没有 WebGL 2、或模块载入失败：`#note3d` 给一句白话说明，留在平面图。三维时多一行 `.viewbar`（俯视 / 斜视 / 复位、楼体半透明），都在文档流里，不浮在地图上。
-- 页面和三维画面只通过工厂返回的对象打交道：`createScene3D(container, world, { STATE, GATE_COLOR, font, onUserMove })` → `update(snap)`、`setVisible(bool)`、`resize()`、`setRoutes(bool)`、`setGhost(bool)`、`setView("top" | "oblique" | "reset")`、`pick(x, y)`、`setHover(h)`、`dispose()`、`ready`（第一帧画完）。`pick` 返回和平面图 `hitTest` 同样的 `{ r }` / `{ g, gi }` / `{ b }`，悬停提示的文字只在 `tipHtml()` 一处。`_debug` 只给自动化检查用（镜头、控制器、状态计数、屏幕坐标）。两种画面共用 `#stage`、控制、三个数、时间轴、图例和 `#chkPath`；切回平面不销毁三维，只停画。
+- 第四步顶栏「平面 | 三维」切换，选择记在 `localStorage` 的 `sqy-view`（读写包 try/catch）。第一次切到三维才 `import("/static/scene3d.js")`，three.js 由 `<head>` 里的 import map 解析；平面图下一个 three.js 文件都不请求。没有 WebGL 2、或模块载入失败：`#note3d` 给一句白话说明，留在平面图。三维时多一栏 `.viewbar`（俯视 / 斜视 / 复位、楼体半透明；下面单占一行的是「跟车看一趟」按钮和一句说明），都在文档流里，不浮在地图上。
+- 页面和三维画面只通过工厂返回的对象打交道：`createScene3D(container, world, { STATE, GATE_COLOR, font, onUserMove, onFollow })` → `update(snap)`、`setVisible(bool)`、`resize()`、`setRoutes(bool)`、`setGhost(bool)`、`setView("top" | "oblique" | "reset")`、`pick(x, y)`、`setHover(h)`、`follow(id | null)`、`dispose()`、`ready`（第一帧画完）。`onUserMove` 只在真的拖动（按住移动超过 4 像素）或滚轮缩放时调用，单击不算。`pick` 返回和平面图 `hitTest` 同样的 `{ r }` / `{ g, gi }` / `{ b }`，悬停提示的文字只在 `tipHtml()` 一处。`_debug` 只给自动化检查用（镜头、控制器、状态计数、屏幕坐标）。两种画面共用 `#stage`、控制、三个数、时间轴、图例和 `#chkPath`；切回平面不销毁三维，只停画。
 - 坐标：地图米制，x 朝东、y 朝南；三维里是 (x, 高度, y)，北是 −z。住宅楼高 = `floors × 2.9`，按 `segments` 分段拉高，段与段的公共墙只做高出相邻段的部分；红砖贴图和窗都在代码里画（一张贴图 = 一层楼高），uv 按墙长和高度给，不拉伸。14、24 号楼和配套建筑是浅色体块；配套建筑没有层数，高度是示意（商业 12.6 m，其余 7.2 m），有路穿过的体块首层让出通道（东北门）。
 - 要和平面图一起改的：状态颜色 `STATE`、门的颜色 `GATE_COLOR`（页面传进去）；门站排车顺序 LOADING → IDLE → SPARE、列数 `max(3, ceil(√车数))`（`layoutTargets` 对应 `layoutRobots`）；楼内的机器人停在单元门外、同一个门的并排；`tipHtml`。快照里 robots 的字段改了，`layoutTargets` 要同步改。
-- 机器人放大约 5 倍；脚下状态色圆环拉远时放大，保证至少约 16 像素。车上几单、楼上未送达、门牌是固定像素大小的 Sprite。两帧快照之间沿路网插值（中间经过的节点取上一帧的 path），时长按实测的快照间隔，不越过目标。
+- 机器人的放大倍数跟着镜头到观察点的距离走（`robotMag`）：300 m 以外 5 倍，30 m（跟车）约 1.5 倍，中间按距离的对数过渡，平时和跟车都一样；脚下状态色圆环按每台车到镜头的距离放大，保证至少约 16 像素。车上几单、楼上未送达、门牌是固定像素大小的 Sprite。两帧快照之间沿路网插值（中间经过的节点取上一帧的 path），时长按实测的快照间隔，不越过目标。
 - 绘制按需：只有三维可见、页面在前台、第四步在视口里（IntersectionObserver）时才跑 rAF，而且只在镜头在动、插值没走完、快照变了时重画；像素比上限 2。阴影 `renderer.shadowMap.autoUpdate = false`，静态场景变了（门站亭子挪位、半透明开关、模型载入）才设 `needsUpdate`；机器人不投影。PCFSoftShadowMap 在 r185 已废弃（会出警告），用 PCFShadowMap + `shadow.radius`。
 - 地面各层靠真实高差分开（常量 `LV`，相邻层至少约 5 cm，镜头近裁剪面 3 m），**不要用 `polygonOffsetFactor`**：远看时它按斜率折成半米以上的深度，曾把整片草地盖在铺地下面。只在贴在面上的窗、门、地面文字上用少量 `polygonOffsetUnits`。
 - 镜头：OrbitControls，距离 60–900 m，镜头仰角 8°–85°，观察点每帧夹在用地范围内（y = 0），平移贴地面（`screenSpacePanning = false`）。滚轮只在三维画布上缩放，不滚页面。
+- 跟车（第四步「跟车看一趟」，或在三维里点一台车）：`follow(id)` 把镜头放在车身后约 30 m、仰角 25°，每帧用 `1 - e^(−dt·k)` 平滑（转向更慢）；车和镜头之间隔着楼时把镜头拉近。只在跟车时把最近距离放到 6 m、滚轮改调跟车距离（12–120 m），不夹观察点；结束后飞回斜视全景，最近距离等动画走完再恢复。离开过门站又回到 IDLE / LOADING（一趟跑完）、车 id 消失、快照时间倒退（重新开始、换条件）时自动结束；拖动、换视角、切回平面也结束。阶段和几号楼都从快照推（OUT 时路线最后一个节点 = 该楼上路点，INDOOR 位置 = 单元门；楼前那一小段路线为空，沿用上一次的楼），不改 WS 协议。`onFollow(info)` 约每秒一次、换阶段立刻报，字段见 `followInfo` 的注释；页面只把它写成一句话（`followText`），放在视角那一栏单独一行。播放速度大家共用，跟车从不自动改速度，太快时只给「调到 5 倍速看」按钮。
 - 可选模型：先 `GET /static/models.json`，文件在才用 GLTFLoader 取（直接试探会在控制台留一条 404），按内置形状的占地自动缩放；材质名带 `body` 的部分按状态着色。
 
 ### 抽象网格（旧）
