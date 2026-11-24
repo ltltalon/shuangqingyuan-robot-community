@@ -6,7 +6,7 @@
 
 ---
 
-## 0. 会话同步摘要（session.v4.jsonl）
+## 0. 会话同步摘要（session.v4.jsonl，现在放在 `机器人设计/早期实验/`）
 
 上一场会话共 2 轮：
 
@@ -106,7 +106,7 @@ FastAPI（sim/server.py）：静态页 + WS 推送 + 快照回放缓存
 
 ```
 bot_demo/
-├── session.v4.jsonl          # 已同步的历史会话（原样保留）
+├── session.v4.jsonl          # 已同步的历史会话（原样保留；现已移到 机器人设计/早期实验/）
 ├── docs/PLAN.md              # 本计划
 ├── README.md                 # 运行说明（M6 补全）
 ├── requirements.txt          # fastapi, uvicorn（保持最小）

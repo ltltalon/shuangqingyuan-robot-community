@@ -4,7 +4,7 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.util import Emu
 
-FOLDER = Path("feishu_export")
+FOLDER = Path(__file__).resolve().parent  # 本脚本所在的 feishu_export/，从哪个目录运行都行
 IMAGES = sorted(FOLDER.glob("slide_*.png"))
 assert len(IMAGES) == 8, f"应有 8 张页面图，实际 {len(IMAGES)}"
 

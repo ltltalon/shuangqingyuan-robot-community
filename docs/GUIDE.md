@@ -241,7 +241,7 @@
 
 ### 地图上的数是怎么来的
 
-地图文件是 `sim/maps/shuangqingyuan.json`，由脚本从 CAD 总图《双清苑总平面图.dwg》生成，**不要手改**：
+地图文件是 `sim/maps/shuangqingyuan.json`，由脚本从 CAD 总图《双清苑总平面图.dwg》（放在 `机器人设计/基础资料/`）生成，**不要手改**：
 
 ```
 双清苑总平面图.dwg ──tools/dwg_extract.mjs──▶ sim/maps/src/shuangqingyuan_dwg.json（选定图层，单位米）

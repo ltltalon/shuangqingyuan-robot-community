@@ -6,7 +6,7 @@
 //   npm install --prefix ~/.cache/dwg-reader @mlightcad/libredwg-web@0.7.9
 // 运行（Node ≥ 20，在仓库根目录）：
 //   LIBREDWG_WEB_DIR=~/.cache/dwg-reader node tools/dwg_extract.mjs
-//   node tools/dwg_extract.mjs --lib <装包的目录> [--dwg 双清苑总平面图.dwg] [--out sim/maps/src/shuangqingyuan_dwg.json]
+//   node tools/dwg_extract.mjs --lib <装包的目录> [--dwg 机器人设计/基础资料/双清苑总平面图.dwg] [--out sim/maps/src/shuangqingyuan_dwg.json]
 //
 // 关于这张图（已核对）：
 //   * 文件头 INSUNITS=4（毫米），但几何是按「米」画的（19 号楼轮廓 917 单位² ↔ 标注 926 m²）。
@@ -247,7 +247,7 @@ const inClip = (x, y) => x >= CLIP.xmin && x <= CLIP.xmax && y >= CLIP.ymin && y
 
 // ---------- 主流程 ----------
 const args = parseArgs(process.argv)
-const dwgPath = path.resolve(args.dwg || path.join(ROOT, '双清苑总平面图.dwg'))
+const dwgPath = path.resolve(args.dwg || path.join(ROOT, '机器人设计', '基础资料', '双清苑总平面图.dwg'))
 const outPath = path.resolve(args.out || path.join(ROOT, 'sim', 'maps', 'src', 'shuangqingyuan_dwg.json'))
 const { mod, version } = await loadReader(args.lib || process.env.LIBREDWG_WEB_DIR)
 
